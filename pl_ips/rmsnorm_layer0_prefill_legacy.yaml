@@ -1,0 +1,40 @@
+name: rmsnorm_layer0_prefill_legacy
+status: board-verified-raw-rmsnorm
+top_function: rmsnorm_layer0_prefill
+source_project: D:\FPGA_PRO\RMS\rms0
+vivado_project: D:\FPGA_PRO\RMS\rmsnorm_axu9eg
+vitis_workspace: D:\FPGA_PRO\RMS\rms_worksapce
+generated_driver:
+  preferred_header: xrmsnorm_layer0_prefill.h
+  preferred_source: xrmsnorm_layer0_prefill.c
+  preferred_hw_header: xrmsnorm_layer0_prefill_hw.h
+  expected_device_id_macros:
+    - XPAR_XRMSNORM_LAYER0_PREFILL_0_DEVICE_ID
+    - XPAR_RMSNORM_LAYER0_PREFILL_0_DEVICE_ID
+control_interface: s_axi_control
+data_interfaces:
+  - gmem0: input_bf16
+  - gmem1: weight_bf16
+  - gmem2: output_bf16
+registers:
+  input: input_r
+  weight: weight
+  output: output_r
+  scalar:
+    - eps
+shape:
+  row_count_min: 1
+  row_count_max: 36
+  hidden_size: 896
+  fixed_hls_elements: 32256
+dtype:
+  wire: bf16_uint16_le
+  eps: float32_bits_le
+ps_server:
+  generic_file: ps_runtime/qwen_runtime_server/echo.c
+  generic_protocol: OFQWNRQ1/OFQWNRP1
+  legacy_raw_file: ps_runtime/rmsnorm_raw_server/echo.c
+  legacy_raw_protocol: OFRMSRQ1/OFRMSRP1
+orin_backend:
+  file: orin_runtime/rmsnorm_backend.py
+  class: FpgaRMSNormBackend

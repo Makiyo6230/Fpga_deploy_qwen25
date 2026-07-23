@@ -19,8 +19,6 @@ from pathlib import Path
 
 import torch
 import torch.nn.functional as F
-from safetensors.torch import load_file
-from transformers import AutoTokenizer
 
 try:
     from .qwen2_module_reference import (
@@ -81,6 +79,24 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--fpga-port", type=int, default=50052, help="Zynq PS runtime TCP server port.")
     parser.add_argument("--fpga-timeout", type=float, default=30.0, help="FPGA request timeout in seconds.")
     parser.add_argument("--fpga-ping", action="store_true", help="Ping PS runtime before generation.")
+    parser.add_argument(
+        "--fpga-runtime-protocol",
+        choices=["generic", "raw-rmsnorm"],
+        default="generic",
+        help="FPGA TCP protocol. generic uses OFQWNRQ1/RUN_RMSNORM; raw-rmsnorm keeps the old OFRMSRQ1 server.",
+    )
+    parser.add_argument(
+        "--fpga-rmsnorm-hidden-size",
+        type=int,
+        default=896,
+        help="Current board-verified RMSNorm IP hidden size.",
+    )
+    parser.add_argument(
+        "--fpga-rmsnorm-max-rows",
+        type=int,
+        default=36,
+        help="Current board-verified RMSNorm IP max row_count. Use --prefill-chunk-size for longer prompts.",
+    )
     return parser.parse_args()
 
 
@@ -110,7 +126,14 @@ def configure_fpga_backends(args: argparse.Namespace) -> set[str]:
     modules = parse_fpga_modules(args.fpga_modules)
     set_rmsnorm_backend(None)
     if "rmsnorm" in modules:
-        backend = FpgaRMSNormBackend(args.fpga_host, args.fpga_port, args.fpga_timeout)
+        backend = FpgaRMSNormBackend(
+            args.fpga_host,
+            args.fpga_port,
+            args.fpga_timeout,
+            protocol=args.fpga_runtime_protocol,
+            hidden_size=args.fpga_rmsnorm_hidden_size,
+            max_rows=args.fpga_rmsnorm_max_rows,
+        )
         if args.fpga_ping:
             backend.client.ping()
         set_rmsnorm_backend(backend)
@@ -122,6 +145,8 @@ def load_config(model_path: Path) -> dict:
 
 
 def load_weights(model_path: Path, device: torch.device, dtype: torch.dtype) -> dict[str, torch.Tensor]:
+    from safetensors.torch import load_file
+
     weights = load_file(str(model_path / "model.safetensors"), device="cpu")
     return {name: tensor.to(device=device, dtype=dtype) for name, tensor in weights.items()}
 
@@ -351,6 +376,8 @@ def main() -> None:
     dtype = resolve_dtype(args.dtype)
     fpga_modules = configure_fpga_backends(args)
 
+    from transformers import AutoTokenizer
+
     tokenizer = AutoTokenizer.from_pretrained(str(model_path), local_files_only=True)
     messages = [
         {"role": "system", "content": args.system},
@@ -411,6 +438,16 @@ def main() -> None:
         "fpga_modules": sorted(fpga_modules),
         "fpga_host": args.fpga_host if fpga_modules else None,
         "fpga_port": args.fpga_port if fpga_modules else None,
+        "fpga_runtime_protocol": args.fpga_runtime_protocol if fpga_modules else None,
+        "fpga_rmsnorm_protocol": (
+            "OFQWNRQ1/RUN_RMSNORM"
+            if "rmsnorm" in fpga_modules and args.fpga_runtime_protocol == "generic"
+            else "OFRMSRQ1/OFRMSRP1"
+            if "rmsnorm" in fpga_modules
+            else None
+        ),
+        "fpga_rmsnorm_hidden_size": args.fpga_rmsnorm_hidden_size if "rmsnorm" in fpga_modules else None,
+        "fpga_rmsnorm_max_rows": args.fpga_rmsnorm_max_rows if "rmsnorm" in fpga_modules else None,
         "prefill_chunk_size": args.prefill_chunk_size,
         "kv_cache_format": "static_preallocated",
         "kv_cache_final_len": int(kv_cache.cache_len),

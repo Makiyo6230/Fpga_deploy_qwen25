@@ -1,6 +1,55 @@
-# 通用 RMSNorm 接入方案
+# RMSNorm 接入方案
 
-本项目中的 RMSNorm 正式名称为：
+## 当前已验证链路
+
+当前 Orin 框架入口已经适配通用 runtime 协议，并保留旧 raw server 回退：
+
+```text
+Orin qwen2_generate_fpga.py
+  --fpga-modules rmsnorm
+        |
+        | OFQWNRQ1/OFQWNRP1, opcode=RUN_RMSNORM
+        v
+ps_runtime/qwen_runtime_server/echo.c
+        |
+        | xrmsnorm_layer0_prefill driver
+        v
+rmsnorm_layer0_prefill HLS IP
+```
+
+运行命令：
+
+```text
+python -m orin_runtime.qwen2_generate_fpga \
+  --model-path /home/nvidia/models/Qwen2.5-0.5B-Instruct \
+  --device cuda:0 \
+  --dtype float16 \
+  --fpga-host 192.168.1.10 \
+  --fpga-port 50052 \
+  --fpga-modules rmsnorm \
+  --fpga-ping
+```
+
+当前限制：
+
+```text
+hidden_size = 896
+row_count   = 1..36
+wire dtype  = BF16 uint16 little-endian
+HLS top     = rmsnorm_layer0_prefill
+PS driver   = xrmsnorm_layer0_prefill.*
+protocol    = OFQWNRQ1/OFQWNRP1
+```
+
+若 prompt 超过 36 token，先使用：
+
+```text
+--prefill-chunk-size 36
+```
+
+## 通用 RMSNorm 目标接口
+
+本项目中的未来通用 RMSNorm 正式名称为：
 
 ```text
 qwen25_rmsnorm_bf16
@@ -105,9 +154,9 @@ HAVE_QWEN25_RMSNORM_BF16_DRIVER
 
 本框架不再依赖旧 RMS 工程路径，也不再保留旧 IP driver 兼容分支。
 
-## 协议映射
+## 未来协议映射
 
-新 runtime 协议：
+通用 runtime 协议：
 
 ```text
 OFQWNRQ1 + request_id + opcode + flags + payload_bytes + reserved
@@ -115,5 +164,4 @@ RUN_RMSNORM payload:
   row_count + hidden_size + eps_bits + input_bytes + weight_bytes + input_bf16 + weight_bf16
 ```
 
-Orin 侧 `orin_runtime/rmsnorm_backend.py` 已经使用新 runtime 协议。
-
+当前 Orin 侧 `orin_runtime/rmsnorm_backend.py` 默认已经使用 `OFQWNRQ1`。`ps_runtime/qwen_runtime_server/echo.c` 是 legacy IP 的通用协议适配层；等 `qwen25_rmsnorm_bf16` driver 上板验证后，再把 server 内部从 `xrmsnorm_layer0_prefill` 切到通用 `xqwen25_rmsnorm_bf16` driver。

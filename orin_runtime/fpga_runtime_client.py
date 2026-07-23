@@ -3,15 +3,26 @@ from __future__ import annotations
 import socket
 import uuid
 
-from .protocol import (
-    DEFAULT_PORT,
-    FpgaOpcode,
-    FpgaResponse,
-    FpgaStatus,
-    RESPONSE_HEADER,
-    pack_request,
-    unpack_response_header,
-)
+try:
+    from .protocol import (
+        DEFAULT_PORT,
+        FpgaOpcode,
+        FpgaResponse,
+        FpgaStatus,
+        RESPONSE_HEADER,
+        pack_request,
+        unpack_response_header,
+    )
+except ImportError:
+    from protocol import (
+        DEFAULT_PORT,
+        FpgaOpcode,
+        FpgaResponse,
+        FpgaStatus,
+        RESPONSE_HEADER,
+        pack_request,
+        unpack_response_header,
+    )
 
 
 CHUNK_SIZE = 1024 * 1024

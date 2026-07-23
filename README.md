@@ -65,4 +65,25 @@ run_qwen_layer(layer_id, hidden_in, hidden_out)
 
 ## 当前状态
 
-当前框架还没有接入真实 HLS IP driver。各个算子 wrapper 会返回 `FPGA_STATUS_UNSUPPORTED`，直到对应的 Vivado/Vitis driver 被集成进来。
+RMSNorm 已接入通用 FPGA runtime 命令入口。默认协议为 `OFQWNRQ1/OFQWNRP1`，opcode 为 `RUN_RMSNORM`：
+
+```text
+python -m orin_runtime.qwen2_generate_fpga \
+  --model-path /home/nvidia/models/Qwen2.5-0.5B-Instruct \
+  --device cuda:0 \
+  --dtype float16 \
+  --fpga-host 192.168.1.10 \
+  --fpga-port 50052 \
+  --fpga-modules rmsnorm \
+  --fpga-ping
+```
+
+板端需要运行 `ps_runtime/qwen_runtime_server/echo.c` 对应的 Vitis lwIP app。该 server 使用通用协议，但内部仍复用现有 `rmsnorm_layer0_prefill` HLS IP，当前限制为 `row_count <= 36`、`hidden_size = 896`、BF16 输入输出。若 prompt 超过 36 token，可先加 `--prefill-chunk-size 36`。
+
+如果临时启动的是旧 raw RMSNorm server，则 Orin 侧加：
+
+```text
+--fpga-runtime-protocol raw-rmsnorm
+```
+
+除 RMSNorm 外，其它算子 wrapper 仍是接入占位，会返回 `FPGA_STATUS_UNSUPPORTED`，直到对应的 Vivado/Vitis driver 被集成进来。

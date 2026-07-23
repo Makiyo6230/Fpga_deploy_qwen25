@@ -27,7 +27,7 @@ python -m orin_runtime.qwen2_generate_fpga \
 
 ## 用 FPGA 替换指定模块
 
-当前已经有 `rmsnorm` backend 接口。PS runtime 和 RMSNorm IP 真实跑通后，可以这样把所有 RMSNorm 调到 FPGA：
+当前已经有 `rmsnorm` backend 接口。默认连接通用 `OFQWNRQ1/OFQWNRP1` runtime server，并用 opcode `RUN_RMSNORM` 调用 RMSNorm：
 
 ```text
 python -m orin_runtime.qwen2_generate_fpga \
@@ -40,7 +40,30 @@ python -m orin_runtime.qwen2_generate_fpga \
   --fpga-ping
 ```
 
+`--fpga-ping` 会发送 runtime `PING` 请求，用来确认 TCP 和通用 server 可用。
+
+当前 `ps_runtime/qwen_runtime_server/echo.c` server 内部仍复用 legacy RMSNorm IP，因此限制为：
+
+```text
+hidden_size = 896
+row_count <= 36
+protocol = OFQWNRQ1/OFQWNRP1
+opcode   = RUN_RMSNORM
+```
+
+如果 prompt 超过 36 token，可以先加：
+
+```text
+--prefill-chunk-size 36
+```
+
 `--fpga-modules none` 表示全部走 PyTorch。后续 QKV、RoPE、Softmax、SwiGLU MLP 等 backend 完成后，再扩展这个参数。
+
+如果板端仍运行旧 `ps_runtime/rmsnorm_raw_server/echo.c`，则加：
+
+```text
+--fpga-runtime-protocol raw-rmsnorm
+```
 
 ## 运行分工
 
