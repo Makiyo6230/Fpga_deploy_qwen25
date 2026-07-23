@@ -1,0 +1,16 @@
+ips:
+  - name: qwen25_rmsnorm_bf16
+    status: integrated-later
+    owner: TBD
+    top_function: qwen25_rmsnorm_bf16
+    exported_ip_path: hls/qwen25_rmsnorm_bf16/solution1/impl/ip
+    control_interface: s_axi_control
+    data_interfaces:
+      - m_axi_gmem0: input
+      - m_axi_gmem1: weight
+      - m_axi_gmem2: output
+    dtype: bf16_uint16_le
+    supported_shapes:
+      - rows_min: 1
+        rows_max: runtime_buffer_capacity
+        hidden_size: 896

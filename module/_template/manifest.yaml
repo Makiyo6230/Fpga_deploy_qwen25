@@ -1,0 +1,57 @@
+module:
+  name: TBD
+  owner: TBD
+  status: planning
+  supports:
+    prefill: false
+    decode: false
+
+hls:
+  top_function: TBD
+  source_files:
+    - hls/TBD.cpp
+  ip_repository: ip_repo/
+
+interfaces:
+  control: s_axi_control
+  data:
+    - port: m_axi_gmem0
+      meaning: input
+    - port: m_axi_gmem1
+      meaning: weight_or_input1
+    - port: m_axi_gmem2
+      meaning: output
+
+tensors:
+  inputs:
+    - name: TBD
+      shape: TBD
+      dtype: TBD
+      layout: TBD
+  outputs:
+    - name: TBD
+      shape: TBD
+      dtype: TBD
+      layout: TBD
+
+registers:
+  required:
+    - ap_start
+    - ap_done
+  arguments:
+    - name: input_addr
+      width: 64
+    - name: output_addr
+      width: 64
+
+tests:
+  golden_trace_root: ../../integration_tests/golden_traces/qwen25_0p5b_instruct_full_generation_trace
+  vectors: tests/
+  tolerance:
+    atol: TBD
+    rtol: TBD
+
+reports:
+  hls_report: reports/
+  vivado_report: reports/
+

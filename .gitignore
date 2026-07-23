@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+integration_tests/
+*.elf
+*.bit
+*.xsa
+*.jou
+*.log
+.Xil/
+_x/
+Debug/
+Release/

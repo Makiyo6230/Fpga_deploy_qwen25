@@ -1,0 +1,48 @@
+name: qwen25_rmsnorm_bf16
+status: generic-interface-defined
+top_function: qwen25_rmsnorm_bf16
+generated_driver:
+  preferred_header: xqwen25_rmsnorm_bf16.h
+  preferred_source: xqwen25_rmsnorm_bf16.c
+  preferred_hw_header: xqwen25_rmsnorm_bf16_hw.h
+  expected_device_id_macros:
+    - XPAR_XQWEN25_RMSNORM_BF16_0_DEVICE_ID
+    - XPAR_QWEN25_RMSNORM_BF16_0_DEVICE_ID
+interfaces:
+  control: s_axi_control
+  clock: ap_clk
+  reset: ap_rst_n
+  data:
+    - name: m_axi_gmem0
+      role: input_bf16
+    - name: m_axi_gmem1
+      role: weight_bf16
+    - name: m_axi_gmem2
+      role: output_bf16
+control_interface: s_axi_control
+data_interfaces:
+  - m_axi_gmem0: input_bf16
+  - m_axi_gmem1: weight_bf16
+  - m_axi_gmem2: output_bf16
+registers:
+  input: input_r
+  weight: weight
+  output: output_r
+  scalar:
+    - row_count
+    - eps
+shape:
+  row_count_min: 1
+  row_count_max: runtime_buffer_capacity
+  hidden_size: 896
+  supports_prefill: true
+  supports_decode: true
+dtype:
+  wire: bf16_uint16_le
+  eps: float32_bits_le
+ps_wrapper:
+  file: ps_runtime/src/op_rmsnorm.c
+  function: op_rmsnorm_run
+orin_backend:
+  file: orin_runtime/rmsnorm_backend.py
+  class: FpgaRMSNormBackend
