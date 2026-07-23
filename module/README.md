@@ -25,6 +25,8 @@ module/08_qk_softmax/
 
 ## 每个模块建议提交的内容
 
+可以先参考 `module/_example_rmsnorm_minimal/`。它展示了一个模块目录里 `hls/`、`ip_repo/`、`vivado/`、`vitis_ps/`、`orin_backend/`、`tests/`、`reports/` 应该分别放什么。
+
 ```text
 hls/           HLS C/C++ 源码、头文件、testbench。
 ip_repo/       Vitis HLS 导出的 Vivado IP repository。
@@ -74,4 +76,3 @@ reports/       HLS/Vivado 综合报告、资源占用、latency、II、频率。
 | `13_swiglu_mlp` | SwiGLU MLP | gate/up/silu/down 计算 |
 | `16_lm_head_optional` | LM Head + Argmax | 可选，早期可继续放 Orin |
 | `99_fused_layer_optional` | Fused Layer | 后期完整 attention/MLP/layer 融合优化 |
-

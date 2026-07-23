@@ -1,0 +1,69 @@
+module:
+  name: qwen25_rmsnorm_bf16
+  owner: example
+  status: hls-ip-exported
+  supports:
+    prefill: true
+    decode: true
+
+hls:
+  top_function: qwen25_rmsnorm_bf16
+  source_files:
+    - hls/qwen25_rmsnorm_bf16.cpp
+  ip_repository: ip_repo/qwen25_rmsnorm_bf16/
+
+interfaces:
+  control: s_axi_control
+  data:
+    - port: m_axi_gmem0
+      meaning: input hidden states
+    - port: m_axi_gmem1
+      meaning: rmsnorm weight
+    - port: m_axi_gmem2
+      meaning: output hidden states
+
+tensors:
+  inputs:
+    - name: input
+      shape: "[row_count, 896]"
+      dtype: bf16_uint16_le
+      layout: row_major
+    - name: weight
+      shape: "[896]"
+      dtype: bf16_uint16_le
+      layout: contiguous
+  outputs:
+    - name: output
+      shape: "[row_count, 896]"
+      dtype: bf16_uint16_le
+      layout: row_major
+
+registers:
+  required:
+    - ap_start
+    - ap_done
+  arguments:
+    - name: input_addr
+      width: 64
+    - name: weight_addr
+      width: 64
+    - name: output_addr
+      width: 64
+    - name: row_count
+      width: 32
+    - name: eps
+      width: 32
+
+tests:
+  golden_trace_root: ../../integration_tests/golden_traces/qwen25_0p5b_instruct_full_generation_trace
+  example_vectors:
+    input: 00_prefill_full_prompt/layer_00_transformer_block/attention_rmsnorm_input.npy
+    output: 00_prefill_full_prompt/layer_00_transformer_block/attention_rmsnorm_output.npy
+  tolerance:
+    atol: 0.01
+    rtol: 0.01
+
+reports:
+  hls_report: reports/hls/
+  vivado_report: reports/vivado/
+
