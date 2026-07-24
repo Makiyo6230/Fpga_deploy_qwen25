@@ -1,7 +1,5 @@
 #include "op_rmsnorm.h"
 
-#include "ip_registry.h"
-
 #if defined(HAVE_QWEN25_RMSNORM_BF16_DRIVER)
 #include "xparameters.h"
 #include "xqwen25_rmsnorm_bf16.h"
@@ -43,7 +41,6 @@ fpga_status_t op_rmsnorm_run(
     const fpga_buffer_t *output,
     const rmsnorm_params_t *params)
 {
-    const fpga_ip_entry_t *ip = fpga_ip_get(FPGA_IP_RMSNORM);
 #if defined(HAVE_QWEN25_RMSNORM_BF16_DRIVER)
     fpga_status_t init_status;
     uint32_t polls = 0U;
@@ -56,23 +53,15 @@ fpga_status_t op_rmsnorm_run(
         return FPGA_STATUS_BAD_REQUEST;
     }
 
-#if !defined(HAVE_QWEN25_RMSNORM_BF16_DRIVER)
-    if (ip == 0 || ip->available == 0U) {
-        return FPGA_STATUS_UNSUPPORTED;
-    }
-#else
-    (void)ip;
-#endif
-
-    fpga_flush_buffer(input);
-    fpga_flush_buffer(weight);
-    fpga_flush_buffer(output);
-
 #if defined(HAVE_QWEN25_RMSNORM_BF16_DRIVER)
     init_status = rmsnorm_init_once();
     if (init_status != FPGA_STATUS_OK) {
         return init_status;
     }
+
+    fpga_flush_buffer(input);
+    fpga_flush_buffer(weight);
+    fpga_flush_buffer(output);
 
     XQwen25_rmsnorm_bf16_Set_input_r(&g_rmsnorm_ip, (uint64_t)(uintptr_t)input->addr);
     XQwen25_rmsnorm_bf16_Set_weight(&g_rmsnorm_ip, (uint64_t)(uintptr_t)weight->addr);
@@ -91,8 +80,6 @@ fpga_status_t op_rmsnorm_run(
     fpga_invalidate_buffer(output);
     return FPGA_STATUS_OK;
 #else
-    (void)params;
-    fpga_invalidate_buffer(output);
     return FPGA_STATUS_UNSUPPORTED;
 #endif
 }

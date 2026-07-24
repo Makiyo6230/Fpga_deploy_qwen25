@@ -8,18 +8,17 @@
 
 typedef struct {
     uint32_t layer_id;
-    uint32_t token_offset;
+    uint32_t start_pos;
     uint32_t token_count;
-    uint32_t num_kv_heads;
-    uint32_t head_dim;
+    uint32_t flags;
+    uint32_t cache_len;
 } kv_cache_params_t;
 
 fpga_status_t op_kv_cache_update_run(
     const fpga_buffer_t *k_input,
     const fpga_buffer_t *v_input,
-    const fpga_buffer_t *k_cache,
-    const fpga_buffer_t *v_cache,
-    const kv_cache_params_t *params);
+    fpga_buffer_t *k_debug,
+    fpga_buffer_t *v_debug,
+    kv_cache_params_t *params);
 
 #endif
-

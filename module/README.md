@@ -25,8 +25,6 @@ module/08_qk_softmax/
 
 ## 每个模块建议提交的内容
 
-可以先参考 `module/_example_rmsnorm_minimal/`。它展示了一个模块目录里 `hls/`、`ip_repo/`、`vivado/`、`vitis_ps/`、`orin_backend/`、`tests/`、`reports/` 应该分别放什么。
-
 ```text
 hls/           HLS C/C++ 源码、头文件、testbench。
 ip_repo/       Vitis HLS 导出的 Vivado IP repository。
@@ -60,19 +58,19 @@ reports/       HLS/Vivado 综合报告、资源占用、latency、II、频率。
 
 ## 当前模块列表
 
-| 目录 | 模块 | 说明 |
-| --- | --- | --- |
-| `01_embedding_optional` | Token Embedding | 可选，早期可继续放 Orin |
-| `03_rmsnorm_shared` | RMSNorm | attention 前、MLP 前、final RMSNorm 共享 |
-| `04_qkv_projection` | Q/K/V Projection | Qwen attention 的 Q、K、V 线性投影 |
-| `05_rope` | RoPE | Q/K 旋转位置编码 |
-| `06_kv_cache_update` | KV Cache Update | decode/prefill KV cache 写入 |
-| `07_gqa_repeat` | GQA Repeat | 2 个 KV heads 扩展到 14 个 attention heads |
-| `08_qk_softmax` | QK MatMul + Mask + Softmax | attention score 和 softmax |
-| `09_attention_value` | Attention Value Sum | softmax probability 乘 V |
-| `10_attention_out_proj` | Attention Output Projection | attention 输出投影 |
-| `11_residual_add` | Residual Add | attention/MLP 残差加 |
-| `13_silu_optional` | SiLU | 可独立验证，也可融合进 SwiGLU MLP |
-| `13_swiglu_mlp` | SwiGLU MLP | gate/up/silu/down 计算 |
-| `16_lm_head_optional` | LM Head + Argmax | 可选，早期可继续放 Orin |
-| `99_fused_layer_optional` | Fused Layer | 后期完整 attention/MLP/layer 融合优化 |
+| 目录                        | 模块                        | 说明                                       |
+| --------------------------- | --------------------------- | ------------------------------------------ |
+| `01_embedding_optional`   | Token Embedding             | 可选，早期可继续放 Orin                    |
+| `03_rmsnorm_shared`       | RMSNorm                     | attention 前、MLP 前、final RMSNorm 共享   |
+| `04_qkv_projection`       | Q/K/V Projection            | Qwen attention 的 Q、K、V 线性投影         |
+| `05_rope`                 | RoPE                        | Q/K 旋转位置编码                           |
+| `06_kv_cache_update`      | KV Cache Update             | decode/prefill KV cache 写入               |
+| `07_gqa_repeat`           | GQA Repeat                  | 2 个 KV heads 扩展到 14 个 attention heads |
+| `08_qk_softmax`           | QK MatMul + Mask + Softmax  | attention score 和 softmax                 |
+| `09_attention_value`      | Attention Value Sum         | softmax probability 乘 V                   |
+| `10_attention_out_proj`   | Attention Output Projection | attention 输出投影                         |
+| `11_residual_add`         | Residual Add                | attention/MLP 残差加                       |
+| `13_silu_optional`        | SiLU                        | 可独立验证，也可融合进 SwiGLU MLP          |
+| `13_swiglu_mlp`           | SwiGLU MLP                  | gate/up/silu/down 计算                     |
+| `16_lm_head_optional`     | LM Head + Argmax            | 可选，早期可继续放 Orin                    |
+| `99_fused_layer_optional` | Fused Layer                 | 后期完整 attention/MLP/layer 融合优化      |

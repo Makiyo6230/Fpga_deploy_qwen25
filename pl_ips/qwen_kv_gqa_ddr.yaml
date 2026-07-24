@@ -58,12 +58,12 @@ protocol:
   request_payload: layer_id,start_pos,token_count,k_bytes,v_bytes,flags,K,V
   response_payload: cache_len,debug_bytes,optional_K_repeat,optional_V_repeat
 ps_wrapper:
-  file: ps_runtime/qwen_runtime_server/op_kv_gqa_ddr.c
-  header: ps_runtime/qwen_runtime_server/op_kv_gqa_ddr.h
-  function: op_kv_gqa_ddr_run
+  file: ps_runtime/src/op_kv_cache.c
+  header: ps_runtime/include/op_kv_cache.h
+  function: op_kv_cache_update_run
 runtime_server:
-  file: ps_runtime/qwen_runtime_server/echo.c
-  dispatch_function: process_kv_gqa
+  file: ps_runtime/src/fpga_tcp_server.c
+  dispatch_function: fpga_runtime_dispatch
 orin_backend:
   file: orin_runtime/kv_gqa_backend.py
   class: FpgaKvGqaMirror

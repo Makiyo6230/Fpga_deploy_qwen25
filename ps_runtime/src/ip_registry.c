@@ -1,5 +1,7 @@
 #include "ip_registry.h"
 
+#include "fpga_platform_config.h"
+
 #ifdef XILINX_STANDALONE
 #include "xil_printf.h"
 #endif

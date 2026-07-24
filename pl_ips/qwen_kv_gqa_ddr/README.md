@@ -14,11 +14,13 @@ D:\master\yan\LLM\code\LLM-FPGA\qwen25_0p5b_python_reference
 ## Runtime Role
 
 The IP receives post-RoPE K/V slices shaped `[1, 2, T, 64]`, appends them to
-board-resident PL DDR cache, and can optionally emit 14-head repeated K/V debug
-data. In the current generic Qwen runtime this is used as a mirror path: Orin
-still keeps the local PyTorch KV cache for attention correctness, while the
-board path validates Ethernet framing, PS buffer staging, PL DDR addressing and
-the GQA repeat datapath.
+board-resident PL DDR cache, and emits 14-head repeated K/V data for the current
+attention step. In the generic Qwen runtime, attention consumes this FPGA
+repeated K/V output when `--fpga-modules kv_gqa` is enabled. Orin still keeps a
+local KV cache for length management and debug comparison.
+
+Current runtime limit: the repeated-output path is bounded by the IP debug
+buffer and supports `cache_len <= 64`.
 
 ## Current Address Map
 
@@ -32,9 +34,9 @@ PL DDR V cache base   = 0x00C00000
 The generic PS runtime is split into a TCP server and an IP wrapper:
 
 ```text
-ps_runtime/qwen_runtime_server/echo.c
-ps_runtime/qwen_runtime_server/op_kv_gqa_ddr.c
-ps_runtime/qwen_runtime_server/op_kv_gqa_ddr.h
+ps_runtime/src/fpga_tcp_server.c
+ps_runtime/src/fpga_runtime.c
+ps_runtime/src/op_kv_cache.c
 ```
 
 The Orin backend is implemented in:

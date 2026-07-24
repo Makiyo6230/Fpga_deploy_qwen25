@@ -82,12 +82,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--fpga-timeout", type=float, default=30.0, help="FPGA request timeout in seconds.")
     parser.add_argument("--fpga-ping", action="store_true", help="Ping PS runtime before generation.")
     parser.add_argument(
-        "--fpga-runtime-protocol",
-        choices=["generic", "raw-rmsnorm"],
-        default="generic",
-        help="RMSNorm TCP protocol. generic uses OFQWNRQ1/RUN_RMSNORM; raw-rmsnorm keeps the old OFRMSRQ1 server.",
-    )
-    parser.add_argument(
         "--fpga-kv-gqa-protocol",
         choices=["generic", "raw-kv-gqa"],
         default="generic",
@@ -120,7 +114,7 @@ def parse_args() -> argparse.Namespace:
         "--fpga-rmsnorm-max-rows",
         type=int,
         default=36,
-        help="Current board-verified RMSNorm IP max row_count. Use --prefill-chunk-size for longer prompts.",
+        help="Runtime RMSNorm max row_count per request. Match this to the PS TCP build limit.",
     )
     return parser.parse_args()
 
@@ -165,13 +159,12 @@ def configure_fpga_backends(args: argparse.Namespace) -> tuple[set[str], FpgaKvG
             args.fpga_host,
             args.fpga_port,
             args.fpga_timeout,
-            protocol=args.fpga_runtime_protocol,
             hidden_size=args.fpga_rmsnorm_hidden_size,
             max_rows=args.fpga_rmsnorm_max_rows,
         )
         if args.fpga_ping:
             backend.client.ping()
-            generic_ping_done = args.fpga_runtime_protocol == "generic"
+            generic_ping_done = True
         set_rmsnorm_backend(backend)
     if "kv_gqa" in modules:
         kv_gqa_mirror = FpgaKvGqaMirror(
@@ -182,9 +175,8 @@ def configure_fpga_backends(args: argparse.Namespace) -> tuple[set[str], FpgaKvG
             max_update_tokens=args.fpga_kv_gqa_max_update_tokens,
             debug_repeat=args.fpga_kv_gqa_debug_repeat,
         )
-        if args.fpga_ping and not (
+        if args.fpga_ping and args.fpga_kv_gqa_protocol == "generic" and not (
             generic_ping_done
-            and args.fpga_kv_gqa_protocol == "generic"
             and (resolve_kv_gqa_port(args) == args.fpga_port)
         ):
             kv_gqa_mirror.client.ping()
@@ -315,18 +307,31 @@ def decoder_layer(
     query, key = apply_rotary_pos_emb(query, key, cos, sin)
 
     if kv_gqa_mirror is not None:
-        kv_gqa_mirror.update(key, value, layer_idx, cache_start)
+        kv_gqa_mirror.update(key, value, layer_idx, cache_start, debug_repeat=True)
+        key, value = kv_cache.write(layer_idx, key, value, cache_start, cache_end)
+        if kv_gqa_mirror.last_repeated_key is None or kv_gqa_mirror.last_repeated_value is None:
+            raise RuntimeError("KV/GQA FPGA path did not return repeated K/V for attention")
+        attention_key = kv_gqa_mirror.last_repeated_key.to(device=hidden_states.device, dtype=hidden_states.dtype)
+        attention_value = kv_gqa_mirror.last_repeated_value.to(device=hidden_states.device, dtype=hidden_states.dtype)
+        if attention_key.shape[2] != cache_end or attention_value.shape[2] != cache_end:
+            raise RuntimeError(
+                f"KV/GQA FPGA cache length mismatch: K={attention_key.shape[2]} V={attention_value.shape[2]} expected={cache_end}"
+            )
+        attention_num_kv_heads = shape.num_attention_heads
+    else:
+        key, value = kv_cache.write(layer_idx, key, value, cache_start, cache_end)
+        attention_key = key
+        attention_value = value
+        attention_num_kv_heads = shape.num_key_value_heads
 
-    key, value = kv_cache.write(layer_idx, key, value, cache_start, cache_end)
-
-    mask = causal_mask(query.shape[2], key.shape[2], hidden_states.device, hidden_states.dtype)
+    mask = causal_mask(query.shape[2], attention_key.shape[2], hidden_states.device, hidden_states.dtype)
     _, _, _, _, context = attention_core(
         query,
-        key,
-        value,
+        attention_key,
+        attention_value,
         mask,
         shape.num_attention_heads,
-        shape.num_key_value_heads,
+        attention_num_kv_heads,
     )
     attn_output = attention_output_projection(
         context,
@@ -453,6 +458,12 @@ def main() -> None:
     chat_text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
     model_inputs = tokenizer([chat_text], return_tensors="pt")
     input_ids = model_inputs.input_ids.to(device)
+    fpga_kv_gqa_max_cache_len = input_ids.shape[1] + max(args.max_new_tokens - 1, 0)
+    if kv_gqa_mirror is not None and fpga_kv_gqa_max_cache_len > args.fpga_kv_gqa_max_update_tokens:
+        raise RuntimeError(
+            "KV/GQA FPGA attention path currently requires total cache_len "
+            f"<= {args.fpga_kv_gqa_max_update_tokens}, got {fpga_kv_gqa_max_cache_len}"
+        )
 
     config = load_config(model_path)
     shape = make_shape(config)
@@ -521,11 +532,9 @@ def main() -> None:
         "fpga_modules": sorted(fpga_modules),
         "fpga_host": args.fpga_host if fpga_modules else None,
         "fpga_port": args.fpga_port if fpga_modules else None,
-        "fpga_runtime_protocol": args.fpga_runtime_protocol if fpga_modules else None,
+        "fpga_runtime_protocol": "generic" if fpga_modules else None,
         "fpga_rmsnorm_protocol": (
             "OFQWNRQ1/RUN_RMSNORM"
-            if "rmsnorm" in fpga_modules and args.fpga_runtime_protocol == "generic"
-            else "OFRMSRQ1/OFRMSRP1"
             if "rmsnorm" in fpga_modules
             else None
         ),
@@ -542,7 +551,11 @@ def main() -> None:
         "fpga_kv_gqa_max_update_tokens": (
             args.fpga_kv_gqa_max_update_tokens if "kv_gqa" in fpga_modules else None
         ),
-        "fpga_kv_gqa_debug_repeat": args.fpga_kv_gqa_debug_repeat if "kv_gqa" in fpga_modules else None,
+        "fpga_kv_gqa_configured_debug_repeat": (
+            args.fpga_kv_gqa_debug_repeat if "kv_gqa" in fpga_modules else None
+        ),
+        "fpga_kv_gqa_debug_repeat": True if "kv_gqa" in fpga_modules else None,
+        "fpga_kv_gqa_attention_source": "fpga_repeated_kv" if "kv_gqa" in fpga_modules else None,
         "fpga_kv_gqa_summary": kv_gqa_mirror.summary() if kv_gqa_mirror is not None else None,
         "prefill_chunk_size": args.prefill_chunk_size,
         "kv_cache_format": "static_preallocated",

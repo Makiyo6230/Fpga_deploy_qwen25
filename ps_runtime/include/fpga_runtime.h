@@ -17,7 +17,8 @@ fpga_status_t fpga_runtime_dispatch(
     const fpga_request_header_t *request,
     const uint8_t *payload,
     uint8_t *response_payload,
+    uint32_t response_payload_capacity,
     uint32_t *response_payload_bytes);
+fpga_status_t fpga_tcp_server_start(fpga_runtime_t *runtime);
 
 #endif
-

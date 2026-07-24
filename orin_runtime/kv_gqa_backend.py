@@ -285,7 +285,7 @@ class FpgaKvGqaClient:
 
 
 class FpgaKvGqaMirror:
-    """Mirror post-RoPE K/V slices into board cache while local PyTorch attention stays authoritative."""
+    """Mirror post-RoPE K/V slices into board cache and expose repeated K/V when requested."""
 
     def __init__(
         self,
@@ -302,10 +302,19 @@ class FpgaKvGqaMirror:
         self.protocol = protocol
         self.max_update_tokens = max_update_tokens
         self.debug_repeat = debug_repeat
+        self.last_debug_repeat = False
         self.update_count = 0
         self.total_hw_time_us = 0
         self.total_board_time_us = 0
         self.total_wire_bytes = 0
+
+    @property
+    def last_repeated_key(self) -> torch.Tensor | None:
+        return self.client.last_repeated_key
+
+    @property
+    def last_repeated_value(self) -> torch.Tensor | None:
+        return self.client.last_repeated_value
 
     def update(
         self,
@@ -326,12 +335,18 @@ class FpgaKvGqaMirror:
 
         cache_len = start_pos
         emit_debug = self.debug_repeat if debug_repeat is None else debug_repeat
+        self.last_debug_repeat = emit_debug
         for offset in range(0, token_count, self.max_update_tokens):
             end = min(offset + self.max_update_tokens, token_count)
             chunk_key = key[:, :, offset:end, :]
             chunk_value = value[:, :, offset:end, :]
             chunk_start = start_pos + offset
-            chunk_debug = emit_debug and (chunk_start + (end - offset) <= self.max_update_tokens)
+            if emit_debug and chunk_start + (end - offset) > self.max_update_tokens:
+                raise RuntimeError(
+                    "KV/GQA FPGA attention path currently requires cache_len "
+                    f"<= {self.max_update_tokens}, got {chunk_start + (end - offset)}"
+                )
+            chunk_debug = emit_debug
             cache_len = self.client.update(
                 chunk_key,
                 chunk_value,
@@ -355,7 +370,8 @@ class FpgaKvGqaMirror:
         return {
             "protocol": self.protocol,
             "max_update_tokens": self.max_update_tokens,
-            "debug_repeat": self.debug_repeat,
+            "configured_debug_repeat": self.debug_repeat,
+            "debug_repeat": self.last_debug_repeat,
             "update_count": self.update_count,
             "total_hw_time_us": self.total_hw_time_us,
             "total_board_time_us": self.total_board_time_us,

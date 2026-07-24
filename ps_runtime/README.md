@@ -1,35 +1,32 @@
-# PS 侧运行时
+# PS Runtime
 
-这是 Qwen2.5 FPGA 部署中运行在 Zynq PS 侧的 runtime 框架。
+Zynq PS-side runtime for the Qwen2.5 FPGA deployment.
 
-该层负责：
-
-- TCP 请求解析。
-- DDR buffer 分配和 cache 策略。
-- HLS IP base address 注册。
-- 算子 wrapper 调用。
-- 粗粒度模型调度。
-
-当前可上板的通用 runtime server 放在：
+The maintained framework path is:
 
 ```text
-ps_runtime/qwen_runtime_server/echo.c
-ps_runtime/qwen_runtime_server/op_rmsnorm_legacy.*
-ps_runtime/qwen_runtime_server/op_kv_gqa_ddr.*
+ps_runtime/src/fpga_tcp_server.c
+  -> ps_runtime/src/fpga_runtime.c
+  -> ps_runtime/src/op_rmsnorm.c
+  -> ps_runtime/src/op_kv_cache.c
 ```
 
-它使用 `OFQWNRQ1/OFQWNRP1` 协议，支持 `PING`、`RUN_RMSNORM` 和
-`RUN_KV_CACHE_UPDATE`。`echo.c` 只负责 TCP 协议和 opcode 分发，IP 控制逻辑放在
-wrapper 文件中：`op_rmsnorm_legacy.*` 复用当前已验证的 `rmsnorm_layer0_prefill`
-HLS IP，`op_kv_gqa_ddr.*` 复用 `qwen_kv_gqa_ddr` HLS IP。两个算子共用同一个 TCP
-server/端口，用于一块板上的 RMSNorm + KV/GQA 串联测试。
+It uses the generic `OFQWNRQ1/OFQWNRP1` protocol on TCP port `50052`.
 
-旧 raw RMSNorm server 仍保留在：
+Supported opcodes:
 
 ```text
-ps_runtime/rmsnorm_raw_server/echo.c
+PING
+RUN_RMSNORM
+RUN_KV_CACHE_UPDATE
 ```
 
-只有当 Orin 加 `--fpga-runtime-protocol raw-rmsnorm` 时才使用旧 raw server。
-如果临时使用旧 KV/GQA raw server，则 Orin 加
-`--fpga-kv-gqa-protocol raw-kv-gqa --fpga-kv-gqa-port 50053`。后续接更多算子时，再把通用 server 迁移到 `ps_runtime/src/fpga_tcp_server.c` + `fpga_runtime_dispatch()`。
+RMSNorm requires the generic Vitis driver:
+
+```text
+XILINX_STANDALONE
+HAVE_QWEN25_RMSNORM_BF16_DRIVER
+```
+
+Do not use legacy RMSNorm IPs or raw single-op servers in the main framework.
+Those bring-up paths have been removed from the repository.
