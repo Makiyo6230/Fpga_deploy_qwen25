@@ -1,0 +1,65 @@
+name: qwen_kv_gqa_ddr
+status: board-verified-generic-adapter
+top_function: qwen_kv_gqa_ddr
+source_reference:
+  vivado_project: D:\FPGA_PRO\rmsnorm_axu9egkv_gqa
+  vitis_workspace: D:\FPGA_PRO\kv_cache_workspace
+  python_reference: D:\master\yan\LLM\code\LLM-FPGA\qwen25_0p5b_python_reference\kv_gqa_fpga_backend.py
+interfaces:
+  control_scalar: s_axi_control
+  control_pointer: s_axi_control_r
+  clock: ap_clk
+  reset: ap_rst_n
+  data:
+    - name: m_axi_gmem0
+      role: k_input_bf16
+    - name: m_axi_gmem1
+      role: v_input_bf16
+    - name: m_axi_plddr
+      role: k_v_cache_bf16
+control_interface: s_axi_control
+data_interfaces:
+  - m_axi_gmem0: k_input_bf16
+  - m_axi_gmem1: v_input_bf16
+  - m_axi_plddr: k_v_cache_bf16
+memory_map:
+  scalar_control_base: 0xB0000000
+  pointer_control_base: 0xB0010000
+  pl_ddr_k_cache_base: 0x00000000
+  pl_ddr_v_cache_base: 0x00C00000
+registers:
+  scalar:
+    ap_ctrl: 0x00
+    layer_id: 0x10
+    start_pos: 0x18
+    token_count: 0x20
+    emit_repeated: 0x28
+  pointer:
+    k_input: 0x10
+    v_input: 0x1C
+    k_cache: 0x28
+    v_cache: 0x34
+    k_repeated_debug: 0x40
+    v_repeated_debug: 0x4C
+    cache_len_after_update: 0x58
+    status: 0x64
+shape:
+  layers: 24
+  q_heads: 14
+  kv_heads: 2
+  group_size: 7
+  head_dim: 64
+  max_seq: 2048
+  max_update_tokens: 64
+dtype:
+  wire: bf16_uint16_le
+protocol:
+  generic_opcode: RUN_KV_CACHE_UPDATE
+  request_payload: layer_id,start_pos,token_count,k_bytes,v_bytes,flags,K,V
+  response_payload: cache_len,debug_bytes,optional_K_repeat,optional_V_repeat
+ps_wrapper:
+  file: ps_runtime/qwen_runtime_server/echo.c
+  function: process_kv_gqa
+orin_backend:
+  file: orin_runtime/kv_gqa_backend.py
+  class: FpgaKvGqaMirror

@@ -33,6 +33,7 @@ try:
         set_rmsnorm_backend,
         swiglu_mlp,
     )
+    from .kv_gqa_backend import FpgaKvGqaMirror
     from .rmsnorm_backend import FpgaRMSNormBackend
 except ImportError:
     from qwen2_module_reference import (
@@ -47,12 +48,13 @@ except ImportError:
         set_rmsnorm_backend,
         swiglu_mlp,
     )
+    from kv_gqa_backend import FpgaKvGqaMirror
     from rmsnorm_backend import FpgaRMSNormBackend
 
 
 DEFAULT_PROMPT = "你好，请用一句话介绍你自己。"
 DEFAULT_SYSTEM = "You are Qwen, created by Alibaba Cloud. You are a helpful assistant."
-SUPPORTED_FPGA_MODULES = {"rmsnorm"}
+SUPPORTED_FPGA_MODULES = {"rmsnorm", "kv_gqa"}
 
 
 def parse_args() -> argparse.Namespace:
@@ -73,7 +75,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--fpga-modules",
         default="none",
-        help="Comma-separated modules to run on FPGA. Currently supported: rmsnorm. Use 'none' for pure PyTorch.",
+        help="Comma-separated modules to run on FPGA. Supported: rmsnorm,kv_gqa. Use 'none' for pure PyTorch.",
     )
     parser.add_argument("--fpga-host", default="192.168.1.10", help="Zynq PS runtime TCP server IP.")
     parser.add_argument("--fpga-port", type=int, default=50052, help="Zynq PS runtime TCP server port.")
@@ -83,7 +85,30 @@ def parse_args() -> argparse.Namespace:
         "--fpga-runtime-protocol",
         choices=["generic", "raw-rmsnorm"],
         default="generic",
-        help="FPGA TCP protocol. generic uses OFQWNRQ1/RUN_RMSNORM; raw-rmsnorm keeps the old OFRMSRQ1 server.",
+        help="RMSNorm TCP protocol. generic uses OFQWNRQ1/RUN_RMSNORM; raw-rmsnorm keeps the old OFRMSRQ1 server.",
+    )
+    parser.add_argument(
+        "--fpga-kv-gqa-protocol",
+        choices=["generic", "raw-kv-gqa"],
+        default="generic",
+        help="KV/GQA TCP protocol. generic shares --fpga-port; raw-kv-gqa uses the old OFKVRQ01 server.",
+    )
+    parser.add_argument(
+        "--fpga-kv-gqa-port",
+        type=int,
+        default=0,
+        help="KV/GQA port override. 0 means --fpga-port for generic, or 50053 for raw-kv-gqa.",
+    )
+    parser.add_argument(
+        "--fpga-kv-gqa-max-update-tokens",
+        type=int,
+        default=64,
+        help="Max K/V tokens per FPGA KV/GQA update request.",
+    )
+    parser.add_argument(
+        "--fpga-kv-gqa-debug-repeat",
+        action="store_true",
+        help="Ask KV/GQA IP to return repeated K/V debug data when cache_len <= max_update_tokens.",
     )
     parser.add_argument(
         "--fpga-rmsnorm-hidden-size",
@@ -122,9 +147,19 @@ def parse_fpga_modules(value: str) -> set[str]:
     return modules
 
 
-def configure_fpga_backends(args: argparse.Namespace) -> set[str]:
+def resolve_kv_gqa_port(args: argparse.Namespace) -> int:
+    if args.fpga_kv_gqa_port > 0:
+        return args.fpga_kv_gqa_port
+    if args.fpga_kv_gqa_protocol == "generic":
+        return args.fpga_port
+    return 50053
+
+
+def configure_fpga_backends(args: argparse.Namespace) -> tuple[set[str], FpgaKvGqaMirror | None]:
     modules = parse_fpga_modules(args.fpga_modules)
     set_rmsnorm_backend(None)
+    kv_gqa_mirror = None
+    generic_ping_done = False
     if "rmsnorm" in modules:
         backend = FpgaRMSNormBackend(
             args.fpga_host,
@@ -136,8 +171,24 @@ def configure_fpga_backends(args: argparse.Namespace) -> set[str]:
         )
         if args.fpga_ping:
             backend.client.ping()
+            generic_ping_done = args.fpga_runtime_protocol == "generic"
         set_rmsnorm_backend(backend)
-    return modules
+    if "kv_gqa" in modules:
+        kv_gqa_mirror = FpgaKvGqaMirror(
+            host=args.fpga_host,
+            port=resolve_kv_gqa_port(args),
+            timeout=args.fpga_timeout,
+            protocol=args.fpga_kv_gqa_protocol,
+            max_update_tokens=args.fpga_kv_gqa_max_update_tokens,
+            debug_repeat=args.fpga_kv_gqa_debug_repeat,
+        )
+        if args.fpga_ping and not (
+            generic_ping_done
+            and args.fpga_kv_gqa_protocol == "generic"
+            and (resolve_kv_gqa_port(args) == args.fpga_port)
+        ):
+            kv_gqa_mirror.client.ping()
+    return modules, kv_gqa_mirror
 
 
 def load_config(model_path: Path) -> dict:
@@ -241,6 +292,7 @@ def decoder_layer(
     kv_cache: StaticKVCache,
     cache_start: int,
     cache_end: int,
+    kv_gqa_mirror: FpgaKvGqaMirror | None = None,
 ) -> torch.Tensor:
     prefix = f"model.layers.{layer_idx}"
     eps = float(config["rms_norm_eps"])
@@ -261,6 +313,9 @@ def decoder_layer(
     )
     cos, sin = rotary_cos_sin(position_ids, shape.head_dim, rope_theta, hidden_states.dtype, hidden_states.device)
     query, key = apply_rotary_pos_emb(query, key, cos, sin)
+
+    if kv_gqa_mirror is not None:
+        kv_gqa_mirror.update(key, value, layer_idx, cache_start)
 
     key, value = kv_cache.write(layer_idx, key, value, cache_start, cache_end)
 
@@ -300,6 +355,7 @@ def qwen2_forward(
     position_ids: torch.Tensor,
     kv_cache: StaticKVCache,
     logits_mode: str = "all",
+    kv_gqa_mirror: FpgaKvGqaMirror | None = None,
 ) -> tuple[torch.Tensor | None, StaticKVCache]:
     if logits_mode not in {"all", "last", "none"}:
         raise ValueError(f"Unsupported logits_mode: {logits_mode}")
@@ -321,6 +377,7 @@ def qwen2_forward(
             kv_cache,
             cache_start,
             cache_end,
+            kv_gqa_mirror,
         )
 
     kv_cache.cache_len = cache_end
@@ -340,11 +397,20 @@ def run_prefill(
     config: dict,
     kv_cache: StaticKVCache,
     chunk_size: int,
+    kv_gqa_mirror: FpgaKvGqaMirror | None = None,
 ) -> tuple[torch.Tensor, StaticKVCache]:
     seq_len = input_ids.shape[1]
     if chunk_size <= 0 or chunk_size >= seq_len:
         position_ids = torch.arange(seq_len, device=input_ids.device, dtype=torch.long).unsqueeze(0)
-        logits, kv_cache = qwen2_forward(input_ids, weights, shape, config, position_ids, kv_cache)
+        logits, kv_cache = qwen2_forward(
+            input_ids,
+            weights,
+            shape,
+            config,
+            position_ids,
+            kv_cache,
+            kv_gqa_mirror=kv_gqa_mirror,
+        )
         if logits is None:
             raise RuntimeError("full prefill unexpectedly returned no logits")
         return logits, kv_cache
@@ -362,6 +428,7 @@ def run_prefill(
             position_ids,
             kv_cache,
             logits_mode="last" if end == seq_len else "none",
+            kv_gqa_mirror=kv_gqa_mirror,
         )
 
     if logits is None:
@@ -374,7 +441,7 @@ def main() -> None:
     model_path = Path(args.model_path)
     device = torch.device(args.device)
     dtype = resolve_dtype(args.dtype)
-    fpga_modules = configure_fpga_backends(args)
+    fpga_modules, kv_gqa_mirror = configure_fpga_backends(args)
 
     from transformers import AutoTokenizer
 
@@ -407,13 +474,29 @@ def main() -> None:
 
     generate_start = time.time()
     with torch.no_grad():
-        logits, kv_cache = run_prefill(input_ids, weights, shape, config, kv_cache, args.prefill_chunk_size)
+        logits, kv_cache = run_prefill(
+            input_ids,
+            weights,
+            shape,
+            config,
+            kv_cache,
+            args.prefill_chunk_size,
+            kv_gqa_mirror=kv_gqa_mirror,
+        )
         next_token = greedy_next_token(logits).view(1, 1)
         generated_ids.append(int(next_token.item()))
 
         for step_index in range(1, args.max_new_tokens):
             position_ids = torch.tensor([[input_ids.shape[1] + step_index - 1]], device=device, dtype=torch.long)
-            logits, kv_cache = qwen2_forward(next_token, weights, shape, config, position_ids, kv_cache)
+            logits, kv_cache = qwen2_forward(
+                next_token,
+                weights,
+                shape,
+                config,
+                position_ids,
+                kv_cache,
+                kv_gqa_mirror=kv_gqa_mirror,
+            )
             next_token = greedy_next_token(logits).view(1, 1)
             generated_ids.append(int(next_token.item()))
 
@@ -448,6 +531,19 @@ def main() -> None:
         ),
         "fpga_rmsnorm_hidden_size": args.fpga_rmsnorm_hidden_size if "rmsnorm" in fpga_modules else None,
         "fpga_rmsnorm_max_rows": args.fpga_rmsnorm_max_rows if "rmsnorm" in fpga_modules else None,
+        "fpga_kv_gqa_protocol": (
+            "OFQWNRQ1/RUN_KV_CACHE_UPDATE"
+            if "kv_gqa" in fpga_modules and args.fpga_kv_gqa_protocol == "generic"
+            else "OFKVRQ01/OFKVRP01"
+            if "kv_gqa" in fpga_modules
+            else None
+        ),
+        "fpga_kv_gqa_port": resolve_kv_gqa_port(args) if "kv_gqa" in fpga_modules else None,
+        "fpga_kv_gqa_max_update_tokens": (
+            args.fpga_kv_gqa_max_update_tokens if "kv_gqa" in fpga_modules else None
+        ),
+        "fpga_kv_gqa_debug_repeat": args.fpga_kv_gqa_debug_repeat if "kv_gqa" in fpga_modules else None,
+        "fpga_kv_gqa_summary": kv_gqa_mirror.summary() if kv_gqa_mirror is not None else None,
         "prefill_chunk_size": args.prefill_chunk_size,
         "kv_cache_format": "static_preallocated",
         "kv_cache_final_len": int(kv_cache.cache_len),

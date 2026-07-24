@@ -10,6 +10,7 @@ qwen2_module_reference.py   纯 PyTorch 模块级 reference，实现 RMSNorm、Q
 manual_prefill_decode_hf.py Transformers AutoModel baseline，用来对照完整 prefill/decode 行为。
 fpga_runtime_client.py      Orin 到 Zynq PS 的 TCP 客户端。
 protocol.py                 Orin/PS 二进制协议和 opcode。
+kv_gqa_backend.py           KV cache update + GQA repeat FPGA backend。
 rmsnorm_backend.py          RMSNorm FPGA backend 示例。
 ```
 
@@ -27,7 +28,9 @@ python -m orin_runtime.qwen2_generate_fpga \
 
 ## 用 FPGA 替换指定模块
 
-当前已经有 `rmsnorm` backend 接口。默认连接通用 `OFQWNRQ1/OFQWNRP1` runtime server，并用 opcode `RUN_RMSNORM` 调用 RMSNorm：
+当前已经有 `rmsnorm` 和 `kv_gqa` backend 接口。默认连接通用
+`OFQWNRQ1/OFQWNRP1` runtime server。RMSNorm 使用 `RUN_RMSNORM`，KV/GQA 使用
+`RUN_KV_CACHE_UPDATE`：
 
 ```text
 python -m orin_runtime.qwen2_generate_fpga \
@@ -36,7 +39,8 @@ python -m orin_runtime.qwen2_generate_fpga \
   --dtype float16 \
   --fpga-host 192.168.1.10 \
   --fpga-port 50052 \
-  --fpga-modules rmsnorm \
+  --fpga-modules rmsnorm,kv_gqa \
+  --prefill-chunk-size 36 \
   --fpga-ping
 ```
 
@@ -57,12 +61,23 @@ opcode   = RUN_RMSNORM
 --prefill-chunk-size 36
 ```
 
+KV/GQA backend 会在每层 RoPE 后把 `[1, 2, T, 64]` 的 K/V BF16 数据镜像到板端
+PL DDR，长 prefill 会按 `--fpga-kv-gqa-max-update-tokens` 切块，默认 64。当前
+attention 仍使用 Orin 本地 PyTorch KV cache，因此这是端到端传输、PL DDR 地址和
+GQA repeat 的 bring-up 路径，不改变模型语义。
+
 `--fpga-modules none` 表示全部走 PyTorch。后续 QKV、RoPE、Softmax、SwiGLU MLP 等 backend 完成后，再扩展这个参数。
 
 如果板端仍运行旧 `ps_runtime/rmsnorm_raw_server/echo.c`，则加：
 
 ```text
 --fpga-runtime-protocol raw-rmsnorm
+```
+
+如果板端仍运行旧 raw KV/GQA server，则加：
+
+```text
+--fpga-kv-gqa-protocol raw-kv-gqa --fpga-kv-gqa-port 50053
 ```
 
 ## 运行分工

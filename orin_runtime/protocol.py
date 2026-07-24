@@ -10,7 +10,12 @@ RESPONSE_MAGIC = b"OFQWNRP1"
 REQUEST_HEADER = struct.Struct("<8sQIIII")
 RESPONSE_HEADER = struct.Struct("<8sQIIII")
 RMSNORM_PAYLOAD_HEADER = struct.Struct("<IIIII")
+KV_GQA_PAYLOAD_HEADER = struct.Struct("<IIIIII")
+KV_GQA_RESPONSE_PAYLOAD_HEADER = struct.Struct("<II")
 DEFAULT_PORT = 50052
+
+KV_GQA_FLAG_RESET_SESSION = 1
+KV_GQA_FLAG_DEBUG_REPEAT = 2
 
 
 class FpgaOpcode(enum.IntEnum):
@@ -88,3 +93,34 @@ def pack_rmsnorm_payload(
         len(weight_payload),
     )
     return header + input_payload + weight_payload
+
+
+def pack_kv_gqa_payload(
+    layer_id: int,
+    start_pos: int,
+    token_count: int,
+    flags: int,
+    key_payload: bytes,
+    value_payload: bytes,
+) -> bytes:
+    header = KV_GQA_PAYLOAD_HEADER.pack(
+        layer_id,
+        start_pos,
+        token_count,
+        len(key_payload),
+        len(value_payload),
+        flags,
+    )
+    return header + key_payload + value_payload
+
+
+def unpack_kv_gqa_response_payload(payload: bytes) -> tuple[int, bytes]:
+    if len(payload) < KV_GQA_RESPONSE_PAYLOAD_HEADER.size:
+        raise RuntimeError("KV/GQA response payload too small")
+    cache_len, debug_bytes = KV_GQA_RESPONSE_PAYLOAD_HEADER.unpack(
+        payload[: KV_GQA_RESPONSE_PAYLOAD_HEADER.size]
+    )
+    debug_payload = payload[KV_GQA_RESPONSE_PAYLOAD_HEADER.size :]
+    if len(debug_payload) != debug_bytes:
+        raise RuntimeError(f"KV/GQA debug payload length mismatch: {len(debug_payload)} != {debug_bytes}")
+    return int(cache_len), debug_payload

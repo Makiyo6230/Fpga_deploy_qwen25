@@ -2,6 +2,8 @@
 
 每个 FPGA 算子在接入 `ps_runtime` 之前，都必须提供下面这些信息。
 
+完整的新增模块操作流程和维护检查清单见 `docs/new_ip_module_guide.md`。
+
 ## 必需交付物
 
 ```text

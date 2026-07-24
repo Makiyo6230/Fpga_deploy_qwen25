@@ -88,6 +88,13 @@ class FpgaRuntimeClient:
             raise RuntimeError(f"FPGA RMSNorm failed: {message}")
         return response.payload
 
+    def run_kv_cache_update_raw(self, payload: bytes) -> bytes:
+        response = self.request(FpgaOpcode.RUN_KV_CACHE_UPDATE, payload)
+        if response.status != FpgaStatus.OK:
+            message = response.payload.decode("utf-8", errors="replace") if response.payload else response.status.name
+            raise RuntimeError(f"FPGA KV/GQA update failed: {message}")
+        return response.payload
+
     def run_layer(self, layer_id: int, payload: bytes) -> bytes:
         frame = layer_id.to_bytes(4, "little") + payload
         response = self.request(FpgaOpcode.RUN_QWEN_LAYER, frame)

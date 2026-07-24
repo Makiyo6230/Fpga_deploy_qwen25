@@ -1,4 +1,5 @@
 from .fpga_runtime_client import FpgaRuntimeClient
+from .kv_gqa_backend import FpgaKvGqaClient, FpgaKvGqaMirror
 from .rmsnorm_backend import FpgaRMSNormBackend
 
-__all__ = ["FpgaRuntimeClient", "FpgaRMSNormBackend"]
+__all__ = ["FpgaRuntimeClient", "FpgaKvGqaClient", "FpgaKvGqaMirror", "FpgaRMSNormBackend"]

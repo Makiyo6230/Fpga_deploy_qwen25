@@ -33,7 +33,8 @@ Fpga_deploy_qwen25/
 
 第一阶段保留当前 RMSNorm 单算子链路，但把它放到统一 runtime 接口后面。
 
-第二阶段在 PS 端接入更多算子 wrapper：
+第二阶段把已跑通的 KV cache update + GQA repeat 链路接入同一个 runtime server，
+用于验证一块板上 RMSNorm 与 KV/GQA 的串联调度：
 
 ```text
 run_rmsnorm()
@@ -53,6 +54,8 @@ run_add()
 
 多人协作提交模块时，先把代码放到 `module/` 下对应子目录并提 PR。`module/` 是投递区，集成人确认接口后，再把内容整理进 `pl_ips/`、`ps_runtime/`、`orin_runtime/` 和 `integration_tests/`。
 
+后续新增 IP 模块和维护通用 server 的流程见 `docs/new_ip_module_guide.md`。
+
 部署、烧录和 PS 调用 PL IP 的关系见 `docs/deployment_and_programming.md`。
 
 第三阶段实现 layer 级调度：
@@ -65,7 +68,11 @@ run_qwen_layer(layer_id, hidden_in, hidden_out)
 
 ## 当前状态
 
-RMSNorm 已接入通用 FPGA runtime 命令入口。默认协议为 `OFQWNRQ1/OFQWNRP1`，opcode 为 `RUN_RMSNORM`：
+RMSNorm 与 KV/GQA 已接入通用 FPGA runtime 命令入口。默认协议为
+`OFQWNRQ1/OFQWNRP1`：
+
+- RMSNorm opcode: `RUN_RMSNORM`
+- KV/GQA opcode: `RUN_KV_CACHE_UPDATE`
 
 ```text
 python -m orin_runtime.qwen2_generate_fpga \
@@ -74,11 +81,21 @@ python -m orin_runtime.qwen2_generate_fpga \
   --dtype float16 \
   --fpga-host 192.168.1.10 \
   --fpga-port 50052 \
-  --fpga-modules rmsnorm \
+  --fpga-modules rmsnorm,kv_gqa \
+  --prefill-chunk-size 36 \
   --fpga-ping
 ```
 
-板端需要运行 `ps_runtime/qwen_runtime_server/echo.c` 对应的 Vitis lwIP app。该 server 使用通用协议，但内部仍复用现有 `rmsnorm_layer0_prefill` HLS IP，当前限制为 `row_count <= 36`、`hidden_size = 896`、BF16 输入输出。若 prompt 超过 36 token，可先加 `--prefill-chunk-size 36`。
+板端需要运行 `ps_runtime/qwen_runtime_server/echo.c` 对应的 Vitis lwIP app。该
+server 使用通用协议和同一个 TCP 端口，内部复用现有 `rmsnorm_layer0_prefill`
+HLS IP 与 `qwen_kv_gqa_ddr` HLS IP。
+
+当前限制：
+
+- RMSNorm: `row_count <= 36`、`hidden_size = 896`、BF16 输入输出。
+- KV/GQA: `layers = 24`、`kv_heads = 2`、`q_heads = 14`、`head_dim = 64`、单次更新 `token_count <= 64`、`max_seq = 2048`。
+
+若 prompt 超过 36 token，可先加 `--prefill-chunk-size 36`。
 
 如果临时启动的是旧 raw RMSNorm server，则 Orin 侧加：
 
@@ -86,4 +103,11 @@ python -m orin_runtime.qwen2_generate_fpga \
 --fpga-runtime-protocol raw-rmsnorm
 ```
 
-除 RMSNorm 外，其它算子 wrapper 仍是接入占位，会返回 `FPGA_STATUS_UNSUPPORTED`，直到对应的 Vivado/Vitis driver 被集成进来。
+如果临时启动的是旧 raw KV/GQA server，则 Orin 侧加：
+
+```text
+--fpga-kv-gqa-protocol raw-kv-gqa --fpga-kv-gqa-port 50053
+```
+
+除 RMSNorm 和 KV/GQA 外，其它算子 wrapper 仍是接入占位，会返回
+`FPGA_STATUS_UNSUPPORTED`，直到对应的 Vivado/Vitis driver 被集成进来。

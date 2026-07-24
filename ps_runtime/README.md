@@ -16,7 +16,10 @@
 ps_runtime/qwen_runtime_server/echo.c
 ```
 
-它使用 `OFQWNRQ1/OFQWNRP1` 协议，支持 `PING` 和 `RUN_RMSNORM`，内部复用当前已验证的 `rmsnorm_layer0_prefill` HLS IP。
+它使用 `OFQWNRQ1/OFQWNRP1` 协议，支持 `PING`、`RUN_RMSNORM` 和
+`RUN_KV_CACHE_UPDATE`，内部复用当前已验证的 `rmsnorm_layer0_prefill` HLS IP 与
+`qwen_kv_gqa_ddr` HLS IP。两个算子共用同一个 TCP server/端口，用于一块板上的
+RMSNorm + KV/GQA 串联测试。
 
 旧 raw RMSNorm server 仍保留在：
 
@@ -24,4 +27,6 @@ ps_runtime/qwen_runtime_server/echo.c
 ps_runtime/rmsnorm_raw_server/echo.c
 ```
 
-只有当 Orin 加 `--fpga-runtime-protocol raw-rmsnorm` 时才使用旧 raw server。后续接更多算子时，再把通用 server 迁移到 `ps_runtime/src/fpga_tcp_server.c` + `fpga_runtime_dispatch()`。
+只有当 Orin 加 `--fpga-runtime-protocol raw-rmsnorm` 时才使用旧 raw server。
+如果临时使用旧 KV/GQA raw server，则 Orin 加
+`--fpga-kv-gqa-protocol raw-kv-gqa --fpga-kv-gqa-port 50053`。后续接更多算子时，再把通用 server 迁移到 `ps_runtime/src/fpga_tcp_server.c` + `fpga_runtime_dispatch()`。
