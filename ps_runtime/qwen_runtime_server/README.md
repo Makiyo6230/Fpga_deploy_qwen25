@@ -1,8 +1,25 @@
 # Qwen Runtime Server
 
 This is the framework-protocol Zynq PS server for the current RMSNorm + KV/GQA
-bring-up. Use `echo.c` to replace the source file in a Vitis `lwIP Echo Server`
-application built from the XSA that contains both HLS IP blocks.
+bring-up. Build it in a Vitis `lwIP Echo Server` application generated from the
+XSA that contains both HLS IP blocks.
+
+Copy these files into the app `src/` directory:
+
+```text
+echo.c
+op_rmsnorm_legacy.c
+op_rmsnorm_legacy.h
+op_kv_gqa_ddr.c
+op_kv_gqa_ddr.h
+```
+
+Remove or exclude older raw server files from the build, especially:
+
+```text
+lwip_rmsnorm_raw_server.c
+lwip_kv_gqa_raw_server.c
+```
 
 The TCP protocol is the generic runtime protocol:
 

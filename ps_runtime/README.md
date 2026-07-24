@@ -14,12 +14,15 @@
 
 ```text
 ps_runtime/qwen_runtime_server/echo.c
+ps_runtime/qwen_runtime_server/op_rmsnorm_legacy.*
+ps_runtime/qwen_runtime_server/op_kv_gqa_ddr.*
 ```
 
 它使用 `OFQWNRQ1/OFQWNRP1` 协议，支持 `PING`、`RUN_RMSNORM` 和
-`RUN_KV_CACHE_UPDATE`，内部复用当前已验证的 `rmsnorm_layer0_prefill` HLS IP 与
-`qwen_kv_gqa_ddr` HLS IP。两个算子共用同一个 TCP server/端口，用于一块板上的
-RMSNorm + KV/GQA 串联测试。
+`RUN_KV_CACHE_UPDATE`。`echo.c` 只负责 TCP 协议和 opcode 分发，IP 控制逻辑放在
+wrapper 文件中：`op_rmsnorm_legacy.*` 复用当前已验证的 `rmsnorm_layer0_prefill`
+HLS IP，`op_kv_gqa_ddr.*` 复用 `qwen_kv_gqa_ddr` HLS IP。两个算子共用同一个 TCP
+server/端口，用于一块板上的 RMSNorm + KV/GQA 串联测试。
 
 旧 raw RMSNorm server 仍保留在：
 

@@ -13,6 +13,7 @@ Framework mapping:
 Orin CLI module: --fpga-modules rmsnorm
 Orin backend   : orin_runtime/rmsnorm_backend.py
 PS server      : ps_runtime/qwen_runtime_server/echo.c
+PS wrapper     : ps_runtime/qwen_runtime_server/op_rmsnorm_legacy.c
 PL IP driver   : xrmsnorm_layer0_prefill.*
 Protocol       : OFQWNRQ1/OFQWNRP1, opcode=RUN_RMSNORM
 ```

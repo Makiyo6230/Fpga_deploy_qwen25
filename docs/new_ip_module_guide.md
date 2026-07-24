@@ -58,7 +58,7 @@ pl_ips/
   每个 HLS IP 的 manifest、README、寄存器、shape、dtype、地址和来源记录。
 
 ps_runtime/qwen_runtime_server/
-  当前可上板的通用 lwIP server。已验证模块优先接到这里联跑。
+  当前可上板的通用 lwIP server。echo.c 负责 TCP/opcode，op_xxx.* wrapper 负责 IP 控制。
 
 ps_runtime/src/
   长期 runtime 框架。模块稳定后，再从 bring-up echo.c 迁移到 op_xxx.c + fpga_runtime_dispatch()。
@@ -218,20 +218,25 @@ metadata 输出
 ps_runtime/qwen_runtime_server/echo.c
 ```
 
-新增模块时在 `echo.c` 中补：
+新增模块时在 `echo.c` 中只补协议和分发：
 
 ```text
 #define QWEN_OP_RUN_xxx
 payload struct
 最大 request/response payload size
-输入输出 aligned buffer
-run_xxx_ip()
 process_xxx()
 process_request() 分发
 print_app_header() 打印支持的 opcode
 ```
 
-`run_xxx_ip()` 负责：
+同时新增对应 wrapper：
+
+```text
+ps_runtime/qwen_runtime_server/op_xxx.c
+ps_runtime/qwen_runtime_server/op_xxx.h
+```
+
+`op_xxx_run()` 负责：
 
 ```text
 拷贝/整理输入 buffer
@@ -259,7 +264,10 @@ Xil_DCacheInvalidateRange()
 
 ```text
 src/
-  echo.c                    通用 runtime server
+  echo.c                    通用 TCP runtime server，只做协议和 opcode 分发
+  op_rmsnorm_legacy.c/h     RMSNorm legacy IP wrapper
+  op_kv_gqa_ddr.c/h         KV/GQA IP wrapper
+  op_xxx.c/h                后续新增 IP wrapper
   main.c                    lwIP main，保留
   platform*.c               保留
   si5324.c / iic*.c         按板卡保留
@@ -379,7 +387,7 @@ Orin 端是否按 BF16 little-endian 解码
 
 ## 从 bring-up server 迁移到长期 runtime
 
-`ps_runtime/qwen_runtime_server/echo.c` 是当前最直接、最稳的上板 bring-up server。
+`ps_runtime/qwen_runtime_server/echo.c` 加同目录 `op_xxx.*` 是当前最直接、最稳的上板 bring-up server。
 当多个模块都稳定后，再把模块迁移到长期框架：
 
 ```text
@@ -393,9 +401,9 @@ ps_runtime/src/fpga_tcp_server.c
 
 ```text
 echo.c 中的 process_xxx() -> fpga_runtime_dispatch()
-echo.c 中的 run_xxx_ip()  -> op_xxx_run()
-局部静态 buffer          -> fpga_buffers.c 统一管理
-硬编码 base address      -> ip_registry.c / xparameters.h 宏
+qwen_runtime_server/op_xxx_run() -> ps_runtime/src/op_xxx_run()
+wrapper 局部静态 buffer          -> fpga_buffers.c 统一管理
+wrapper 硬编码 base address      -> ip_registry.c / xparameters.h 宏
 ```
 
 迁移完成前，不要删除已上板验证过的 `qwen_runtime_server/echo.c`，它是回归测试基线。

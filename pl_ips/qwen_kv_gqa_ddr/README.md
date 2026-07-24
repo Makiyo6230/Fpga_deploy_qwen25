@@ -29,10 +29,12 @@ PL DDR K cache base   = 0x00000000
 PL DDR V cache base   = 0x00C00000
 ```
 
-The generic PS adapter is implemented in:
+The generic PS runtime is split into a TCP server and an IP wrapper:
 
 ```text
 ps_runtime/qwen_runtime_server/echo.c
+ps_runtime/qwen_runtime_server/op_kv_gqa_ddr.c
+ps_runtime/qwen_runtime_server/op_kv_gqa_ddr.h
 ```
 
 The Orin backend is implemented in:

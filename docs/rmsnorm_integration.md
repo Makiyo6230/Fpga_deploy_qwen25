@@ -164,4 +164,4 @@ RUN_RMSNORM payload:
   row_count + hidden_size + eps_bits + input_bytes + weight_bytes + input_bf16 + weight_bf16
 ```
 
-当前 Orin 侧 `orin_runtime/rmsnorm_backend.py` 默认已经使用 `OFQWNRQ1`。`ps_runtime/qwen_runtime_server/echo.c` 是 legacy IP 的通用协议适配层；等 `qwen25_rmsnorm_bf16` driver 上板验证后，再把 server 内部从 `xrmsnorm_layer0_prefill` 切到通用 `xqwen25_rmsnorm_bf16` driver。
+当前 Orin 侧 `orin_runtime/rmsnorm_backend.py` 默认已经使用 `OFQWNRQ1`。`ps_runtime/qwen_runtime_server/echo.c` 是通用协议 server，legacy IP 的具体控制逻辑放在 `ps_runtime/qwen_runtime_server/op_rmsnorm_legacy.c`；等 `qwen25_rmsnorm_bf16` driver 上板验证后，再把该 wrapper 从 `xrmsnorm_layer0_prefill` 切到通用 `xqwen25_rmsnorm_bf16` driver。

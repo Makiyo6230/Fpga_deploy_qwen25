@@ -46,7 +46,8 @@ python -m orin_runtime.qwen2_generate_fpga \
 
 `--fpga-ping` 会发送 runtime `PING` 请求，用来确认 TCP 和通用 server 可用。
 
-当前 `ps_runtime/qwen_runtime_server/echo.c` server 内部仍复用 legacy RMSNorm IP，因此限制为：
+当前 `ps_runtime/qwen_runtime_server/echo.c` server 通过 `op_rmsnorm_legacy.*`
+wrapper 复用 legacy RMSNorm IP，因此限制为：
 
 ```text
 hidden_size = 896

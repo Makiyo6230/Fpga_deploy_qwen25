@@ -86,9 +86,10 @@ python -m orin_runtime.qwen2_generate_fpga \
   --fpga-ping
 ```
 
-板端需要运行 `ps_runtime/qwen_runtime_server/echo.c` 对应的 Vitis lwIP app。该
-server 使用通用协议和同一个 TCP 端口，内部复用现有 `rmsnorm_layer0_prefill`
-HLS IP 与 `qwen_kv_gqa_ddr` HLS IP。
+板端需要运行 `ps_runtime/qwen_runtime_server/` 对应的 Vitis lwIP app。该 server
+使用通用协议和同一个 TCP 端口，`echo.c` 负责协议解析和 opcode 分发，
+`op_rmsnorm_legacy.*` 与 `op_kv_gqa_ddr.*` 分别负责调用现有
+`rmsnorm_layer0_prefill` HLS IP 与 `qwen_kv_gqa_ddr` HLS IP。
 
 当前限制：
 

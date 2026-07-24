@@ -35,6 +35,10 @@ ps_server:
   generic_protocol: OFQWNRQ1/OFQWNRP1
   legacy_raw_file: ps_runtime/rmsnorm_raw_server/echo.c
   legacy_raw_protocol: OFRMSRQ1/OFRMSRP1
+ps_wrapper:
+  file: ps_runtime/qwen_runtime_server/op_rmsnorm_legacy.c
+  header: ps_runtime/qwen_runtime_server/op_rmsnorm_legacy.h
+  function: op_rmsnorm_legacy_run
 orin_backend:
   file: orin_runtime/rmsnorm_backend.py
   class: FpgaRMSNormBackend

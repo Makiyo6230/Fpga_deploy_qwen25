@@ -112,7 +112,24 @@ KV/GQA 自身会按 `--fpga-kv-gqa-max-update-tokens 64` 再切块。
 ## 板端
 
 用包含 `rmsnorm_layer0_prefill` 和 `qwen_kv_gqa_ddr` 的 XSA 创建 Vitis lwIP app，
-将 `ps_runtime/qwen_runtime_server/echo.c` 替换到 app 的 `src/echo.c`。启动后应看到：
+将 `ps_runtime/qwen_runtime_server/` 下这些文件复制到 app 的 `src/`：
+
+```text
+echo.c
+op_rmsnorm_legacy.c
+op_rmsnorm_legacy.h
+op_kv_gqa_ddr.c
+op_kv_gqa_ddr.h
+```
+
+旧 raw server 文件需要删除或从 build 中 exclude：
+
+```text
+lwip_rmsnorm_raw_server.c
+lwip_kv_gqa_raw_server.c
+```
+
+启动后应看到：
 
 ```text
 Supported opcodes: PING, RUN_RMSNORM, RUN_KV_CACHE_UPDATE
