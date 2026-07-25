@@ -2,6 +2,8 @@
 
 #include <string.h>
 
+#include "fpga_platform_config.h"
+
 #if defined(__GNUC__)
 #define FPGA_ALIGNED(bytes) __attribute__((aligned(bytes)))
 #else

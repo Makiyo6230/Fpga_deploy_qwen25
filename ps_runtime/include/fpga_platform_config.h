@@ -1,6 +1,12 @@
 #ifndef FPGA_PLATFORM_CONFIG_H_
 #define FPGA_PLATFORM_CONFIG_H_
 
+#ifndef XILINX_STANDALONE
+#if defined(__aarch64__) || defined(__arm__) || defined(__MICROBLAZE__)
+#define XILINX_STANDALONE 1
+#endif
+#endif
+
 #ifdef XILINX_STANDALONE
 #include "xparameters.h"
 #endif

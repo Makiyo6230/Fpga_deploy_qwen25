@@ -21,12 +21,26 @@ RUN_RMSNORM
 RUN_KV_CACHE_UPDATE
 ```
 
-RMSNorm requires the generic Vitis driver:
+Current board-verified implementations:
 
 ```text
-XILINX_STANDALONE
-HAVE_QWEN25_RMSNORM_BF16_DRIVER
+RUN_RMSNORM:
+  ps_runtime/src/op_rmsnorm.c
+  default board path = xrmsnorm_layer0_prefill legacy IP
+  hidden_size = 896
+  row_count <= 36
+
+RUN_KV_CACHE_UPDATE:
+  ps_runtime/src/op_kv_cache.c
+  board path = qwen_kv_gqa_ddr register-level adapter
+  layers = 24, kv_heads = 2, q_heads = 14, head_dim = 64
+  token_count <= 64, max_seq = 2048
 ```
 
-Do not use legacy RMSNorm IPs or raw single-op servers in the main framework.
-Those bring-up paths have been removed from the repository.
+Other `op_*.c/h` files are kept as placeholders and should return
+`FPGA_STATUS_UNSUPPORTED` until the corresponding PL IP is integrated.
+
+For a Vitis lwIP app, keep the board-generated `main.c`/platform files and copy
+`ps_runtime/include/*.h` plus `ps_runtime/src/*.c` into the app `src/`. The old
+bring-up `echo.c` file can remain as an empty placeholder, but it must not define
+`start_application()`, `print_app_header()`, or `transfer_data()`.

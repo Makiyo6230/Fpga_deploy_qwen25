@@ -23,25 +23,25 @@ RMSNorm eps = 1e-6
 
 ## Orin / PS / PL 分工
 
-| 模块 | Python 拆分名称                                        | 当前建议位置                | 框架入口                                                         |
-| ---- | ------------------------------------------------------ | --------------------------- | ---------------------------------------------------------------- |
-| 0    | Tokenizer、chat template、position_ids、attention_mask | Orin                        | `orin_runtime/`，不进 FPGA                                     |
-| 1    | Token Embedding                                        | Orin 优先，PL 可选          | `op_embedding.*` / `FPGA_OP_RUN_EMBEDDING`                   |
-| 2    | Transformer block 边界调度                             | PS 调度，Orin 发请求        | `FPGA_OP_RUN_QWEN_LAYER`                                       |
-| 3    | Attention 前 RMSNorm                                   | PL                          | `op_rmsnorm.*` / `FPGA_OP_RUN_RMSNORM`                       |
-| 4    | Q/K/V Linear Projection                                | PL                          | `op_qkv_projection.*` / `FPGA_OP_RUN_QKV_PROJECTION`         |
-| 5    | Reshape Head + RoPE                                    | PL 或 PS+PL                 | `op_rope.*` / `FPGA_OP_RUN_ROPE`                             |
-| 6    | KV Cache Update                                        | PS 管 DDR，PL 可做搬移/变换 | `op_kv_cache.*` / `FPGA_OP_RUN_KV_CACHE_UPDATE`              |
-| 7    | GQA Repeat                                             | PL                          | `op_gqa_repeat.*` / `FPGA_OP_RUN_GQA_REPEAT`                 |
-| 8    | QK MatMul + Scale + Mask + Softmax                     | PL                          | `op_qk_softmax.*` / `FPGA_OP_RUN_QK_SOFTMAX`                 |
-| 9    | Attention Weighted Value Sum                           | PL                          | `op_attention_value.*` / `FPGA_OP_RUN_ATTENTION_VALUE`       |
-| 10   | Attention Output Projection                            | PL                          | `op_attention_out_proj.*` / `FPGA_OP_RUN_ATTENTION_OUT_PROJ` |
-| 11   | Attention Residual Add                                 | PL 或 PS                    | `op_add.*` / `FPGA_OP_RUN_ADD`                               |
-| 12   | MLP 前 RMSNorm                                         | PL                          | `op_rmsnorm.*` / `FPGA_OP_RUN_RMSNORM`                       |
-| 13   | SwiGLU MLP                                             | PL                          | `op_swiglu_mlp.*` / `FPGA_OP_RUN_SWIGLU_MLP`                 |
-| 14   | MLP Residual Add                                       | PL 或 PS                    | `op_add.*` / `FPGA_OP_RUN_ADD`                               |
-| 15   | Final RMSNorm                                          | PL                          | `op_rmsnorm.*` / `FPGA_OP_RUN_RMSNORM`                       |
-| 16   | LM Head + Greedy Argmax                                | Orin 优先，PL 可选          | `op_lm_head.*` / `FPGA_OP_RUN_LM_HEAD`                       |
+| 模块 | Python 拆分名称 | 当前建议位置 | 框架入口 |
+| --- | --- | --- | --- |
+| 0 | Tokenizer、chat template、position_ids、attention_mask | Orin | `orin_runtime/`，不进 FPGA |
+| 1 | Token Embedding | Orin 优先，PL 可选 | `op_embedding.*` / `FPGA_OP_RUN_EMBEDDING` |
+| 2 | Transformer block 边界调度 | PS 调度，Orin 发请求 | `FPGA_OP_RUN_QWEN_LAYER` |
+| 3 | Attention 前 RMSNorm | PL | `op_rmsnorm.*` / `FPGA_OP_RUN_RMSNORM` |
+| 4 | Q/K/V Linear Projection | PL | `op_qkv_projection.*` / `FPGA_OP_RUN_QKV_PROJECTION` |
+| 5 | Reshape Head + RoPE | PL 或 PS+PL | `op_rope.*` / `FPGA_OP_RUN_ROPE` |
+| 6 | KV Cache Update | PS 管 DDR，PL 可做搬移/变换 | `op_kv_cache.*` / `FPGA_OP_RUN_KV_CACHE_UPDATE` |
+| 7 | GQA Repeat | PL | `op_gqa_repeat.*` / `FPGA_OP_RUN_GQA_REPEAT` |
+| 8 | QK MatMul + Scale + Mask + Softmax | PL | `op_qk_softmax.*` / `FPGA_OP_RUN_QK_SOFTMAX` |
+| 9 | Attention Weighted Value Sum | PL | `op_attention_value.*` / `FPGA_OP_RUN_ATTENTION_VALUE` |
+| 10 | Attention Output Projection | PL | `op_attention_out_proj.*` / `FPGA_OP_RUN_ATTENTION_OUT_PROJ` |
+| 11 | Attention Residual Add | PL 或 PS | `op_add.*` / `FPGA_OP_RUN_ADD` |
+| 12 | MLP 前 RMSNorm | PL | `op_rmsnorm.*` / `FPGA_OP_RUN_RMSNORM` |
+| 13 | SwiGLU MLP | PL | `op_swiglu_mlp.*` / `FPGA_OP_RUN_SWIGLU_MLP` |
+| 14 | MLP Residual Add | PL 或 PS | `op_add.*` / `FPGA_OP_RUN_ADD` |
+| 15 | Final RMSNorm | PL | `op_rmsnorm.*` / `FPGA_OP_RUN_RMSNORM` |
+| 16 | LM Head + Greedy Argmax | Orin 优先，PL 可选 | `op_lm_head.*` / `FPGA_OP_RUN_LM_HEAD` |
 
 ## 推荐集成顺序
 

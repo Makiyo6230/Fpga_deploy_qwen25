@@ -2,6 +2,8 @@
 
 #include <string.h>
 
+#include "fpga_platform_config.h"
+
 #ifdef XILINX_STANDALONE
 #include "lwip/err.h"
 #include "lwip/tcp.h"

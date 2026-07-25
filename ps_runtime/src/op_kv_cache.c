@@ -2,6 +2,7 @@
 
 #include <string.h>
 
+#include "fpga_platform_config.h"
 #include "ip_registry.h"
 
 #define KV_GQA_LAYERS 24U
@@ -40,14 +41,17 @@
 #endif
 
 #ifdef XILINX_STANDALONE
-#include "fpga_platform_config.h"
 #include "xil_cache.h"
 #include "xil_io.h"
+#include "xil_printf.h"
 
 static uint16_t k_input_staged[KV_GQA_INPUT_WORDS] FPGA_ALIGNED(FPGA_BUFFER_ALIGNMENT);
 static uint16_t v_input_staged[KV_GQA_INPUT_WORDS] FPGA_ALIGNED(FPGA_BUFFER_ALIGNMENT);
+static uint16_t k_debug_staged[KV_GQA_DEBUG_WORDS] FPGA_ALIGNED(FPGA_BUFFER_ALIGNMENT);
+static uint16_t v_debug_staged[KV_GQA_DEBUG_WORDS] FPGA_ALIGNED(FPGA_BUFFER_ALIGNMENT);
 static uint32_t cache_len_out FPGA_ALIGNED(FPGA_BUFFER_ALIGNMENT);
 static uint32_t ip_status_out FPGA_ALIGNED(FPGA_BUFFER_ALIGNMENT);
+static uint32_t status_unwritten_warned;
 
 static void write_addr64(uint32_t base, uint32_t offset, UINTPTR address)
 {
@@ -86,6 +90,7 @@ fpga_status_t op_kv_cache_update_run(
     const fpga_ip_entry_t *ip = fpga_ip_get(FPGA_IP_KV_CACHE);
     uint32_t control_base;
     uint32_t control_r_base;
+    uint32_t expected_cache_len;
 
     if (k_input == 0 || v_input == 0 || k_debug == 0 || v_debug == 0 || params == 0) {
         return FPGA_STATUS_BAD_REQUEST;
@@ -105,6 +110,7 @@ fpga_status_t op_kv_cache_update_run(
     if (emit_repeated != 0U && params->start_pos + params->token_count > KV_GQA_MAX_UPDATE_TOKENS) {
         return FPGA_STATUS_BAD_REQUEST;
     }
+    expected_cache_len = params->start_pos + params->token_count;
     debug_bytes = KV_GQA_Q_HEADS * (params->start_pos + params->token_count) * KV_GQA_HEAD_DIM * KV_GQA_ELEMENT_BYTES;
     if (emit_repeated != 0U && (debug_bytes > k_debug->bytes || debug_bytes > v_debug->bytes)) {
         return FPGA_STATUS_BAD_REQUEST;
@@ -122,16 +128,16 @@ fpga_status_t op_kv_cache_update_run(
     Xil_DCacheFlushRange((UINTPTR)&cache_len_out, sizeof(cache_len_out));
     Xil_DCacheFlushRange((UINTPTR)&ip_status_out, sizeof(ip_status_out));
     if (emit_repeated != 0U) {
-        Xil_DCacheFlushRange((UINTPTR)k_debug->addr, debug_bytes);
-        Xil_DCacheFlushRange((UINTPTR)v_debug->addr, debug_bytes);
+        Xil_DCacheFlushRange((UINTPTR)k_debug_staged, KV_GQA_DEBUG_BYTES);
+        Xil_DCacheFlushRange((UINTPTR)v_debug_staged, KV_GQA_DEBUG_BYTES);
     }
 
     write_addr64(control_r_base, KV_CTRL_R_K_INPUT, (UINTPTR)k_input_staged);
     write_addr64(control_r_base, KV_CTRL_R_V_INPUT, (UINTPTR)v_input_staged);
     write_addr64(control_r_base, KV_CTRL_R_K_CACHE, (UINTPTR)KV_GQA_PL_DDR_K_BASEADDR);
     write_addr64(control_r_base, KV_CTRL_R_V_CACHE, (UINTPTR)KV_GQA_PL_DDR_V_BASEADDR);
-    write_addr64(control_r_base, KV_CTRL_R_K_DEBUG, (UINTPTR)k_debug->addr);
-    write_addr64(control_r_base, KV_CTRL_R_V_DEBUG, (UINTPTR)v_debug->addr);
+    write_addr64(control_r_base, KV_CTRL_R_K_DEBUG, (UINTPTR)k_debug_staged);
+    write_addr64(control_r_base, KV_CTRL_R_V_DEBUG, (UINTPTR)v_debug_staged);
     write_addr64(control_r_base, KV_CTRL_R_CACHE_LEN, (UINTPTR)&cache_len_out);
     write_addr64(control_r_base, KV_CTRL_R_STATUS, (UINTPTR)&ip_status_out);
     Xil_Out32(control_base + KV_CTRL_LAYER_ID, params->layer_id);
@@ -152,12 +158,39 @@ fpga_status_t op_kv_cache_update_run(
     Xil_DCacheInvalidateRange((UINTPTR)&cache_len_out, sizeof(cache_len_out));
     Xil_DCacheInvalidateRange((UINTPTR)&ip_status_out, sizeof(ip_status_out));
     params->cache_len = cache_len_out;
-    if (ip_status_out != 0U) {
+    if (cache_len_out != expected_cache_len) {
+        xil_printf("ERROR: KV/GQA cache_len=%lu expected=%lu layer=%lu start=%lu tokens=%lu emit=%lu status=%lu\r\n",
+                   (unsigned long)cache_len_out,
+                   (unsigned long)expected_cache_len,
+                   (unsigned long)params->layer_id,
+                   (unsigned long)params->start_pos,
+                   (unsigned long)params->token_count,
+                   (unsigned long)emit_repeated,
+                   (unsigned long)ip_status_out);
+        return FPGA_STATUS_ERROR;
+    }
+    if (ip_status_out == 0xFFFFFFFFU) {
+        if (status_unwritten_warned == 0U) {
+            xil_printf("WARN: KV/GQA IP status not written; accepting cache_len check as success\r\n");
+            status_unwritten_warned = 1U;
+        }
+    } else if (ip_status_out != 0U) {
+        xil_printf("ERROR: KV/GQA IP status=%lu layer=%lu start=%lu tokens=%lu emit=%lu cache_len=%lu ctrl=0x%08lx ctrl_r=0x%08lx\r\n",
+                   (unsigned long)ip_status_out,
+                   (unsigned long)params->layer_id,
+                   (unsigned long)params->start_pos,
+                   (unsigned long)params->token_count,
+                   (unsigned long)emit_repeated,
+                   (unsigned long)cache_len_out,
+                   (unsigned long)control_base,
+                   (unsigned long)control_r_base);
         return FPGA_STATUS_ERROR;
     }
     if (emit_repeated != 0U) {
-        Xil_DCacheInvalidateRange((UINTPTR)k_debug->addr, debug_bytes);
-        Xil_DCacheInvalidateRange((UINTPTR)v_debug->addr, debug_bytes);
+        Xil_DCacheInvalidateRange((UINTPTR)k_debug_staged, debug_bytes);
+        Xil_DCacheInvalidateRange((UINTPTR)v_debug_staged, debug_bytes);
+        memcpy(k_debug->addr, k_debug_staged, debug_bytes);
+        memcpy(v_debug->addr, v_debug_staged, debug_bytes);
     }
     return FPGA_STATUS_OK;
 #else
