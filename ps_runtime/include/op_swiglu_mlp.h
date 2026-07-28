@@ -21,4 +21,3 @@ fpga_status_t op_swiglu_mlp_run(
     const swiglu_mlp_params_t *params);
 
 #endif
-

@@ -1,6 +1,16 @@
-# 11 Residual Add 模块
 
-对应框架入口：`op_add.*` / `FPGA_OP_RUN_ADD`。
+# 11 Residual Add
 
-用于 attention residual add 和 MLP residual add。必须支持 `[row_count, 896]`，其中 row_count 由 prefill/decode 当前 token 数决定。
+BF16-storage, fp32-add residual operator.
 
+```text
+Top: attention_residual_add
+IP: user.org:llm:attention_residual_add:3.0
+AXI/wire dtype: BF16 uint16 little-endian
+Compute: fp32 add, BF16 RNE output
+T=36 CSim and small RTL CoSim: bit-exact PASS
+```
+
+The raw port-50053 BF16 implementation is retained as bring-up code only.
+Production integration must use the maintained `FPGA_OP_RUN_ADD` dispatch on
+the shared `OFQWNRQ1` runtime. Real-board validation is pending for v3.0 BF16.

@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "fpga_platform_config.h"
+#include "ip_registry.h"
 
 #ifdef XILINX_STANDALONE
 #include "lwip/err.h"
@@ -30,16 +31,117 @@
 #define FPGA_TCP_MAX_KV_GQA_DEBUG_BYTES \
     (2U * FPGA_TCP_KV_GQA_Q_HEADS * FPGA_TCP_KV_GQA_MAX_UPDATE_TOKENS * FPGA_TCP_KV_GQA_HEAD_DIM * FPGA_BF16_BYTES)
 #define FPGA_TCP_MAX_KV_GQA_RESPONSE_BYTES (8U + FPGA_TCP_MAX_KV_GQA_DEBUG_BYTES)
+#define FPGA_TCP_LM_HEAD_HEADER_BYTES 48U
+#define FPGA_TCP_LM_HEAD_RESPONSE_HEADER_BYTES 32U
+#define FPGA_TCP_LM_HEAD_HIDDEN_SIZE 896U
+#define FPGA_TCP_LM_HEAD_VOCAB_SIZE 151936U
+#define FPGA_TCP_LM_HEAD_HISTORY_WORDS 4748U
+#define FPGA_TCP_LM_HEAD_HIDDEN_BYTES (FPGA_TCP_LM_HEAD_HIDDEN_SIZE * 2U)
+#define FPGA_TCP_LM_HEAD_HISTORY_BYTES (FPGA_TCP_LM_HEAD_HISTORY_WORDS * 4U)
+#define FPGA_TCP_LM_HEAD_LOGITS_BYTES (FPGA_TCP_LM_HEAD_VOCAB_SIZE * 2U)
+#define FPGA_TCP_LM_HEAD_MAX_WEIGHT_CHUNK_BYTES (4U * 1024U * 1024U)
+#define FPGA_TCP_MAX_LM_HEAD_RUN_PAYLOAD_BYTES \
+    (FPGA_TCP_LM_HEAD_HEADER_BYTES + FPGA_TCP_LM_HEAD_HIDDEN_BYTES + FPGA_TCP_LM_HEAD_HISTORY_BYTES)
+#define FPGA_TCP_MAX_LM_HEAD_WEIGHT_PAYLOAD_BYTES \
+    (FPGA_TCP_LM_HEAD_HEADER_BYTES + FPGA_TCP_LM_HEAD_MAX_WEIGHT_CHUNK_BYTES)
+#define FPGA_TCP_MAX_LM_HEAD_PAYLOAD_BYTES \
+    ((FPGA_TCP_MAX_LM_HEAD_WEIGHT_PAYLOAD_BYTES > FPGA_TCP_MAX_LM_HEAD_RUN_PAYLOAD_BYTES) ? \
+         FPGA_TCP_MAX_LM_HEAD_WEIGHT_PAYLOAD_BYTES : \
+         FPGA_TCP_MAX_LM_HEAD_RUN_PAYLOAD_BYTES)
+#define FPGA_TCP_MAX_LM_HEAD_RESPONSE_BYTES \
+    (FPGA_TCP_LM_HEAD_RESPONSE_HEADER_BYTES + FPGA_TCP_LM_HEAD_LOGITS_BYTES)
+#define FPGA_TCP_PROJECTION_BYTES FPGA_BF16_BYTES
+#define FPGA_TCP_SWIGLU_FP16_BYTES 2U
+#define FPGA_TCP_SWIGLU_FP32_BYTES 4U
+#define FPGA_TCP_QKV_HEADER_BYTES 48U
+#define FPGA_TCP_QKV_Q_BYTES (FPGA_TCP_MAX_RMS_ROWS * FPGA_TCP_LM_HEAD_HIDDEN_SIZE * FPGA_TCP_PROJECTION_BYTES)
+#define FPGA_TCP_QKV_KV_BYTES (FPGA_TCP_MAX_RMS_ROWS * 2U * 64U * FPGA_TCP_PROJECTION_BYTES)
+#define FPGA_TCP_QKV_WQ_BYTES (FPGA_TCP_LM_HEAD_HIDDEN_SIZE * FPGA_TCP_LM_HEAD_HIDDEN_SIZE * FPGA_TCP_PROJECTION_BYTES)
+#define FPGA_TCP_QKV_WKV_BYTES (2U * 64U * FPGA_TCP_LM_HEAD_HIDDEN_SIZE * FPGA_TCP_PROJECTION_BYTES)
+#define FPGA_TCP_QKV_BQ_BYTES (FPGA_TCP_LM_HEAD_HIDDEN_SIZE * FPGA_TCP_PROJECTION_BYTES)
+#define FPGA_TCP_QKV_BKV_BYTES (2U * 64U * FPGA_TCP_PROJECTION_BYTES)
+#define FPGA_TCP_MAX_QKV_PAYLOAD_BYTES \
+    (FPGA_TCP_QKV_HEADER_BYTES + FPGA_TCP_QKV_Q_BYTES + FPGA_TCP_QKV_WQ_BYTES + \
+     2U * FPGA_TCP_QKV_WKV_BYTES + FPGA_TCP_QKV_BQ_BYTES + 2U * FPGA_TCP_QKV_BKV_BYTES)
+#define FPGA_TCP_MAX_QKV_RESPONSE_BYTES \
+    (12U + FPGA_TCP_QKV_Q_BYTES + 2U * FPGA_TCP_QKV_KV_BYTES)
+#define FPGA_TCP_ATTENTION_OUT_HEADER_BYTES 16U
+#define FPGA_TCP_ATTENTION_OUT_WEIGHT_BYTES FPGA_TCP_QKV_WQ_BYTES
+#define FPGA_TCP_MAX_ATTENTION_OUT_PAYLOAD_BYTES \
+    (FPGA_TCP_ATTENTION_OUT_HEADER_BYTES + FPGA_TCP_QKV_Q_BYTES + FPGA_TCP_ATTENTION_OUT_WEIGHT_BYTES)
+#define FPGA_TCP_MAX_ATTENTION_OUT_RESPONSE_BYTES FPGA_TCP_QKV_Q_BYTES
+#define FPGA_TCP_ADD_HEADER_BYTES 16U
+#define FPGA_TCP_MAX_ADD_PAYLOAD_BYTES (FPGA_TCP_ADD_HEADER_BYTES + 2U * FPGA_TCP_QKV_Q_BYTES)
+#define FPGA_TCP_MAX_ADD_RESPONSE_BYTES FPGA_TCP_QKV_Q_BYTES
+#define FPGA_TCP_SWIGLU_MLP_HEADER_BYTES 36U
+#define FPGA_TCP_SWIGLU_MLP_ROWS 36U
+#define FPGA_TCP_SWIGLU_MLP_HIDDEN_SIZE 896U
+#define FPGA_TCP_SWIGLU_MLP_INTERMEDIATE_SIZE 4864U
+#define FPGA_TCP_SWIGLU_MLP_INPUT_BYTES \
+    (FPGA_TCP_SWIGLU_MLP_ROWS * FPGA_TCP_SWIGLU_MLP_HIDDEN_SIZE * FPGA_TCP_SWIGLU_FP16_BYTES)
+#define FPGA_TCP_SWIGLU_MLP_GATE_WEIGHT_BYTES \
+    (FPGA_TCP_SWIGLU_MLP_INTERMEDIATE_SIZE * FPGA_TCP_SWIGLU_MLP_HIDDEN_SIZE * FPGA_TCP_SWIGLU_FP16_BYTES)
+#define FPGA_TCP_SWIGLU_MLP_UP_WEIGHT_BYTES FPGA_TCP_SWIGLU_MLP_GATE_WEIGHT_BYTES
+#define FPGA_TCP_SWIGLU_MLP_DOWN_WEIGHT_BYTES \
+    (FPGA_TCP_SWIGLU_MLP_HIDDEN_SIZE * FPGA_TCP_SWIGLU_MLP_INTERMEDIATE_SIZE * FPGA_TCP_SWIGLU_FP16_BYTES)
+#define FPGA_TCP_MAX_SWIGLU_MLP_PAYLOAD_BYTES \
+    (FPGA_TCP_SWIGLU_MLP_HEADER_BYTES + \
+     FPGA_TCP_SWIGLU_MLP_INPUT_BYTES + \
+     FPGA_TCP_SWIGLU_MLP_GATE_WEIGHT_BYTES + \
+     FPGA_TCP_SWIGLU_MLP_UP_WEIGHT_BYTES + \
+     FPGA_TCP_SWIGLU_MLP_DOWN_WEIGHT_BYTES)
+#define FPGA_TCP_MAX_SWIGLU_MLP_RESPONSE_BYTES \
+    (8U + FPGA_TCP_SWIGLU_MLP_ROWS * FPGA_TCP_SWIGLU_MLP_HIDDEN_SIZE * FPGA_TCP_SWIGLU_FP32_BYTES)
 #define FPGA_TCP_MAX_RMS_PAYLOAD_BYTES \
     (FPGA_TCP_RMS_HEADER_BYTES + FPGA_TCP_MAX_RMS_INPUT_BYTES + FPGA_TCP_MAX_RMS_WEIGHT_BYTES)
-#define FPGA_TCP_MAX_PAYLOAD_BYTES \
+#define FPGA_TCP_MAX_RMS_KV_PAYLOAD_BYTES \
     ((FPGA_TCP_MAX_RMS_PAYLOAD_BYTES > FPGA_TCP_MAX_KV_GQA_PAYLOAD_BYTES) ? \
          FPGA_TCP_MAX_RMS_PAYLOAD_BYTES : \
          FPGA_TCP_MAX_KV_GQA_PAYLOAD_BYTES)
-#define FPGA_TCP_MAX_RESPONSE_PAYLOAD_BYTES \
+#define FPGA_TCP_MAX_RMS_KV_LM_PAYLOAD_BYTES \
+    ((FPGA_TCP_MAX_RMS_KV_PAYLOAD_BYTES > FPGA_TCP_MAX_LM_HEAD_PAYLOAD_BYTES) ? \
+         FPGA_TCP_MAX_RMS_KV_PAYLOAD_BYTES : \
+         FPGA_TCP_MAX_LM_HEAD_PAYLOAD_BYTES)
+#define FPGA_TCP_MAX_QKV_ATTENTION_PAYLOAD_BYTES \
+    ((FPGA_TCP_MAX_QKV_PAYLOAD_BYTES > FPGA_TCP_MAX_ATTENTION_OUT_PAYLOAD_BYTES) ? \
+         FPGA_TCP_MAX_QKV_PAYLOAD_BYTES : \
+         FPGA_TCP_MAX_ATTENTION_OUT_PAYLOAD_BYTES)
+#define FPGA_TCP_MAX_LINEAR_PAYLOAD_BYTES \
+    ((FPGA_TCP_MAX_QKV_ATTENTION_PAYLOAD_BYTES > FPGA_TCP_MAX_ADD_PAYLOAD_BYTES) ? \
+         FPGA_TCP_MAX_QKV_ATTENTION_PAYLOAD_BYTES : \
+         FPGA_TCP_MAX_ADD_PAYLOAD_BYTES)
+#define FPGA_TCP_MAX_MODULE_PAYLOAD_BYTES \
+    ((FPGA_TCP_MAX_LINEAR_PAYLOAD_BYTES > FPGA_TCP_MAX_SWIGLU_MLP_PAYLOAD_BYTES) ? \
+         FPGA_TCP_MAX_LINEAR_PAYLOAD_BYTES : \
+         FPGA_TCP_MAX_SWIGLU_MLP_PAYLOAD_BYTES)
+#define FPGA_TCP_MAX_PAYLOAD_BYTES \
+    ((FPGA_TCP_MAX_RMS_KV_LM_PAYLOAD_BYTES > FPGA_TCP_MAX_MODULE_PAYLOAD_BYTES) ? \
+         FPGA_TCP_MAX_RMS_KV_LM_PAYLOAD_BYTES : \
+         FPGA_TCP_MAX_MODULE_PAYLOAD_BYTES)
+#define FPGA_TCP_MAX_RMS_KV_RESPONSE_PAYLOAD_BYTES \
     ((FPGA_TCP_MAX_RMS_INPUT_BYTES > FPGA_TCP_MAX_KV_GQA_RESPONSE_BYTES) ? \
          FPGA_TCP_MAX_RMS_INPUT_BYTES : \
          FPGA_TCP_MAX_KV_GQA_RESPONSE_BYTES)
+#define FPGA_TCP_MAX_QKV_LINEAR_RESPONSE_BYTES \
+    ((FPGA_TCP_MAX_QKV_RESPONSE_BYTES > FPGA_TCP_MAX_ATTENTION_OUT_RESPONSE_BYTES) ? \
+         FPGA_TCP_MAX_QKV_RESPONSE_BYTES : \
+         FPGA_TCP_MAX_ATTENTION_OUT_RESPONSE_BYTES)
+#define FPGA_TCP_MAX_ADD_LINEAR_RESPONSE_BYTES \
+    ((FPGA_TCP_MAX_QKV_LINEAR_RESPONSE_BYTES > FPGA_TCP_MAX_ADD_RESPONSE_BYTES) ? \
+         FPGA_TCP_MAX_QKV_LINEAR_RESPONSE_BYTES : \
+         FPGA_TCP_MAX_ADD_RESPONSE_BYTES)
+#define FPGA_TCP_MAX_MODULE_RESPONSE_BYTES \
+    ((FPGA_TCP_MAX_ADD_LINEAR_RESPONSE_BYTES > FPGA_TCP_MAX_SWIGLU_MLP_RESPONSE_BYTES) ? \
+         FPGA_TCP_MAX_ADD_LINEAR_RESPONSE_BYTES : \
+         FPGA_TCP_MAX_SWIGLU_MLP_RESPONSE_BYTES)
+#define FPGA_TCP_MAX_RESPONSE_PAYLOAD_BYTES \
+    ((FPGA_TCP_MAX_RMS_KV_RESPONSE_PAYLOAD_BYTES > FPGA_TCP_MAX_LM_HEAD_RESPONSE_BYTES) ? \
+         ((FPGA_TCP_MAX_RMS_KV_RESPONSE_PAYLOAD_BYTES > FPGA_TCP_MAX_MODULE_RESPONSE_BYTES) ? \
+              FPGA_TCP_MAX_RMS_KV_RESPONSE_PAYLOAD_BYTES : \
+              FPGA_TCP_MAX_MODULE_RESPONSE_BYTES) : \
+         ((FPGA_TCP_MAX_LM_HEAD_RESPONSE_BYTES > FPGA_TCP_MAX_MODULE_RESPONSE_BYTES) ? \
+              FPGA_TCP_MAX_LM_HEAD_RESPONSE_BYTES : \
+              FPGA_TCP_MAX_MODULE_RESPONSE_BYTES))
 #define FPGA_TCP_MAX_REQUEST_BYTES (sizeof(fpga_request_header_t) + FPGA_TCP_MAX_PAYLOAD_BYTES)
 #define FPGA_TCP_MAX_RESPONSE_BYTES (sizeof(fpga_response_header_t) + FPGA_TCP_MAX_RESPONSE_PAYLOAD_BYTES)
 
@@ -51,6 +153,10 @@ typedef struct {
     uint32_t expected_len;
     uint32_t tx_len;
     uint32_t tx_offset;
+    uint32_t tx_acked;
+    uint32_t tx_last_reported_acked;
+    uint32_t tx_done_reported;
+    uint32_t active_opcode;
     fpga_runtime_t *runtime;
 } fpga_tcp_session_t;
 
@@ -89,6 +195,8 @@ static const char *status_message(fpga_status_t status)
 
 static err_t send_pending(struct tcp_pcb *tpcb, fpga_tcp_session_t *session)
 {
+    uint32_t start_offset = session->tx_offset;
+
     while (session->tx_offset < session->tx_len) {
         uint32_t remaining = session->tx_len - session->tx_offset;
         u16_t chunk = tcp_sndbuf(tpcb);
@@ -116,6 +224,14 @@ static err_t send_pending(struct tcp_pcb *tpcb, fpga_tcp_session_t *session)
     }
 
     (void)tcp_output(tpcb);
+    if (session->tx_len > 65536U && start_offset != session->tx_offset) {
+        xil_printf(
+            "[TCP] queued opcode=%lu offset=%lu/%lu sndbuf=%lu\r\n",
+            (unsigned long)session->active_opcode,
+            (unsigned long)session->tx_offset,
+            (unsigned long)session->tx_len,
+            (unsigned long)tcp_sndbuf(tpcb));
+    }
     return ERR_OK;
 }
 
@@ -143,6 +259,9 @@ static void prepare_response(
     }
     session->tx_len = sizeof(header) + payload_len;
     session->tx_offset = 0U;
+    session->tx_acked = 0U;
+    session->tx_last_reported_acked = 0U;
+    session->tx_done_reported = 0U;
 }
 
 static err_t prepare_error_and_send(
@@ -193,6 +312,7 @@ static err_t process_request(struct tcp_pcb *tpcb, fpga_tcp_session_t *session)
     }
 
     payload = &session->rx_buffer[sizeof(request)];
+    session->active_opcode = request.opcode;
     status = fpga_runtime_dispatch(
         session->runtime,
         &request,
@@ -202,6 +322,13 @@ static err_t process_request(struct tcp_pcb *tpcb, fpga_tcp_session_t *session)
         &response_payload_bytes);
 
     XTime_GetTime(&total_end);
+    xil_printf(
+        "[TCP] dispatch opcode=%lu status=%lu request_payload=%lu response_payload=%lu total_us=%lu\r\n",
+        (unsigned long)request.opcode,
+        (unsigned long)status,
+        (unsigned long)request.payload_bytes,
+        (unsigned long)response_payload_bytes,
+        (unsigned long)ticks_to_us32(total_end - total_start));
     if (status != FPGA_STATUS_OK) {
         const char *message = status_message(status);
         return prepare_error_and_send(tpcb, session, request.request_id, status, message, total_start);
@@ -239,7 +366,26 @@ static void update_expected_len(fpga_tcp_session_t *session)
 static err_t sent_callback(void *arg, struct tcp_pcb *tpcb, u16_t len)
 {
     fpga_tcp_session_t *session = (fpga_tcp_session_t *)arg;
-    (void)len;
+    session->tx_acked += (uint32_t)len;
+    if (session->tx_len > 65536U &&
+        (session->tx_acked == session->tx_len ||
+         session->tx_acked - session->tx_last_reported_acked >= 32768U)) {
+        xil_printf(
+            "[TCP] acked opcode=%lu bytes=%lu/%lu\r\n",
+            (unsigned long)session->active_opcode,
+            (unsigned long)session->tx_acked,
+            (unsigned long)session->tx_len);
+        session->tx_last_reported_acked = session->tx_acked;
+    }
+    if (session->tx_len != 0U &&
+        session->tx_acked >= session->tx_len &&
+        session->tx_done_reported == 0U) {
+        xil_printf(
+            "[TCP] response sent opcode=%lu bytes=%lu\r\n",
+            (unsigned long)session->active_opcode,
+            (unsigned long)session->tx_len);
+        session->tx_done_reported = 1U;
+    }
     return send_pending(tpcb, session);
 }
 
@@ -249,6 +395,15 @@ static err_t recv_callback(void *arg, struct tcp_pcb *tpcb, struct pbuf *p, err_
     struct pbuf *q;
 
     if (p == 0) {
+        if (session->tx_len != 0U && session->tx_acked < session->tx_len) {
+            xil_printf(
+                "[TCP] peer closed before full ack opcode=%lu queued=%lu/%lu acked=%lu/%lu\r\n",
+                (unsigned long)session->active_opcode,
+                (unsigned long)session->tx_offset,
+                (unsigned long)session->tx_len,
+                (unsigned long)session->tx_acked,
+                (unsigned long)session->tx_len);
+        }
         tcp_recv(tpcb, 0);
         tcp_sent(tpcb, 0);
         tcp_close(tpcb);
@@ -341,7 +496,9 @@ void print_app_header(void)
     xil_printf("\r\n----- Qwen2.5 FPGA runtime TCP server -----\r\n");
     xil_printf("TCP port: %lu\r\n", (unsigned long)FPGA_PROTOCOL_PORT);
     xil_printf("Protocol: OFQWNRQ1/OFQWNRP1\r\n");
-    xil_printf("Supported opcodes: PING, RUN_RMSNORM, RUN_KV_CACHE_UPDATE\r\n");
+    xil_printf("Supported opcodes: PING, RUN_RMSNORM, RUN_KV_CACHE_UPDATE, RUN_LM_HEAD,\r\n");
+    xil_printf("                 RUN_QKV_PROJECTION, RUN_ATTENTION_OUT_PROJ, RUN_ADD,\r\n");
+    xil_printf("                 RUN_SWIGLU_MLP\r\n");
     xil_printf("Default RMSNorm TCP rows<=%lu, hidden=%lu, bf16\r\n",
                (unsigned long)FPGA_TCP_MAX_RMS_ROWS,
                (unsigned long)FPGA_HIDDEN_SIZE);
@@ -350,6 +507,17 @@ void print_app_header(void)
                (unsigned long)FPGA_TCP_KV_GQA_Q_HEADS,
                (unsigned long)FPGA_TCP_KV_GQA_KV_HEADS,
                (unsigned long)FPGA_TCP_KV_GQA_HEAD_DIM);
+    xil_printf("Default LM_HEAD TCP weight_chunk<=%lu bytes, hidden=%lu, vocab=%lu, fp16\r\n",
+               (unsigned long)FPGA_TCP_LM_HEAD_MAX_WEIGHT_CHUNK_BYTES,
+               (unsigned long)FPGA_TCP_LM_HEAD_HIDDEN_SIZE,
+               (unsigned long)FPGA_TCP_LM_HEAD_VOCAB_SIZE);
+    xil_printf("Default Module04/10/11 TCP rows<=%lu, hidden=%lu, bf16 wire\r\n",
+               (unsigned long)FPGA_TCP_MAX_RMS_ROWS,
+               (unsigned long)FPGA_TCP_LM_HEAD_HIDDEN_SIZE);
+    xil_printf("Default SwiGLU MLP TCP rows<=%lu, hidden=%lu, intermediate=%lu, in/weight fp16, out fp32\r\n",
+               (unsigned long)FPGA_TCP_SWIGLU_MLP_ROWS,
+               (unsigned long)FPGA_TCP_SWIGLU_MLP_HIDDEN_SIZE,
+               (unsigned long)FPGA_TCP_SWIGLU_MLP_INTERMEDIATE_SIZE);
 }
 
 int start_application(void)
@@ -359,6 +527,7 @@ int start_application(void)
         xil_printf("ERROR: fpga_runtime_init failed: %lu\r\n", (unsigned long)status);
         return -1;
     }
+    fpga_ip_print_registry();
     status = fpga_tcp_server_start(&g_vitis_runtime);
     return status == FPGA_STATUS_OK ? 0 : -1;
 }

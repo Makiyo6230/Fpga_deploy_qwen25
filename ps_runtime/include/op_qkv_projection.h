@@ -19,10 +19,12 @@ fpga_status_t op_qkv_projection_run(
     const fpga_buffer_t *q_weight,
     const fpga_buffer_t *k_weight,
     const fpga_buffer_t *v_weight,
+    const fpga_buffer_t *q_bias,
+    const fpga_buffer_t *k_bias,
+    const fpga_buffer_t *v_bias,
     const fpga_buffer_t *q_output,
     const fpga_buffer_t *k_output,
     const fpga_buffer_t *v_output,
     const qkv_projection_params_t *params);
 
 #endif
-

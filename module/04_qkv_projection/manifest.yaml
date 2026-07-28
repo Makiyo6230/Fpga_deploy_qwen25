@@ -1,0 +1,76 @@
+
+module:
+  name: qkv_projection
+  owner: implementation-team
+  status: hls-verified-bf16
+  supports:
+    prefill: true
+    decode: true
+
+hls:
+  top_function: qkv_proj
+  source_files:
+    - hls/qkv_kernel.cpp
+    - hls/qkv_kernel.hpp
+  testbench: hls/qkv_tb.cpp
+  ip_repository: ip_repo/
+  tool_version: Vitis_HLS_2021.1
+  target_part: xczu9eg-ffvb1156-2-i
+  ip_version: 3.0
+
+interfaces:
+  control_interface: s_axi_control
+  data_interfaces:
+    - port: m_axi_gmem0
+      meaning: x
+    - port: m_axi_gmem1
+      meaning: Wq_Wk_Wv
+    - port: m_axi_gmem2
+      meaning: bq_bk_bv
+    - port: m_axi_gmem3
+      meaning: q_k_v
+
+dtype: bf16_uint16_le
+tensors:
+  inputs:
+    - {name: x, shape: "[T,896]", dtype: bf16, layout: row_major}
+    - {name: Wq, shape: "[896,896]", dtype: bf16, layout: output_major}
+    - {name: Wk, shape: "[128,896]", dtype: bf16, layout: output_major}
+    - {name: Wv, shape: "[128,896]", dtype: bf16, layout: output_major}
+    - {name: bq, shape: "[896]", dtype: bf16, layout: contiguous}
+    - {name: bk, shape: "[128]", dtype: bf16, layout: contiguous}
+    - {name: bv, shape: "[128]", dtype: bf16, layout: contiguous}
+  outputs:
+    - {name: q, shape: "[T,896]", dtype: bf16, layout: row_major}
+    - {name: k, shape: "[T,128]", dtype: bf16, layout: row_major}
+    - {name: v, shape: "[T,128]", dtype: bf16, layout: row_major}
+  compute:
+    multiply: fp32
+    accumulate: fp32
+    output_rounding: bf16_rne
+
+registers:
+  arguments:
+    - {name: x, offset: 0x10, width: 64}
+    - {name: Wq, offset: 0x1c, width: 64}
+    - {name: bq, offset: 0x28, width: 64}
+    - {name: Wk, offset: 0x34, width: 64}
+    - {name: bk, offset: 0x40, width: 64}
+    - {name: Wv, offset: 0x4c, width: 64}
+    - {name: bv, offset: 0x58, width: 64}
+    - {name: q, offset: 0x64, width: 64}
+    - {name: k, offset: 0x70, width: 64}
+    - {name: v, offset: 0x7c, width: 64}
+    - {name: T, offset: 0x88, width: 32}
+
+tests:
+  golden_trace_root: ../../integration_tests/golden_traces/qwen25_0p5b_instruct_full_generation_trace
+  vectors: tests/
+  tolerance: {atol: 0.0, rtol: 0.0}
+  hls_csim: {T: 36, q_mismatches: 0, k_mismatches: 0, v_mismatches: 0}
+  board_status: pending_for_v3_bf16
+
+reports:
+  hls_report: reports/qkv_proj_csynth_axu9eg.rpt
+  cosim_report: reports/qkv_proj_cosim_axu9eg.rpt
+  vivado_report: reports/unified_timing_summary.rpt

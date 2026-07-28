@@ -12,10 +12,28 @@ RESPONSE_HEADER = struct.Struct("<8sQIIII")
 RMSNORM_PAYLOAD_HEADER = struct.Struct("<IIIII")
 KV_GQA_PAYLOAD_HEADER = struct.Struct("<IIIIII")
 KV_GQA_RESPONSE_PAYLOAD_HEADER = struct.Struct("<II")
+LM_HEAD_PAYLOAD_HEADER = struct.Struct("<IIIIIIIIQQ")
+LM_HEAD_RESPONSE_PAYLOAD_HEADER = struct.Struct("<IIIIIIQ")
+QKV_PROJECTION_PAYLOAD_HEADER = struct.Struct("<IIIIIIIIIIII")
+QKV_PROJECTION_RESPONSE_PAYLOAD_HEADER = struct.Struct("<III")
+ATTENTION_OUT_PROJ_PAYLOAD_HEADER = struct.Struct("<IIII")
+ADD_PAYLOAD_HEADER = struct.Struct("<IIII")
+SWIGLU_MLP_PAYLOAD_HEADER = struct.Struct("<IIIIIIIII")
+SWIGLU_MLP_RESPONSE_PAYLOAD_HEADER = struct.Struct("<II")
 DEFAULT_PORT = 50052
 
 KV_GQA_FLAG_RESET_SESSION = 1
 KV_GQA_FLAG_DEBUG_REPEAT = 2
+LM_HEAD_COMMAND_QUERY_STATUS = 0
+LM_HEAD_COMMAND_LOAD_WEIGHT = 1
+LM_HEAD_COMMAND_RUN_TOKEN = 2
+LM_HEAD_FLAG_ENABLE_REPETITION_PENALTY = 1
+LM_HEAD_FLAG_WANT_LOGITS = 2
+LM_HEAD_FLAG_FIRST_CHUNK = 4
+LM_HEAD_FLAG_LAST_CHUNK = 8
+LM_HEAD_STATUS_OK = 0
+LM_HEAD_STATUS_NOT_READY = 1
+LM_HEAD_STATUS_ERROR = 2
 
 
 class FpgaOpcode(enum.IntEnum):
@@ -57,6 +75,25 @@ class FpgaResponse:
     payload: bytes
     hw_time_us: int
     total_time_us: int
+
+
+@dataclass(frozen=True)
+class LmHeadResponse:
+    status: int
+    selected_token: int
+    selected_score_bits: int
+    logits_bytes: int
+    hidden_size: int
+    vocab_size: int
+    weight_bytes: int
+    logits_payload: bytes
+
+
+@dataclass(frozen=True)
+class QkvProjectionResponse:
+    q_payload: bytes
+    k_payload: bytes
+    v_payload: bytes
 
 
 def pack_request(request_id: int, opcode: FpgaOpcode, payload: bytes, flags: int = 0) -> bytes:
@@ -124,3 +161,243 @@ def unpack_kv_gqa_response_payload(payload: bytes) -> tuple[int, bytes]:
     if len(debug_payload) != debug_bytes:
         raise RuntimeError(f"KV/GQA debug payload length mismatch: {len(debug_payload)} != {debug_bytes}")
     return int(cache_len), debug_payload
+
+
+def _pack_lm_head_header(
+    command: int,
+    flags: int,
+    hidden_size: int,
+    vocab_size: int,
+    repetition_penalty_bits: int,
+    history_words: int,
+    data0_bytes: int,
+    data1_bytes: int,
+    weight_total_bytes: int,
+    weight_offset: int,
+) -> bytes:
+    return LM_HEAD_PAYLOAD_HEADER.pack(
+        int(command),
+        int(flags),
+        int(hidden_size),
+        int(vocab_size),
+        int(repetition_penalty_bits),
+        int(history_words),
+        int(data0_bytes),
+        int(data1_bytes),
+        int(weight_total_bytes),
+        int(weight_offset),
+    )
+
+
+def pack_lm_head_query_payload(hidden_size: int = 896, vocab_size: int = 151936) -> bytes:
+    return _pack_lm_head_header(
+        LM_HEAD_COMMAND_QUERY_STATUS,
+        0,
+        hidden_size,
+        vocab_size,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+    )
+
+
+def pack_lm_head_load_weight_payload(
+    flags: int,
+    hidden_size: int,
+    vocab_size: int,
+    total_bytes: int,
+    offset: int,
+    weight_chunk: bytes,
+) -> bytes:
+    return _pack_lm_head_header(
+        LM_HEAD_COMMAND_LOAD_WEIGHT,
+        flags,
+        hidden_size,
+        vocab_size,
+        0,
+        0,
+        len(weight_chunk),
+        0,
+        total_bytes,
+        offset,
+    ) + weight_chunk
+
+
+def pack_lm_head_run_token_payload(
+    flags: int,
+    hidden_size: int,
+    vocab_size: int,
+    repetition_penalty_bits: int,
+    hidden_payload: bytes,
+    history_payload: bytes = b"",
+) -> bytes:
+    if len(history_payload) % 4 != 0:
+        raise ValueError("LM_HEAD history payload length must be a multiple of 4 bytes")
+    history_words = len(history_payload) // 4
+    return _pack_lm_head_header(
+        LM_HEAD_COMMAND_RUN_TOKEN,
+        flags,
+        hidden_size,
+        vocab_size,
+        repetition_penalty_bits,
+        history_words,
+        len(hidden_payload),
+        len(history_payload),
+        0,
+        0,
+    ) + hidden_payload + history_payload
+
+
+def unpack_lm_head_response_payload(payload: bytes) -> LmHeadResponse:
+    if len(payload) < LM_HEAD_RESPONSE_PAYLOAD_HEADER.size:
+        raise RuntimeError("LM_HEAD response payload too small")
+    (
+        status,
+        selected_token,
+        selected_score_bits,
+        logits_bytes,
+        hidden_size,
+        vocab_size,
+        weight_bytes,
+    ) = LM_HEAD_RESPONSE_PAYLOAD_HEADER.unpack(payload[: LM_HEAD_RESPONSE_PAYLOAD_HEADER.size])
+    logits_payload = payload[LM_HEAD_RESPONSE_PAYLOAD_HEADER.size :]
+    if len(logits_payload) != logits_bytes:
+        raise RuntimeError(f"LM_HEAD logits payload length mismatch: {len(logits_payload)} != {logits_bytes}")
+    return LmHeadResponse(
+        status=int(status),
+        selected_token=int(selected_token),
+        selected_score_bits=int(selected_score_bits),
+        logits_bytes=int(logits_bytes),
+        hidden_size=int(hidden_size),
+        vocab_size=int(vocab_size),
+        weight_bytes=int(weight_bytes),
+        logits_payload=logits_payload,
+    )
+
+
+def pack_qkv_projection_payload(
+    row_count: int,
+    hidden_size: int,
+    num_heads: int,
+    num_kv_heads: int,
+    head_dim: int,
+    x_payload: bytes,
+    wq_payload: bytes,
+    wk_payload: bytes,
+    wv_payload: bytes,
+    bq_payload: bytes,
+    bk_payload: bytes,
+    bv_payload: bytes,
+) -> bytes:
+    header = QKV_PROJECTION_PAYLOAD_HEADER.pack(
+        int(row_count),
+        int(hidden_size),
+        int(num_heads),
+        int(num_kv_heads),
+        int(head_dim),
+        len(x_payload),
+        len(wq_payload),
+        len(wk_payload),
+        len(wv_payload),
+        len(bq_payload),
+        len(bk_payload),
+        len(bv_payload),
+    )
+    return header + x_payload + wq_payload + wk_payload + wv_payload + bq_payload + bk_payload + bv_payload
+
+
+def unpack_qkv_projection_response_payload(payload: bytes) -> QkvProjectionResponse:
+    if len(payload) < QKV_PROJECTION_RESPONSE_PAYLOAD_HEADER.size:
+        raise RuntimeError("QKV response payload too small")
+    q_bytes, k_bytes, v_bytes = QKV_PROJECTION_RESPONSE_PAYLOAD_HEADER.unpack(
+        payload[: QKV_PROJECTION_RESPONSE_PAYLOAD_HEADER.size]
+    )
+    cursor = QKV_PROJECTION_RESPONSE_PAYLOAD_HEADER.size
+    q_payload = payload[cursor : cursor + q_bytes]
+    cursor += q_bytes
+    k_payload = payload[cursor : cursor + k_bytes]
+    cursor += k_bytes
+    v_payload = payload[cursor : cursor + v_bytes]
+    cursor += v_bytes
+    if cursor != len(payload):
+        raise RuntimeError(f"QKV response payload length mismatch: consumed {cursor}, got {len(payload)}")
+    return QkvProjectionResponse(q_payload=q_payload, k_payload=k_payload, v_payload=v_payload)
+
+
+def pack_attention_out_proj_payload(
+    row_count: int,
+    hidden_size: int,
+    x_payload: bytes,
+    weight_payload: bytes,
+) -> bytes:
+    header = ATTENTION_OUT_PROJ_PAYLOAD_HEADER.pack(
+        int(row_count),
+        int(hidden_size),
+        len(x_payload),
+        len(weight_payload),
+    )
+    return header + x_payload + weight_payload
+
+
+def pack_add_payload(
+    row_count: int,
+    hidden_size: int,
+    input0_payload: bytes,
+    input1_payload: bytes,
+) -> bytes:
+    header = ADD_PAYLOAD_HEADER.pack(
+        int(row_count),
+        int(hidden_size),
+        len(input0_payload),
+        len(input1_payload),
+    )
+    return header + input0_payload + input1_payload
+
+
+def pack_swiglu_mlp_payload(
+    layer_id: int,
+    row_count: int,
+    hidden_size: int,
+    intermediate_size: int,
+    input_payload: bytes,
+    gate_weight_payload: bytes = b"",
+    up_weight_payload: bytes = b"",
+    down_weight_payload: bytes = b"",
+    flags: int = 0,
+) -> bytes:
+    header = SWIGLU_MLP_PAYLOAD_HEADER.pack(
+        int(layer_id),
+        int(row_count),
+        int(hidden_size),
+        int(intermediate_size),
+        len(input_payload),
+        len(gate_weight_payload),
+        len(up_weight_payload),
+        len(down_weight_payload),
+        int(flags),
+    )
+    return (
+        header
+        + input_payload
+        + gate_weight_payload
+        + up_weight_payload
+        + down_weight_payload
+    )
+
+
+def unpack_swiglu_mlp_response_payload(payload: bytes) -> tuple[int, bytes]:
+    if len(payload) < SWIGLU_MLP_RESPONSE_PAYLOAD_HEADER.size:
+        raise RuntimeError("SwiGLU MLP response payload too small")
+    row_count, output_bytes = SWIGLU_MLP_RESPONSE_PAYLOAD_HEADER.unpack(
+        payload[: SWIGLU_MLP_RESPONSE_PAYLOAD_HEADER.size]
+    )
+    output_payload = payload[SWIGLU_MLP_RESPONSE_PAYLOAD_HEADER.size :]
+    if len(output_payload) != output_bytes:
+        raise RuntimeError(
+            "SwiGLU MLP output payload length mismatch: "
+            f"{len(output_payload)} != {output_bytes}"
+        )
+    return int(row_count), output_payload

@@ -7,7 +7,17 @@ integration_tests/
 *.xsa
 *.jou
 *.log
+*.wdb
+*.wcfg
+.backups/
 .Xil/
 _x/
 Debug/
 Release/
+.metadata/
+*.launch
+module/**/ip_repo/**/tmp.cache/
+module/**/ip_repo/**/tmp.gen/
+module/**/ip_repo/**/tmp.hw/
+module/**/ip_repo/**/tmp.srcs/
+module/**/ip_repo/**/*.xpr

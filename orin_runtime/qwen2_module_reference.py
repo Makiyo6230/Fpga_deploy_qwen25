@@ -9,13 +9,38 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Callable
+from typing import Callable, Optional, Tuple
 
 import torch
 import torch.nn.functional as F
 
 RMSNormBackend = Callable[[torch.Tensor, torch.Tensor, float], torch.Tensor]
+LMHeadBackend = Callable[[torch.Tensor, torch.Tensor, Optional[torch.Tensor]], torch.Tensor]
+QKVProjectionBackend = Callable[
+    [
+        torch.Tensor,
+        torch.Tensor,
+        torch.Tensor,
+        torch.Tensor,
+        Optional[torch.Tensor],
+        Optional[torch.Tensor],
+        Optional[torch.Tensor],
+        object,
+    ],
+    Tuple[torch.Tensor, torch.Tensor, torch.Tensor],
+]
+AttentionOutProjBackend = Callable[[torch.Tensor, torch.Tensor, Optional[torch.Tensor]], torch.Tensor]
+ResidualAddBackend = Callable[[torch.Tensor, torch.Tensor], torch.Tensor]
+MLPBackend = Callable[
+    [torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, Optional[int]],
+    Optional[torch.Tensor],
+]
 _RMSNORM_BACKEND: RMSNormBackend | None = None
+_LM_HEAD_BACKEND: LMHeadBackend | None = None
+_QKV_PROJECTION_BACKEND: QKVProjectionBackend | None = None
+_ATTENTION_OUT_PROJ_BACKEND: AttentionOutProjBackend | None = None
+_RESIDUAL_ADD_BACKEND: ResidualAddBackend | None = None
+_MLP_BACKEND: MLPBackend | None = None
 
 
 @dataclass(frozen=True)
@@ -33,6 +58,31 @@ QWEN25_0P5B_SHAPE = Qwen2Shape()
 def set_rmsnorm_backend(backend: RMSNormBackend | None) -> None:
     global _RMSNORM_BACKEND
     _RMSNORM_BACKEND = backend
+
+
+def set_lm_head_backend(backend: LMHeadBackend | None) -> None:
+    global _LM_HEAD_BACKEND
+    _LM_HEAD_BACKEND = backend
+
+
+def set_qkv_projection_backend(backend: QKVProjectionBackend | None) -> None:
+    global _QKV_PROJECTION_BACKEND
+    _QKV_PROJECTION_BACKEND = backend
+
+
+def set_attention_out_proj_backend(backend: AttentionOutProjBackend | None) -> None:
+    global _ATTENTION_OUT_PROJ_BACKEND
+    _ATTENTION_OUT_PROJ_BACKEND = backend
+
+
+def set_residual_add_backend(backend: ResidualAddBackend | None) -> None:
+    global _RESIDUAL_ADD_BACKEND
+    _RESIDUAL_ADD_BACKEND = backend
+
+
+def set_mlp_backend(backend: MLPBackend | None) -> None:
+    global _MLP_BACKEND
+    _MLP_BACKEND = backend
 
 
 def rmsnorm(hidden_states: torch.Tensor, weight: torch.Tensor, eps: float) -> torch.Tensor:
@@ -116,6 +166,9 @@ def project_qkv(
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """Compute Q/K/V projections and reshape to attention layout."""
 
+    if _QKV_PROJECTION_BACKEND is not None:
+        return _QKV_PROJECTION_BACKEND(hidden_states, q_weight, k_weight, v_weight, q_bias, k_bias, v_bias, shape)
+
     batch_size, seq_len, _ = hidden_states.shape
     query = linear(hidden_states, q_weight, q_bias)
     key = linear(hidden_states, k_weight, k_bias)
@@ -134,7 +187,13 @@ def attention_core(
     attention_mask: torch.Tensor | None,
     num_attention_heads: int,
     num_key_value_heads: int,
-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+) -> tuple[
+    torch.Tensor | None,
+    torch.Tensor | None,
+    torch.Tensor | None,
+    torch.Tensor | None,
+    torch.Tensor,
+]:
     """Qwen2 eager attention core.
 
     Returns:
@@ -262,9 +321,20 @@ def attention_output_projection(
 ) -> torch.Tensor:
     """Merge heads and apply output projection."""
 
+    if _ATTENTION_OUT_PROJ_BACKEND is not None:
+        return _ATTENTION_OUT_PROJ_BACKEND(context, o_weight, o_bias)
+
     batch_size, num_heads, seq_len, head_dim = context.shape
     context = context.transpose(1, 2).contiguous().reshape(batch_size, seq_len, num_heads * head_dim)
     return linear(context, o_weight, o_bias)
+
+
+def residual_add(residual: torch.Tensor, update: torch.Tensor) -> torch.Tensor:
+    """Residual addition hook used after attention and MLP blocks."""
+
+    if _RESIDUAL_ADD_BACKEND is not None:
+        return _RESIDUAL_ADD_BACKEND(residual, update)
+    return residual + update
 
 
 def swiglu_mlp(
@@ -275,7 +345,14 @@ def swiglu_mlp(
     gate_bias: torch.Tensor | None = None,
     up_bias: torch.Tensor | None = None,
     down_bias: torch.Tensor | None = None,
-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    layer_index: int | None = None,
+) -> tuple[
+    torch.Tensor | None,
+    torch.Tensor | None,
+    torch.Tensor | None,
+    torch.Tensor | None,
+    torch.Tensor,
+]:
     """Qwen2 SwiGLU MLP.
 
     Returns:
@@ -285,6 +362,22 @@ def swiglu_mlp(
       gate_up_mul
       down_proj
     """
+
+    if (
+        _MLP_BACKEND is not None
+        and gate_bias is None
+        and up_bias is None
+        and down_bias is None
+    ):
+        backend_output = _MLP_BACKEND(
+            hidden_states,
+            gate_weight,
+            up_weight,
+            down_weight,
+            layer_index,
+        )
+        if backend_output is not None:
+            return None, None, None, None, backend_output
 
     gate_proj = linear(hidden_states, gate_weight, gate_bias)
     up_proj = linear(hidden_states, up_weight, up_bias)
@@ -297,6 +390,8 @@ def swiglu_mlp(
 def lm_head(hidden_states: torch.Tensor, weight: torch.Tensor, bias: torch.Tensor | None = None) -> torch.Tensor:
     """Compute vocabulary logits."""
 
+    if _LM_HEAD_BACKEND is not None:
+        return _LM_HEAD_BACKEND(hidden_states, weight, bias)
     return linear(hidden_states, weight, bias)
 
 

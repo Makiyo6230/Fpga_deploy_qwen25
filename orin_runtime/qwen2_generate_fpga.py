@@ -29,12 +29,21 @@ try:
         greedy_next_token,
         lm_head,
         project_qkv,
+        residual_add,
         rmsnorm,
+        set_attention_out_proj_backend,
+        set_lm_head_backend,
+        set_mlp_backend,
+        set_qkv_projection_backend,
+        set_residual_add_backend,
         set_rmsnorm_backend,
         swiglu_mlp,
     )
     from .kv_gqa_backend import FpgaKvGqaMirror
+    from .lm_head_backend import FpgaLmHeadBackend
+    from .projection_backends import FpgaAttentionOutProjBackend, FpgaQkvProjectionBackend, FpgaResidualAddBackend
     from .rmsnorm_backend import FpgaRMSNormBackend
+    from .swiglu_mlp_backend import FpgaSwiGLUMLPBackend
 except ImportError:
     from qwen2_module_reference import (
         Qwen2Shape,
@@ -44,17 +53,34 @@ except ImportError:
         greedy_next_token,
         lm_head,
         project_qkv,
+        residual_add,
         rmsnorm,
+        set_attention_out_proj_backend,
+        set_lm_head_backend,
+        set_mlp_backend,
+        set_qkv_projection_backend,
+        set_residual_add_backend,
         set_rmsnorm_backend,
         swiglu_mlp,
     )
     from kv_gqa_backend import FpgaKvGqaMirror
+    from lm_head_backend import FpgaLmHeadBackend
+    from projection_backends import FpgaAttentionOutProjBackend, FpgaQkvProjectionBackend, FpgaResidualAddBackend
     from rmsnorm_backend import FpgaRMSNormBackend
+    from swiglu_mlp_backend import FpgaSwiGLUMLPBackend
 
 
 DEFAULT_PROMPT = "你好，请用一句话介绍你自己。"
 DEFAULT_SYSTEM = "You are Qwen, created by Alibaba Cloud. You are a helpful assistant."
-SUPPORTED_FPGA_MODULES = {"rmsnorm", "kv_gqa"}
+SUPPORTED_FPGA_MODULES = {
+    "rmsnorm",
+    "kv_gqa",
+    "lm_head",
+    "qkv_projection",
+    "attention_out_proj",
+    "residual_add",
+    "swiglu_mlp",
+}
 
 
 def parse_args() -> argparse.Namespace:
@@ -75,7 +101,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--fpga-modules",
         default="none",
-        help="Comma-separated modules to run on FPGA. Supported: rmsnorm,kv_gqa. Use 'none' for pure PyTorch.",
+        help=(
+            "Comma-separated modules to run on FPGA. Supported: rmsnorm,kv_gqa,lm_head,"
+            "qkv_projection,attention_out_proj,residual_add,swiglu_mlp. Use 'none' for pure PyTorch."
+        ),
     )
     parser.add_argument("--fpga-host", default="192.168.1.10", help="Zynq PS runtime TCP server IP.")
     parser.add_argument("--fpga-port", type=int, default=50052, help="Zynq PS runtime TCP server port.")
@@ -116,6 +145,46 @@ def parse_args() -> argparse.Namespace:
         default=36,
         help="Runtime RMSNorm max row_count per request. Match this to the PS TCP build limit.",
     )
+    parser.add_argument(
+        "--fpga-lm-head-hidden-size",
+        type=int,
+        default=896,
+        help="Current board-verified LM Head IP hidden size.",
+    )
+    parser.add_argument(
+        "--fpga-lm-head-vocab-size",
+        type=int,
+        default=151936,
+        help="Current board-verified LM Head IP vocab size.",
+    )
+    parser.add_argument(
+        "--fpga-lm-head-weight-chunk-bytes",
+        type=int,
+        default=4 * 1024 * 1024,
+        help="LM Head FP16 weight upload chunk size for RUN_LM_HEAD LOAD_WEIGHT.",
+    )
+    parser.add_argument(
+        "--fpga-lm-head-force-weight-reload",
+        action="store_true",
+        help="Upload LM Head weight even if the board reports a matching cached weight.",
+    )
+    parser.add_argument(
+        "--fpga-projection-max-rows",
+        type=int,
+        default=36,
+        help="Current board-verified Module04/10/11 max row_count per request.",
+    )
+    parser.add_argument(
+        "--fpga-swiglu-mlp-layers",
+        default="0",
+        help="SwiGLU MLP layers to offload: 'all' or comma-separated layer indices. Default offloads layer 0 only.",
+    )
+    parser.add_argument(
+        "--fpga-swiglu-mlp-max-rows",
+        type=int,
+        default=36,
+        help="Current board-verified SwiGLU MLP max row_count per request.",
+    )
     return parser.parse_args()
 
 
@@ -149,10 +218,30 @@ def resolve_kv_gqa_port(args: argparse.Namespace) -> int:
     return 50053
 
 
-def configure_fpga_backends(args: argparse.Namespace) -> tuple[set[str], FpgaKvGqaMirror | None]:
+def configure_fpga_backends(
+    args: argparse.Namespace,
+) -> tuple[
+    set[str],
+    FpgaKvGqaMirror | None,
+    FpgaLmHeadBackend | None,
+    FpgaQkvProjectionBackend | None,
+    FpgaAttentionOutProjBackend | None,
+    FpgaResidualAddBackend | None,
+    FpgaSwiGLUMLPBackend | None,
+]:
     modules = parse_fpga_modules(args.fpga_modules)
     set_rmsnorm_backend(None)
+    set_lm_head_backend(None)
+    set_qkv_projection_backend(None)
+    set_attention_out_proj_backend(None)
+    set_residual_add_backend(None)
+    set_mlp_backend(None)
     kv_gqa_mirror = None
+    lm_head_backend = None
+    qkv_backend = None
+    attention_out_backend = None
+    residual_add_backend = None
+    swiglu_mlp_backend = None
     generic_ping_done = False
     if "rmsnorm" in modules:
         backend = FpgaRMSNormBackend(
@@ -180,7 +269,75 @@ def configure_fpga_backends(args: argparse.Namespace) -> tuple[set[str], FpgaKvG
             and (resolve_kv_gqa_port(args) == args.fpga_port)
         ):
             kv_gqa_mirror.client.ping()
-    return modules, kv_gqa_mirror
+            generic_ping_done = True
+    if "lm_head" in modules:
+        lm_head_backend = FpgaLmHeadBackend(
+            args.fpga_host,
+            args.fpga_port,
+            args.fpga_timeout,
+            hidden_size=args.fpga_lm_head_hidden_size,
+            vocab_size=args.fpga_lm_head_vocab_size,
+            weight_chunk_bytes=args.fpga_lm_head_weight_chunk_bytes,
+            force_weight_reload=args.fpga_lm_head_force_weight_reload,
+        )
+        if args.fpga_ping and not generic_ping_done:
+            lm_head_backend.client.ping()
+            generic_ping_done = True
+        set_lm_head_backend(lm_head_backend)
+    if "qkv_projection" in modules:
+        qkv_backend = FpgaQkvProjectionBackend(
+            args.fpga_host,
+            args.fpga_port,
+            args.fpga_timeout,
+            max_rows=args.fpga_projection_max_rows,
+        )
+        if args.fpga_ping and not generic_ping_done:
+            qkv_backend.client.ping()
+            generic_ping_done = True
+        set_qkv_projection_backend(qkv_backend)
+    if "attention_out_proj" in modules:
+        attention_out_backend = FpgaAttentionOutProjBackend(
+            args.fpga_host,
+            args.fpga_port,
+            args.fpga_timeout,
+            max_rows=args.fpga_projection_max_rows,
+        )
+        if args.fpga_ping and not generic_ping_done:
+            attention_out_backend.client.ping()
+            generic_ping_done = True
+        set_attention_out_proj_backend(attention_out_backend)
+    if "residual_add" in modules:
+        residual_add_backend = FpgaResidualAddBackend(
+            args.fpga_host,
+            args.fpga_port,
+            args.fpga_timeout,
+            max_rows=args.fpga_projection_max_rows,
+        )
+        if args.fpga_ping and not generic_ping_done:
+            residual_add_backend.client.ping()
+            generic_ping_done = True
+        set_residual_add_backend(residual_add_backend)
+    if "swiglu_mlp" in modules:
+        swiglu_mlp_backend = FpgaSwiGLUMLPBackend(
+            host=args.fpga_host,
+            port=args.fpga_port,
+            timeout=args.fpga_timeout,
+            fpga_layers=args.fpga_swiglu_mlp_layers,
+            max_rows=args.fpga_swiglu_mlp_max_rows,
+        )
+        if args.fpga_ping and not generic_ping_done:
+            swiglu_mlp_backend.client.ping()
+            generic_ping_done = True
+        set_mlp_backend(swiglu_mlp_backend)
+    return (
+        modules,
+        kv_gqa_mirror,
+        lm_head_backend,
+        qkv_backend,
+        attention_out_backend,
+        residual_add_backend,
+        swiglu_mlp_backend,
+    )
 
 
 def load_config(model_path: Path) -> dict:
@@ -338,7 +495,7 @@ def decoder_layer(
         weights[f"{prefix}.self_attn.o_proj.weight"],
         weights.get(f"{prefix}.self_attn.o_proj.bias"),
     )
-    hidden_states = residual + attn_output
+    hidden_states = residual_add(residual, attn_output)
 
     residual = hidden_states
     hidden_states = rmsnorm(hidden_states, weights[f"{prefix}.post_attention_layernorm.weight"], eps)
@@ -347,8 +504,9 @@ def decoder_layer(
         weights[f"{prefix}.mlp.gate_proj.weight"],
         weights[f"{prefix}.mlp.up_proj.weight"],
         weights[f"{prefix}.mlp.down_proj.weight"],
+        layer_index=layer_idx,
     )
-    hidden_states = residual + mlp_output
+    hidden_states = residual_add(residual, mlp_output)
     return hidden_states
 
 
@@ -414,6 +572,7 @@ def run_prefill(
             config,
             position_ids,
             kv_cache,
+            logits_mode="last",
             kv_gqa_mirror=kv_gqa_mirror,
         )
         if logits is None:
@@ -446,7 +605,15 @@ def main() -> None:
     model_path = Path(args.model_path)
     device = torch.device(args.device)
     dtype = resolve_dtype(args.dtype)
-    fpga_modules, kv_gqa_mirror = configure_fpga_backends(args)
+    (
+        fpga_modules,
+        kv_gqa_mirror,
+        lm_head_backend,
+        qkv_backend,
+        attention_out_backend,
+        residual_add_backend,
+        swiglu_mlp_backend,
+    ) = configure_fpga_backends(args)
 
     from transformers import AutoTokenizer
 
@@ -557,6 +724,41 @@ def main() -> None:
         "fpga_kv_gqa_debug_repeat": True if "kv_gqa" in fpga_modules else None,
         "fpga_kv_gqa_attention_source": "fpga_repeated_kv" if "kv_gqa" in fpga_modules else None,
         "fpga_kv_gqa_summary": kv_gqa_mirror.summary() if kv_gqa_mirror is not None else None,
+        "fpga_lm_head_protocol": "OFQWNRQ1/RUN_LM_HEAD" if "lm_head" in fpga_modules else None,
+        "fpga_lm_head_hidden_size": args.fpga_lm_head_hidden_size if "lm_head" in fpga_modules else None,
+        "fpga_lm_head_vocab_size": args.fpga_lm_head_vocab_size if "lm_head" in fpga_modules else None,
+        "fpga_lm_head_weight_chunk_bytes": (
+            args.fpga_lm_head_weight_chunk_bytes if "lm_head" in fpga_modules else None
+        ),
+        "fpga_lm_head_force_weight_reload": (
+            args.fpga_lm_head_force_weight_reload if "lm_head" in fpga_modules else None
+        ),
+        "fpga_lm_head_summary": lm_head_backend.summary() if lm_head_backend is not None else None,
+        "fpga_qkv_projection_protocol": (
+            "OFQWNRQ1/RUN_QKV_PROJECTION" if "qkv_projection" in fpga_modules else None
+        ),
+        "fpga_attention_out_proj_protocol": (
+            "OFQWNRQ1/RUN_ATTENTION_OUT_PROJ" if "attention_out_proj" in fpga_modules else None
+        ),
+        "fpga_residual_add_protocol": "OFQWNRQ1/RUN_ADD" if "residual_add" in fpga_modules else None,
+        "fpga_projection_max_rows": (
+            args.fpga_projection_max_rows
+            if {"qkv_projection", "attention_out_proj", "residual_add"} & fpga_modules
+            else None
+        ),
+        "fpga_qkv_projection_summary": (
+            qkv_backend.summary.__dict__ if qkv_backend is not None else None
+        ),
+        "fpga_attention_out_proj_summary": (
+            attention_out_backend.summary.__dict__ if attention_out_backend is not None else None
+        ),
+        "fpga_residual_add_summary": (
+            residual_add_backend.summary.__dict__ if residual_add_backend is not None else None
+        ),
+        "fpga_swiglu_mlp_protocol": "OFQWNRQ1/RUN_SWIGLU_MLP" if "swiglu_mlp" in fpga_modules else None,
+        "fpga_swiglu_mlp_layers": args.fpga_swiglu_mlp_layers if "swiglu_mlp" in fpga_modules else None,
+        "fpga_swiglu_mlp_max_rows": args.fpga_swiglu_mlp_max_rows if "swiglu_mlp" in fpga_modules else None,
+        "fpga_swiglu_mlp_summary": swiglu_mlp_backend.summary() if swiglu_mlp_backend is not None else None,
         "prefill_chunk_size": args.prefill_chunk_size,
         "kv_cache_format": "static_preallocated",
         "kv_cache_final_len": int(kv_cache.cache_len),

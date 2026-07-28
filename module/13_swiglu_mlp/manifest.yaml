@@ -1,0 +1,87 @@
+module:
+  name: swiglu_mlp
+  owner: MLP_FPGA_Delivery
+  status: generic-runtime-adapted-board-revalidation-required
+  supports:
+    prefill: true
+    decode: true
+
+hls:
+  top_function: swiglu_mlp
+  source_files:
+    - hls/src/swiglu_mlp.cpp
+    - hls/src/swiglu_mlp.h
+    - hls/src/silu_lut.h
+  ip_repository: ip_repo/swiglu_mlp/
+
+interfaces:
+  control: s_axi_control
+  data:
+    - port: m_axi_gmem0
+      meaning: input_fp16_and_output_fp32
+    - port: m_axi_gmem1
+      meaning: gate_weight_fp16
+    - port: m_axi_gmem2
+      meaning: up_weight_fp16
+    - port: m_axi_gmem3
+      meaning: down_weight_fp16
+
+tensors:
+  inputs:
+    - name: hidden_states
+      shape: "[row_count, 896], row_count=1..36"
+      dtype: fp16_le
+      layout: row_major
+    - name: gate_weight
+      shape: "[4864, 896]"
+      dtype: fp16_le
+      layout: row_major
+    - name: up_weight
+      shape: "[4864, 896]"
+      dtype: fp16_le
+      layout: row_major
+    - name: down_weight
+      shape: "[896, 4864]"
+      dtype: fp16_le
+      layout: row_major
+  outputs:
+    - name: output
+      shape: "[row_count, 896]"
+      dtype: fp32_le
+      layout: row_major
+
+registers:
+  required:
+    - ap_start
+    - ap_done
+  arguments:
+    - {name: x, offset: 0x10, width: 64}
+    - {name: w_gate, offset: 0x1c, width: 64}
+    - {name: w_up, offset: 0x28, width: 64}
+    - {name: w_down, offset: 0x34, width: 64}
+    - {name: out_r, offset: 0x40, width: 64}
+
+runtime:
+  opcode: 19
+  protocol: OFQWNRQ1/OFQWNRP1
+  tcp_port: 50052
+  ps_wrapper: ps_runtime/src/op_swiglu_mlp.c
+  orin_backend: orin_runtime/swiglu_mlp_backend.py
+
+tests:
+  vectors: hls/data/
+  golden_command: powershell -ExecutionPolicy Bypass -File module/13_swiglu_mlp/hls/run_golden_check.ps1
+  runtime_smoke: python tools/test_runtime_swiglu_mlp.py
+  tolerance:
+    atol: 0.01
+    rtol: 0.01
+
+reports:
+  verification: reports/VERIFICATION_RESULTS.md
+  latency_cycles: 16211575
+  target_clock_ns: 10.0
+  estimated_clock_ns: 7.3
+  bram_18k: 777
+  dsp: 165
+  ff: 47689
+  lut: 52461

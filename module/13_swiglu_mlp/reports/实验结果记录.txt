@@ -1,0 +1,7 @@
+Platform: AXU9EGB / XCZU9EG
+PL clock: 100 MHz
+Input shape: 36 × 896
+Output elements: 32256
+Execution time: 187 ms
+Maximum absolute error: 0.000977
+Result: PASS

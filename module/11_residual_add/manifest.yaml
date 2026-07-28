@@ -1,0 +1,56 @@
+
+module:
+  name: residual_add
+  owner: implementation-team
+  status: hls-verified-bf16
+  supports:
+    prefill: true
+    decode: true
+
+hls:
+  top_function: attention_residual_add
+  source_files:
+    - hls/residual_add_kernel.cpp
+    - hls/residual_add_kernel.hpp
+  testbench: hls/residual_add_tb.cpp
+  ip_repository: ip_repo/
+  tool_version: Vitis_HLS_2021.1
+  target_part: xczu9eg-ffvb1156-2-i
+  ip_version: 3.0
+
+interfaces:
+  control_interface: s_axi_control
+  data_interfaces:
+    - {port: m_axi_gmem0, meaning: residual}
+    - {port: m_axi_gmem1, meaning: attention}
+    - {port: m_axi_gmem2, meaning: output}
+
+dtype: bf16_uint16_le
+tensors:
+  inputs:
+    - {name: residual, shape: "[T,896]", dtype: bf16, layout: row_major}
+    - {name: attention, shape: "[T,896]", dtype: bf16, layout: row_major}
+  outputs:
+    - {name: output, shape: "[T,896]", dtype: bf16, layout: row_major}
+  compute:
+    add: fp32
+    output_rounding: bf16_rne
+
+registers:
+  arguments:
+    - {name: residual, offset: 0x10, width: 64}
+    - {name: attention, offset: 0x1c, width: 64}
+    - {name: output, offset: 0x28, width: 64}
+    - {name: T, offset: 0x34, width: 32}
+
+tests:
+  golden_trace_root: ../../integration_tests/golden_traces/qwen25_0p5b_instruct_full_generation_trace
+  vectors: tests/
+  tolerance: {atol: 0.0, rtol: 0.0}
+  hls_csim: {T: 36, mismatches: 0}
+  board_status: pending_for_v3_bf16
+
+reports:
+  hls_report: reports/attention_residual_add_csynth_axu9eg.rpt
+  cosim_report: reports/attention_residual_add_cosim_axu9eg.rpt
+  vivado_report: reports/unified_timing_summary.rpt

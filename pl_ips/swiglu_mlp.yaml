@@ -1,0 +1,88 @@
+name: swiglu_mlp
+status: generic-runtime-adapted-board-revalidation-required
+top_function: swiglu_mlp
+generated_driver:
+  header: xswiglu_mlp.h
+  source: xswiglu_mlp.c
+  hw_header: xswiglu_mlp_hw.h
+  build_define: HAVE_SWIGLU_MLP_DRIVER
+control_interface: s_axi_control
+interfaces:
+  clock: ap_clk
+  reset: ap_rst_n
+  data:
+    - name: m_axi_gmem0
+      role: input_fp16_and_output_fp32
+    - name: m_axi_gmem1
+      role: gate_weight_fp16
+    - name: m_axi_gmem2
+      role: up_weight_fp16
+    - name: m_axi_gmem3
+      role: down_weight_fp16
+data_interfaces:
+  - m_axi_gmem0: input_fp16_and_output_fp32
+  - m_axi_gmem1: gate_weight_fp16
+  - m_axi_gmem2: up_weight_fp16
+  - m_axi_gmem3: down_weight_fp16
+dtype:
+  input: fp16_le
+  weights: fp16_le
+  output: fp32_le
+shape:
+  row_count_min: 1
+  row_count_max: 36
+  hardware_tile_rows: 36
+  hidden_size: 896
+  intermediate_size: 4864
+  supports_prefill: true
+  supports_decode: true
+  batch_size: 1
+registers:
+  ap_ctrl: 0x00
+  x: 0x10
+  w_gate: 0x1c
+  w_up: 0x28
+  w_down: 0x34
+  out_r: 0x40
+memory_map:
+  managed_by: ps_runtime/fpga_buffers
+  input_bytes_fixed: 64512
+  gate_weight_bytes: 8716288
+  up_weight_bytes: 8716288
+  down_weight_bytes: 8716288
+  output_bytes_fixed: 129024
+protocol:
+  opcode: 19
+  name: RUN_SWIGLU_MLP
+  request_magic: OFQWNRQ1
+  response_magic: OFQWNRP1
+  tcp_port: 50052
+  weight_cache_key: layer_id
+ps_wrapper:
+  file: ps_runtime/src/op_swiglu_mlp.c
+  function: op_swiglu_mlp_run
+orin_backend:
+  file: orin_runtime/swiglu_mlp_backend.py
+  class: FpgaSwiGLUMLPBackend
+source_reference:
+  hls_sources:
+    - module/13_swiglu_mlp/hls/src/swiglu_mlp.cpp
+    - module/13_swiglu_mlp/hls/src/swiglu_mlp.h
+    - module/13_swiglu_mlp/hls/src/silu_lut.h
+  exported_ip_repository: module/13_swiglu_mlp/ip_repo/swiglu_mlp
+tests:
+  hls_golden_command: powershell -ExecutionPolicy Bypass -File module/13_swiglu_mlp/hls/run_golden_check.ps1
+  runtime_mock_command: python tools/test_runtime_swiglu_mlp.py
+  vectors: module/13_swiglu_mlp/hls/data
+  tolerance:
+    atol: 0.01
+    rtol: 0.01
+reports:
+  verification: module/13_swiglu_mlp/reports/VERIFICATION_RESULTS.md
+  estimated_clock_ns: 7.3
+  target_clock_ns: 10.0
+  latency_cycles: 16211575
+  bram_18k: 777
+  dsp: 165
+  ff: 47689
+  lut: 52461

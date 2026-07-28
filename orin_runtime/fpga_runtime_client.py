@@ -88,11 +88,46 @@ class FpgaRuntimeClient:
             raise RuntimeError(f"FPGA RMSNorm failed: {message}")
         return response.payload
 
+    def run_add_raw(self, payload: bytes) -> bytes:
+        response = self.request(FpgaOpcode.RUN_ADD, payload)
+        if response.status != FpgaStatus.OK:
+            message = response.payload.decode("utf-8", errors="replace") if response.payload else response.status.name
+            raise RuntimeError(f"FPGA residual add failed: {message}")
+        return response.payload
+
+    def run_qkv_projection_raw(self, payload: bytes) -> bytes:
+        response = self.request(FpgaOpcode.RUN_QKV_PROJECTION, payload)
+        if response.status != FpgaStatus.OK:
+            message = response.payload.decode("utf-8", errors="replace") if response.payload else response.status.name
+            raise RuntimeError(f"FPGA QKV projection failed: {message}")
+        return response.payload
+
     def run_kv_cache_update_raw(self, payload: bytes) -> bytes:
         response = self.request(FpgaOpcode.RUN_KV_CACHE_UPDATE, payload)
         if response.status != FpgaStatus.OK:
             message = response.payload.decode("utf-8", errors="replace") if response.payload else response.status.name
             raise RuntimeError(f"FPGA KV/GQA update failed: {message}")
+        return response.payload
+
+    def run_lm_head_raw(self, payload: bytes) -> bytes:
+        response = self.request(FpgaOpcode.RUN_LM_HEAD, payload)
+        if response.status != FpgaStatus.OK:
+            message = response.payload.decode("utf-8", errors="replace") if response.payload else response.status.name
+            raise RuntimeError(f"FPGA LM_HEAD failed: {message}")
+        return response.payload
+
+    def run_attention_out_proj_raw(self, payload: bytes) -> bytes:
+        response = self.request(FpgaOpcode.RUN_ATTENTION_OUT_PROJ, payload)
+        if response.status != FpgaStatus.OK:
+            message = response.payload.decode("utf-8", errors="replace") if response.payload else response.status.name
+            raise RuntimeError(f"FPGA attention output projection failed: {message}")
+        return response.payload
+
+    def run_swiglu_mlp_raw(self, payload: bytes) -> bytes:
+        response = self.request(FpgaOpcode.RUN_SWIGLU_MLP, payload)
+        if response.status != FpgaStatus.OK:
+            message = response.payload.decode("utf-8", errors="replace") if response.payload else response.status.name
+            raise RuntimeError(f"FPGA SwiGLU MLP failed: {message}")
         return response.payload
 
     def run_layer(self, layer_id: int, payload: bytes) -> bytes:
