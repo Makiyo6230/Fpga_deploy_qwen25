@@ -1,0 +1,78 @@
+module:
+  name: kv_cache_update
+  qwen_stage: "06"
+  owner: runtime-integration
+  status: board-verified-combined-kv-gqa
+  supports:
+    prefill: true
+    decode: true
+
+hls:
+  current_board_top_function: qwen_kv_gqa_ddr
+  ip_reference: ../../pl_ips/qwen_kv_gqa_ddr/
+  tool_version: Vitis_HLS_2021.1
+
+interfaces:
+  scalar_control_interface: s_axi_control
+  pointer_control_interface: s_axi_control_r
+  data_interfaces:
+    - port: m_axi_gmem0
+      meaning: k_input_bf16
+    - port: m_axi_gmem1
+      meaning: v_input_bf16
+    - port: m_axi_plddr
+      meaning: persistent_k_v_cache_bf16
+
+memory_map:
+  scalar_control_base: 0xB0000000
+  pointer_control_base: 0xB0010000
+  pl_ddr_k_cache_base: 0x00000000
+  pl_ddr_v_cache_base: 0x00C00000
+
+tensors:
+  inputs:
+    - {name: key, shape: "[1,2,T,64]", dtype: bf16_uint16_le, layout: compact_kv_heads}
+    - {name: value, shape: "[1,2,T,64]", dtype: bf16_uint16_le, layout: compact_kv_heads}
+  outputs:
+    - {name: cache_len, dtype: u32}
+    - {name: optional_repeated_key, shape: "[1,14,cache_len,64]", dtype: bf16_uint16_le}
+    - {name: optional_repeated_value, shape: "[1,14,cache_len,64]", dtype: bf16_uint16_le}
+  scalars:
+    - {name: layer_id, range: "0..23"}
+    - {name: start_pos, range: "0..2047"}
+    - {name: token_count, range: "1..64"}
+    - {name: flags, values: "RESET_SESSION=1, DEBUG_REPEAT=2"}
+
+registers:
+  scalar:
+    - {name: ap_ctrl, offset: 0x00, width: 32}
+    - {name: layer_id, offset: 0x10, width: 32}
+    - {name: start_pos, offset: 0x18, width: 32}
+    - {name: token_count, offset: 0x20, width: 32}
+    - {name: emit_repeated, offset: 0x28, width: 32}
+  pointer:
+    - {name: k_input, offset: 0x10, width: 64}
+    - {name: v_input, offset: 0x1c, width: 64}
+    - {name: k_cache, offset: 0x28, width: 64}
+    - {name: v_cache, offset: 0x34, width: 64}
+    - {name: k_repeated_debug, offset: 0x40, width: 64}
+    - {name: v_repeated_debug, offset: 0x4c, width: 64}
+    - {name: cache_len_after_update, offset: 0x58, width: 64}
+    - {name: status, offset: 0x64, width: 64}
+
+runtime:
+  opcode: RUN_KV_CACHE_UPDATE
+  protocol: OFQWNRQ1/OFQWNRP1
+  tcp_port: 50052
+  ps_wrapper: ../../ps_runtime/src/op_kv_cache.c
+  ps_header: ../../ps_runtime/include/op_kv_cache.h
+  orin_backend: ../../orin_runtime/kv_gqa_backend.py
+
+tests:
+  smoke_test: ../../tools/test_runtime_rms_kv_gqa_chain.py
+  max_update_tokens: 64
+  debug_repeat_cache_len_limit: 64
+
+reports:
+  integration_doc: ../../docs/kv_gqa_integration.md
+  current_summary: ../../docs/current_stage_summary_20260728.md

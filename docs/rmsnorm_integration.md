@@ -10,7 +10,13 @@ Orin qwen2_generate_fpga.py
         |
         | OFQWNRQ1/OFQWNRP1, opcode=RUN_RMSNORM
         v
-ps_runtime/qwen_runtime_server/echo.c
+ps_runtime/src/fpga_tcp_server.c
+        |
+        v
+ps_runtime/src/fpga_runtime.c
+        |
+        v
+ps_runtime/src/op_rmsnorm.c
         |
         | xrmsnorm_layer0_prefill driver
         v
@@ -39,6 +45,7 @@ wire dtype  = BF16 uint16 little-endian
 HLS top     = rmsnorm_layer0_prefill
 PS driver   = xrmsnorm_layer0_prefill.*
 protocol    = OFQWNRQ1/OFQWNRP1
+base addr   = 0xA0000000
 ```
 
 若 prompt 超过 36 token，先使用：
@@ -117,6 +124,7 @@ Runtime wrapper：
 
 ```text
 ps_runtime/src/op_rmsnorm.c
+ps_runtime/include/op_rmsnorm.h
 ```
 
 该 wrapper 负责：
@@ -145,14 +153,16 @@ xqwen25_rmsnorm_bf16.c
 xqwen25_rmsnorm_bf16_hw.h
 ```
 
-编译 `ps_runtime` 时定义：
+未来切到通用 `qwen25_rmsnorm_bf16` driver 时，编译 `ps_runtime` 可定义：
 
 ```text
 XILINX_STANDALONE
 HAVE_QWEN25_RMSNORM_BF16_DRIVER
 ```
 
-本框架不再依赖旧 RMS 工程路径，也不再保留旧 IP driver 兼容分支。
+当前板端验证仍使用 legacy `xrmsnorm_layer0_prefill` fallback。这个 fallback
+保留是有意的，因为当前 bitstream 中已验证的 RMSNorm IP 仍是固定 36 行
+legacy IP。
 
 ## 未来协议映射
 
@@ -164,4 +174,8 @@ RUN_RMSNORM payload:
   row_count + hidden_size + eps_bits + input_bytes + weight_bytes + input_bf16 + weight_bf16
 ```
 
-当前 Orin 侧 `orin_runtime/rmsnorm_backend.py` 默认已经使用 `OFQWNRQ1`。`ps_runtime/qwen_runtime_server/echo.c` 是通用协议 server，legacy IP 的具体控制逻辑放在 `ps_runtime/qwen_runtime_server/op_rmsnorm_legacy.c`；等 `qwen25_rmsnorm_bf16` driver 上板验证后，再把该 wrapper 从 `xrmsnorm_layer0_prefill` 切到通用 `xqwen25_rmsnorm_bf16` driver。
+当前 Orin 侧 `orin_runtime/rmsnorm_backend.py` 默认使用 `OFQWNRQ1`。板端通用
+TCP server 是 `ps_runtime/src/fpga_tcp_server.c`，opcode dispatch 在
+`ps_runtime/src/fpga_runtime.c`，legacy IP 的具体控制逻辑放在
+`ps_runtime/src/op_rmsnorm.c`。等 `qwen25_rmsnorm_bf16` driver 上板验证后，再把
+该 wrapper 从 `xrmsnorm_layer0_prefill` 切到通用 `xqwen25_rmsnorm_bf16` driver。

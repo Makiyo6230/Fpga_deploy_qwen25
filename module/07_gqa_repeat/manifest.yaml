@@ -1,0 +1,48 @@
+module:
+  name: gqa_repeat
+  qwen_stage: "07"
+  owner: runtime-integration
+  status: logical-contract-covered-by-kv-cache-update
+  supports:
+    prefill: true
+    decode: true
+
+top_function: gqa_repeat_standalone_not_integrated
+control_interface: not_integrated
+data_interfaces:
+  - current_combined_path: qwen_kv_gqa_ddr_debug_repeat
+  - future_input: compact_kv_bf16
+  - future_output: repeated_q_heads_bf16
+dtype: bf16_uint16_le
+
+implementation:
+  standalone_ip_available: false
+  current_board_path: ../06_kv_cache_update
+  combined_ip: ../../pl_ips/qwen_kv_gqa_ddr/
+  ps_standalone_wrapper: ../../ps_runtime/src/op_gqa_repeat.c
+  ps_standalone_status: returns_FPGA_STATUS_UNSUPPORTED
+
+tensors:
+  inputs:
+    - {name: key_or_value, shape: "[1,2,cache_len,64]", dtype: bf16_uint16_le, layout: compact_kv_heads}
+  outputs:
+    - {name: repeated_key_or_value, shape: "[1,14,cache_len,64]", dtype: bf16_uint16_le, layout: q_heads_major}
+  parameters:
+    - {name: q_heads, value: 14}
+    - {name: kv_heads, value: 2}
+    - {name: group_size, value: 7}
+    - {name: head_dim, value: 64}
+
+runtime:
+  standalone_opcode: RUN_GQA_REPEAT
+  current_runtime_opcode: RUN_KV_CACHE_UPDATE
+  current_orin_backend: ../../orin_runtime/kv_gqa_backend.py
+  current_ps_wrapper: ../../ps_runtime/src/op_kv_cache.c
+
+tests:
+  current_validation: KV_GQA_FLAG_DEBUG_REPEAT response from RUN_KV_CACHE_UPDATE
+  smoke_test: ../../tools/test_runtime_rms_kv_gqa_chain.py
+
+reports:
+  integration_doc: ../../docs/kv_gqa_integration.md
+  current_summary: ../../docs/current_stage_summary_20260728.md

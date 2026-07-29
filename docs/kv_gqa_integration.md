@@ -12,13 +12,26 @@ D:\FPGA_PRO\rmsnorm_axu9egkv_gqa
 D:\FPGA_PRO\kv_cache_workspace
 ```
 
-关键源文件：
+历史参考源文件：
 
 ```text
 qwen25_0p5b_python_reference\kv_gqa_fpga_backend.py
 qwen25_0p5b_python_reference\test_kv_gqa_tcp.py
 kv_cache_workspace\kvcache_app\src\lwip_kv_gqa_raw_server.c
 rmsnorm_axu9egkv_gqa\system_wrapper_wrapper.xsa
+```
+
+当前 Git 仓库维护路径：
+
+```text
+orin_runtime/kv_gqa_backend.py
+ps_runtime/src/fpga_tcp_server.c
+ps_runtime/src/fpga_runtime.c
+ps_runtime/src/op_kv_cache.c
+ps_runtime/include/op_kv_cache.h
+module/06_kv_cache_update/
+module/07_gqa_repeat/
+pl_ips/qwen_kv_gqa_ddr.yaml
 ```
 
 ## 通用 runtime 接口
@@ -112,14 +125,11 @@ KV/GQA 自身会按 `--fpga-kv-gqa-max-update-tokens 64` 再切块。
 ## 板端
 
 用包含 `rmsnorm_layer0_prefill` 和 `qwen_kv_gqa_ddr` 的 XSA 创建 Vitis lwIP app，
-将 `ps_runtime/qwen_runtime_server/` 下这些文件复制到 app 的 `src/`：
+将当前仓库中受维护的 runtime 文件复制到 app 的 `src/`：
 
 ```text
-echo.c
-op_rmsnorm_legacy.c
-op_rmsnorm_legacy.h
-op_kv_gqa_ddr.c
-op_kv_gqa_ddr.h
+ps_runtime/src/*.c
+ps_runtime/include/*.h
 ```
 
 旧 raw server 文件需要删除或从 build 中 exclude：
@@ -132,7 +142,8 @@ lwip_kv_gqa_raw_server.c
 启动后应看到：
 
 ```text
-Supported opcodes: PING, RUN_RMSNORM, RUN_KV_CACHE_UPDATE
+Supported opcodes: PING, RUN_RMSNORM, RUN_KV_CACHE_UPDATE, ...
+kv_cache base=0xB0000000 available=1
 ```
 
 这样 RMSNorm 和 KV/GQA 都在 TCP `50052` 上由同一个 server 分发。

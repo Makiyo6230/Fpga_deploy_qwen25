@@ -1,0 +1,67 @@
+module:
+  name: rmsnorm_shared
+  qwen_stage: "03"
+  owner: runtime-integration
+  status: board-verified-legacy-driver-generic-template-defined
+  supports:
+    prefill: true
+    decode: true
+
+hls:
+  current_board_top_function: rmsnorm_layer0_prefill
+  target_generic_top_function: qwen25_rmsnorm_bf16
+  generic_template:
+    - ../../pl_ips/qwen25_rmsnorm_bf16/qwen25_rmsnorm_bf16.cpp
+  ip_repository: ../../pl_ips/qwen25_rmsnorm_bf16/
+  tool_version: Vitis_HLS_2021.1
+
+interfaces:
+  control_interface: s_axi_control
+  data_interfaces:
+    - port: m_axi_gmem0
+      meaning: input_bf16
+    - port: m_axi_gmem1
+      meaning: weight_bf16
+    - port: m_axi_gmem2
+      meaning: output_bf16
+
+tensors:
+  inputs:
+    - {name: hidden_states, shape: "[row_count,896]", dtype: bf16_uint16_le, layout: row_major}
+    - {name: weight, shape: "[896]", dtype: bf16_uint16_le, layout: contiguous}
+  outputs:
+    - {name: output, shape: "[row_count,896]", dtype: bf16_uint16_le, layout: row_major}
+  scalars:
+    - {name: row_count, dtype: u32, current_legacy_limit: "1..36"}
+    - {name: eps_bits, dtype: float32_bits_le, default: "0x358637BD"}
+
+registers:
+  current_legacy_base: 0xA0000000
+  current_legacy_arguments:
+    - {name: input_r, offset: 0x10, width: 64}
+    - {name: weight, offset: 0x1c, width: 64}
+    - {name: output_r, offset: 0x28, width: 64}
+    - {name: eps, offset: 0x34, width: 32}
+  target_generic_arguments:
+    - {name: input_r, width: 64}
+    - {name: weight, width: 64}
+    - {name: output_r, width: 64}
+    - {name: row_count, width: 32}
+    - {name: eps, width: 32}
+
+runtime:
+  opcode: RUN_RMSNORM
+  protocol: OFQWNRQ1/OFQWNRP1
+  tcp_port: 50052
+  ps_wrapper: ../../ps_runtime/src/op_rmsnorm.c
+  ps_header: ../../ps_runtime/include/op_rmsnorm.h
+  orin_backend: ../../orin_runtime/rmsnorm_backend.py
+
+tests:
+  board_status: verified_on_llme_workspace
+  smoke_command: "python -m orin_runtime.qwen2_generate_fpga --fpga-modules rmsnorm --fpga-ping"
+  tolerance: {wire: bf16, compare: model_continuation}
+
+reports:
+  integration_doc: ../../docs/rmsnorm_integration.md
+  current_summary: ../../docs/current_stage_summary_20260728.md
