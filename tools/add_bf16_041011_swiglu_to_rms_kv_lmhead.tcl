@@ -294,9 +294,9 @@ foreach target [list \
 connect_pin_to_existing_net qkv_proj_0/ap_rst_n swiglu_mlp_0/ap_rst_n
 
 assign_bd_address
-set_ctrl_addr qkv_proj_0 0xA3000000 64K
-set_ctrl_addr attention_output_projection_0 0xA4000000 64K
-set_ctrl_addr attention_residual_add_0 0xA5000000 64K
+set_ctrl_addr qkv_proj_0 0xA0030000 64K
+set_ctrl_addr attention_output_projection_0 0xA0010000 64K
+set_ctrl_addr attention_residual_add_0 0xA0020000 64K
 set_ctrl_addr swiglu_mlp_0 0xA6000000 64K
 
 validate_bd_design

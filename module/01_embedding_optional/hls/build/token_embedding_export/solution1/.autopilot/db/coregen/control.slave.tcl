@@ -1,0 +1,2 @@
+dict set slaves control {ports {input_ids {type i_ap_none width 64} embedding_table {type i_ap_none width 64} output_r {type i_ap_none width 64} token_count {type i_ap_none width 32} hidden_size {type i_ap_none width 32} vocab_size {type i_ap_none width 32} status {type o_ap_vld width 32} ap_start {type ap_ctrl width 1} ap_done {type ap_ctrl width 1} ap_ready {type ap_ctrl width 1} ap_idle {type ap_ctrl width 1}} mems {} has_ctrl 1}
+set datawidth 32

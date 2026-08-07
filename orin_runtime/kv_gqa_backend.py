@@ -148,6 +148,9 @@ class GenericKvGqaRuntimeClient:
             raise RuntimeError("KV/GQA returned debug payload without debug_repeat")
         return cache_len
 
+    def summary(self) -> dict[str, object]:
+        return self.client.summary()
+
 
 class RawKvGqaRuntimeClient:
     """Client for the legacy OFKVRQ01 KV/GQA raw TCP server on port 50053."""
@@ -219,6 +222,12 @@ class RawKvGqaRuntimeClient:
             self.last_repeated_key, self.last_repeated_value = _decode_debug_repeat(debug_payload, int(cache_len))
         return int(cache_len)
 
+    def summary(self) -> dict[str, object]:
+        return {
+            "endpoint": f"{self.host}:{self.port}",
+            "note": "legacy raw-kv-gqa client records board times only; use generic protocol for full transport metrics",
+        }
+
 
 class FpgaKvGqaClient:
     def __init__(
@@ -283,6 +292,9 @@ class FpgaKvGqaClient:
             debug_repeat=debug_repeat,
         )
 
+    def summary(self) -> dict[str, object]:
+        return self.client.summary()
+
 
 class FpgaKvGqaMirror:
     """Mirror post-RoPE K/V slices into board cache and expose repeated K/V when requested."""
@@ -304,8 +316,6 @@ class FpgaKvGqaMirror:
         self.debug_repeat = debug_repeat
         self.last_debug_repeat = False
         self.update_count = 0
-        self.total_hw_time_us = 0
-        self.total_board_time_us = 0
         self.total_wire_bytes = 0
 
     @property
@@ -359,21 +369,18 @@ class FpgaKvGqaMirror:
             if cache_len != expected_cache_len:
                 raise RuntimeError(
                     f"KV/GQA cache length mismatch at layer {layer_id}: {cache_len} != {expected_cache_len}"
-                )
+            )
             self.update_count += 1
-            self.total_hw_time_us += self.client.last_hw_time_us or 0
-            self.total_board_time_us += self.client.last_total_time_us or 0
             self.total_wire_bytes += int(chunk_key.numel() + chunk_value.numel()) * 2
         return cache_len
 
-    def summary(self) -> dict[str, int | str | bool]:
+    def summary(self) -> dict[str, object]:
         return {
             "protocol": self.protocol,
             "max_update_tokens": self.max_update_tokens,
             "configured_debug_repeat": self.debug_repeat,
             "debug_repeat": self.last_debug_repeat,
             "update_count": self.update_count,
-            "total_hw_time_us": self.total_hw_time_us,
-            "total_board_time_us": self.total_board_time_us,
             "total_wire_bytes": self.total_wire_bytes,
+            "transport": self.client.summary(),
         }

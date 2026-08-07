@@ -1,0 +1,58 @@
+module:
+  name: rope
+  owner: implementation-team
+  status: integrated-current-vivado
+  supports:
+    prefill: true
+    decode: true
+
+hls:
+  top_function: qwen25_rope_bf16
+  source_origin: D:/master/yan/LLM/qwen25_jxp/qwen25_rope
+  ip_repository: ip_repo/qwen25_rope_bf16/
+  tool_version: Vitis_HLS_2021.1
+  target_part: xczu9eg-ffvb1156-2-i
+  ip_version: 1.0
+
+vivado:
+  project: D:/FPGA_PRO/rmsnorm_axu9egkv_gqa_lmhead
+  cell: qwen25_rope_bf16_0
+  control_base: 0xA0040000
+  integration_script: tools/replace_modules_05_08_with_qwen25_jxp.tcl
+
+interfaces:
+  control: s_axi_control
+  data:
+    - {port: m_axi_gmem0, meaning: q_proj}
+    - {port: m_axi_gmem1, meaning: k_proj}
+    - {port: m_axi_gmem2, meaning: rope_cos}
+    - {port: m_axi_gmem3, meaning: rope_sin}
+    - {port: m_axi_gmem4, meaning: q_states}
+    - {port: m_axi_gmem5, meaning: k_states}
+  axilite_scalars:
+    - B
+    - T
+
+dtype: bf16_le
+tensors:
+  inputs:
+    - {name: q_proj, shape: "[B,T,14*64]", dtype: bf16, layout: row_major}
+    - {name: k_proj, shape: "[B,T,2*64]", dtype: bf16, layout: row_major}
+    - {name: rope_cos, shape: "[B,T,64]", dtype: bf16, layout: row_major}
+    - {name: rope_sin, shape: "[B,T,64]", dtype: bf16, layout: row_major}
+  outputs:
+    - {name: q_states, shape: "[B,14,T,64]", dtype: bf16, layout: qwen_attention}
+    - {name: k_states, shape: "[B,2,T,64]", dtype: bf16, layout: qwen_attention}
+
+runtime:
+  opcode: 12
+  protocol: OFQWNRQ1/OFQWNRP1
+  tcp_port: 50052
+  ps_wrapper: ps_runtime/src/op_rope.c
+  orin_backend: orin_runtime/rope_qk_backends.py
+
+tests:
+  hls_csim: passed
+  hls_csynth: passed
+  vivado_bd_validate: passed
+  vitis_make: passed

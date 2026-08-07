@@ -1,0 +1,157 @@
+
+
+================================================================
+== Synthesis Summary Report of 'm8_attn_D64'
+================================================================
++ General Information: 
+    * Date:           Fri Jul 24 17:29:59 2026
+    * Version:        2021.1 (Build 3247384 on Thu Jun 10 19:36:33 MDT 2021)
+    * Project:        m8_attn
+    * Solution:       solution1 (Vivado IP Flow Target)
+    * Product family: zynquplus
+    * Target device:  xczu9eg-ffvb1156-2-i
+    
+
++ Performance & Resource Estimates: 
+    
+    PS: '+' for module; 'o' for loop; '*' for dataflow
+    +-----------------------------------------------------+--------+-------+---------+-----------+----------+---------+------+----------+----------+-----------+-------------+-------------+-----+
+    |                       Modules                       |  Issue |       | Latency |  Latency  | Iteration|         | Trip |          |          |           |             |             |     |
+    |                       & Loops                       |  Type  | Slack | (cycles)|    (ns)   |  Latency | Interval| Count| Pipelined|   BRAM   |    DSP    |      FF     |     LUT     | URAM|
+    +-----------------------------------------------------+--------+-------+---------+-----------+----------+---------+------+----------+----------+-----------+-------------+-------------+-----+
+    |+ m8_attn_D64                                        |  Timing|  -0.00|    25875|  2.588e+05|         -|    25876|     -|        no|  130 (7%)|  381 (15%)|  64104 (11%)|  48396 (17%)|    -|
+    | + grp_m8_attn_D64_Pipeline_read_K_fu_3850           |  Timing|  -0.00|     2755|  2.755e+04|         -|     2755|     -|        no|         -|          -|    116 (~0%)|    305 (~0%)|    -|
+    |  o read_K                                           |       -|   7.30|     2753|  2.753e+04|         3|        1|  2752|       yes|         -|          -|            -|            -|    -|
+    | + grp_m8_attn_D64_Pipeline_read_V_fu_3922           |  Timing|  -0.00|     2755|  2.755e+04|         -|     2755|     -|        no|         -|          -|    116 (~0%)|    325 (~0%)|    -|
+    |  o read_V                                           |       -|   7.30|     2753|  2.753e+04|         3|        1|  2752|       yes|         -|          -|            -|            -|    -|
+    | + grp_m8_attn_D64_Pipeline_read_Q_fu_3994           |  Timing|  -0.00|       67|    670.000|         -|       67|     -|        no|         -|          -|   1122 (~0%)|    782 (~0%)|    -|
+    |  o read_Q                                           |       -|   7.30|       65|    650.000|         3|        1|    64|       yes|         -|          -|            -|            -|    -|
+    | + grp_m8_attn_D64_Pipeline_weight2_fu_4130          |       -|   0.28|      310|  3.100e+03|         -|      310|     -|        no|         -|          -|    9154 (1%)|    932 (~0%)|    -|
+    |  o weight2                                          |       -|   7.30|      308|  3.080e+03|       267|        1|    43|       yes|         -|          -|            -|            -|    -|
+    | + grp_m8_attn_D64_Pipeline_weight4_fu_4392          |       -|   0.01|      144|  1.440e+03|         -|      144|     -|        no|         -|    7 (~0%)|   2679 (~0%)|   2047 (~0%)|    -|
+    |  o weight4                                          |      II|   7.30|      142|  1.420e+03|        17|        3|    43|       yes|         -|          -|            -|            -|    -|
+    | + grp_m8_attn_D64_Pipeline_weight5_fu_4591          |       -|   0.28|       49|    490.000|         -|       49|     -|        no|         -|          -|   2289 (~0%)|   1584 (~0%)|    -|
+    |  o weight5                                          |       -|   7.30|       47|    470.000|         6|        1|    43|       yes|         -|          -|            -|            -|    -|
+    | + grp_m8_attn_D64_Pipeline_output1_output2_fu_4917  |       -|   0.28|      328|  3.280e+03|         -|      328|     -|        no|         -|          -|    7947 (1%)|    816 (~0%)|    -|
+    |  o output1_output2                                  |       -|   7.30|      326|  3.260e+03|       264|        1|    64|       yes|         -|          -|            -|            -|    -|
+    | + grp_m8_attn_D64_Pipeline_write_weight_fu_5178     |  Timing|  -0.00|       45|    450.000|         -|       45|     -|        no|         -|          -|     83 (~0%)|    479 (~0%)|    -|
+    |  o write_weight                                     |       -|   7.30|       43|    430.000|         2|        1|    43|       yes|         -|          -|            -|            -|    -|
+    | + grp_m8_attn_D64_Pipeline_write_output_fu_5251     |  Timing|  -0.00|       73|    730.000|         -|       73|     -|        no|         -|    2 (~0%)|    289 (~0%)|    819 (~0%)|    -|
+    |  o write_output                                     |       -|   7.30|       71|    710.000|         9|        1|    64|       yes|         -|          -|            -|            -|    -|
+    | o loop_B_loop_KV                                    |       -|   7.30|    25874|  2.587e+05|     12937|        -|     2|        no|         -|          -|            -|            -|    -|
+    |  o loop_GQ                                          |       -|   7.30|     7406|  7.406e+04|      1058|        -|     7|        no|         -|          -|            -|            -|    -|
+    |   o weight1                                         |       -|   7.30|      519|  5.190e+03|       519|        -|     1|        no|         -|          -|            -|            -|    -|
+    +-----------------------------------------------------+--------+-------+---------+-----------+----------+---------+------+----------+----------+-----------+-------------+-------------+-----+
+
+
+================================================================
+== HW Interfaces
+================================================================
+* M_AXI
++------------+------------+---------------+---------+--------+----------+-----------+--------------+--------------+-------------+-------------+
+| Interface  | Data Width | Address Width | Latency | Offset | Register | Max Widen | Max Read     | Max Write    | Num Read    | Num Write   |
+|            | (SW->HW)   |               |         |        |          | Bitwidth  | Burst Length | Burst Length | Outstanding | Outstanding |
++------------+------------+---------------+---------+--------+----------+-----------+--------------+--------------+-------------+-------------+
+| m_axi_gmem | 16 -> 16   | 64            | 0       | slave  | 0        | 0         | 16           | 16           | 16          | 16          |
++------------+------------+---------------+---------+--------+----------+-----------+--------------+--------------+-------------+-------------+
+
+* S_AXILITE
++---------------+------------+---------------+--------+----------+
+| Interface     | Data Width | Address Width | Offset | Register |
++---------------+------------+---------------+--------+----------+
+| s_axi_control | 32         | 7             | 16     | 0        |
++---------------+------------+---------------+--------+----------+
+
+* REGISTER
++-----------+---------+----------+
+| Interface | Mode    | Bitwidth |
++-----------+---------+----------+
+| B         | ap_none | 32       |
+| CL        | ap_none | 32       |
+| G         | ap_none | 32       |
+| K         | ap_none | 32       |
+| T         | ap_none | 32       |
++-----------+---------+----------+
+
+* TOP LEVEL CONTROL
++-----------+------------+-----------------------------------+
+| Interface | Type       | Ports                             |
++-----------+------------+-----------------------------------+
+| ap_clk    | clock      | ap_clk                            |
+| ap_rst_n  | reset      | ap_rst_n                          |
+| ap_ctrl   | ap_ctrl_hs | ap_done ap_idle ap_ready ap_start |
++-----------+------------+-----------------------------------+
+
+
+================================================================
+== SW I/O Information
+================================================================
+* Top Function Arguments
++--------------+-----------+----------+
+| Argument     | Direction | Datatype |
++--------------+-----------+----------+
+| attn_output  | inout     | __fp16*  |
+| attn_weights | inout     | __fp16*  |
+| in_q         | inout     | __fp16*  |
+| in_k         | inout     | __fp16*  |
+| in_v         | inout     | __fp16*  |
+| B            | in        | int      |
+| T            | in        | int      |
+| K            | in        | int      |
+| G            | in        | int      |
+| CL           | in        | int      |
++--------------+-----------+----------+
+
+* SW-to-HW Mapping
++--------------+------------------------------+-----------+----------+-----------------------+
+| Argument     | HW Name                      | HW Type   | HW Usage | HW Info               |
++--------------+------------------------------+-----------+----------+-----------------------+
+| attn_output  | m_axi_gmem                   | interface |          |                       |
+| attn_output  | s_axi_control attn_output_1  | register  | offset   | offset=0x10, range=32 |
+| attn_output  | s_axi_control attn_output_2  | register  | offset   | offset=0x14, range=32 |
+| attn_weights | m_axi_gmem                   | interface |          |                       |
+| attn_weights | s_axi_control attn_weights_1 | register  | offset   | offset=0x1c, range=32 |
+| attn_weights | s_axi_control attn_weights_2 | register  | offset   | offset=0x20, range=32 |
+| in_q         | m_axi_gmem                   | interface |          |                       |
+| in_q         | s_axi_control in_q_1         | register  | offset   | offset=0x28, range=32 |
+| in_q         | s_axi_control in_q_2         | register  | offset   | offset=0x2c, range=32 |
+| in_k         | m_axi_gmem                   | interface |          |                       |
+| in_k         | s_axi_control in_k_1         | register  | offset   | offset=0x34, range=32 |
+| in_k         | s_axi_control in_k_2         | register  | offset   | offset=0x38, range=32 |
+| in_v         | m_axi_gmem                   | interface |          |                       |
+| in_v         | s_axi_control in_v_1         | register  | offset   | offset=0x40, range=32 |
+| in_v         | s_axi_control in_v_2         | register  | offset   | offset=0x44, range=32 |
+| B            | B                            | port      |          |                       |
+| T            | T                            | port      |          |                       |
+| K            | K                            | port      |          |                       |
+| G            | G                            | port      |          |                       |
+| CL           | CL                           | port      |          |                       |
++--------------+------------------------------+-----------+----------+-----------------------+
+
+
+================================================================
+== M_AXI Burst Information
+================================================================
+* Burst Summary
++--------------+--------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------+
+| HW Interface | Loop         | Message                                                                                                                                                                                                                        | Location                   |
++--------------+--------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------+
+| m_axi_gmem   | read_K       | Multiple burst reads of variable length and bit width 16. These bursts requests might be further partitioned into multiple requests during RTL generation, based on max_read_burst_length or max_write_burst_length settings.  | m8_attn/m8_attn.cpp:62:13  |
+| m_axi_gmem   | read_V       | Multiple burst reads of variable length and bit width 16. These bursts requests might be further partitioned into multiple requests during RTL generation, based on max_read_burst_length or max_write_burst_length settings.  | m8_attn/m8_attn.cpp:73:13  |
+| m_axi_gmem   | read_Q       | Multiple burst reads of variable length and bit width 16. These bursts requests might be further partitioned into multiple requests during RTL generation, based on max_read_burst_length or max_write_burst_length settings.  | m8_attn/m8_attn.cpp:95:17  |
+| m_axi_gmem   | write_weight | Multiple burst writes of variable length and bit width 16. These bursts requests might be further partitioned into multiple requests during RTL generation, based on max_read_burst_length or max_write_burst_length settings. | m8_attn/m8_attn.cpp:168:17 |
++--------------+--------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------+
+
+* Bursts and Widening Missed
++--------------+--------------+--------------+--------------------------------------------------------------------------------------------------------------------+------------+----------------------------+
+| HW Interface | Variable     | Loop         | Problem                                                                                                            | Resolution | Location                   |
++--------------+--------------+--------------+--------------------------------------------------------------------------------------------------------------------+------------+----------------------------+
+| m_axi_gmem   | attn_output  | write_output | Could not analyze pattern                                                                                          | 214-229    | m8_attn/m8_attn.cpp:179:17 |
+| m_axi_gmem   | attn_weights |              | Could not widen since the size of type 'half' is greater than or equal to the max_widen_bitwidth threshold of '0'. |            | m8_attn/m8_attn.cpp:168:17 |
+| m_axi_gmem   | in_q         |              | Could not widen since the size of type 'half' is greater than or equal to the max_widen_bitwidth threshold of '0'. |            | m8_attn/m8_attn.cpp:95:17  |
+| m_axi_gmem   | in_v         |              | Could not widen since the size of type 'half' is greater than or equal to the max_widen_bitwidth threshold of '0'. |            | m8_attn/m8_attn.cpp:73:13  |
+| m_axi_gmem   | in_k         |              | Could not widen since the size of type 'half' is greater than or equal to the max_widen_bitwidth threshold of '0'. |            | m8_attn/m8_attn.cpp:62:13  |
++--------------+--------------+--------------+--------------------------------------------------------------------------------------------------------------------+------------+----------------------------+
+
+    * Resolution URL: www.xilinx.com/cgi-bin/docs/rdoc?v=2021.1;t=hls+guidance;d=XXX-YYY.html (replace XXX-YYY with column value)
+

@@ -52,8 +52,6 @@ class FpgaProjectionSummary:
     qkv_count: int = 0
     attention_out_count: int = 0
     residual_add_count: int = 0
-    total_hw_time_us: int = 0
-    total_board_time_us: int = 0
     total_wire_bytes: int = 0
 
 
@@ -144,10 +142,18 @@ class FpgaQkvProjectionBackend:
 
     def _accumulate(self, payload: bytes, response_payload: bytes) -> None:
         self.summary.total_wire_bytes += len(payload) + len(response_payload)
-        if self.client.last_hw_time_us is not None:
-            self.summary.total_hw_time_us += self.client.last_hw_time_us
-        if self.client.last_total_time_us is not None:
-            self.summary.total_board_time_us += self.client.last_total_time_us
+
+    def summary_dict(self) -> dict[str, object]:
+        return {
+            **self.summary.__dict__,
+            "hidden_size": self.hidden_size,
+            "num_heads": self.num_heads,
+            "num_kv_heads": self.num_kv_heads,
+            "head_dim": self.head_dim,
+            "max_rows": self.max_rows,
+            "wire_dtype": "bf16_le",
+            "transport": self.client.summary(),
+        }
 
 
 class FpgaAttentionOutProjBackend:
@@ -173,14 +179,24 @@ class FpgaAttentionOutProjBackend:
             output = output + bias.to(device=output.device, dtype=output.dtype)
         self.summary.attention_out_count += 1
         self._accumulate(payload, response)
+        print(
+            "[AttentionOut FPGA] "
+            f"call={self.summary.attention_out_count} rows={row_count} "
+            f"total_ms={(self.client.last_total_time_us or 0) / 1000.0:.3f}"
+        )
         return output
 
     def _accumulate(self, payload: bytes, response_payload: bytes) -> None:
         self.summary.total_wire_bytes += len(payload) + len(response_payload)
-        if self.client.last_hw_time_us is not None:
-            self.summary.total_hw_time_us += self.client.last_hw_time_us
-        if self.client.last_total_time_us is not None:
-            self.summary.total_board_time_us += self.client.last_total_time_us
+
+    def summary_dict(self) -> dict[str, object]:
+        return {
+            **self.summary.__dict__,
+            "hidden_size": self.hidden_size,
+            "max_rows": self.max_rows,
+            "wire_dtype": "bf16_le",
+            "transport": self.client.summary(),
+        }
 
 
 class FpgaResidualAddBackend:
@@ -207,7 +223,12 @@ class FpgaResidualAddBackend:
 
     def _accumulate(self, payload: bytes, response_payload: bytes) -> None:
         self.summary.total_wire_bytes += len(payload) + len(response_payload)
-        if self.client.last_hw_time_us is not None:
-            self.summary.total_hw_time_us += self.client.last_hw_time_us
-        if self.client.last_total_time_us is not None:
-            self.summary.total_board_time_us += self.client.last_total_time_us
+
+    def summary_dict(self) -> dict[str, object]:
+        return {
+            **self.summary.__dict__,
+            "hidden_size": self.hidden_size,
+            "max_rows": self.max_rows,
+            "wire_dtype": "bf16_le",
+            "transport": self.client.summary(),
+        }

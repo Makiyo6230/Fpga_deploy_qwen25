@@ -79,8 +79,6 @@ class FpgaSwiGLUMLPBackend:
         self.fpga_calls = 0
         self.fallback_calls = 0
         self.weight_uploads = 0
-        self.accumulated_hw_time_us = 0
-        self.accumulated_total_time_us = 0
 
     def _layer_is_selected(self, layer_index: int | None) -> bool:
         if layer_index is None:
@@ -181,8 +179,6 @@ class FpgaSwiGLUMLPBackend:
                     )
 
         output_tiles: list[np.ndarray] = []
-        call_hw_us = 0
-        call_total_us = 0
         uploaded_this_call = False
         for start in range(0, token_count, self.max_rows):
             stop = min(start + self.max_rows, token_count)
@@ -213,8 +209,6 @@ class FpgaSwiGLUMLPBackend:
                 )
 
             output_tiles.append(output)
-            call_hw_us += int(self.client.last_hw_time_us or 0)
-            call_total_us += int(self.client.last_total_time_us or 0)
             if gate_payload:
                 self.cached_layer = layer_index
                 self.weight_uploads += 1
@@ -229,16 +223,14 @@ class FpgaSwiGLUMLPBackend:
             dtype=hidden_states.dtype,
         )
         self.fpga_calls += 1
-        self.accumulated_hw_time_us += call_hw_us
-        self.accumulated_total_time_us += call_total_us
         print(
             f"[SwiGLU MLP FPGA] layer={layer_index} tokens={token_count} "
-            f"tiles={len(output_tiles)} total_ms={call_total_us / 1000.0:.3f} "
+            f"tiles={len(output_tiles)} avg_total_ms={(self.client.last_total_time_us or 0) / 1000.0:.3f} "
             f"weights={'uploaded' if uploaded_this_call else 'cached'}"
         )
         return output_tensor
 
-    def summary(self) -> dict[str, int | float | str | None]:
+    def summary(self) -> dict[str, object]:
         return {
             "fpga_calls": self.fpga_calls,
             "fallback_calls": self.fallback_calls,
@@ -247,10 +239,5 @@ class FpgaSwiGLUMLPBackend:
             "max_rows": self.max_rows,
             "wire_input_dtype": "fp16_le",
             "wire_output_dtype": "fp32_le",
-            "accumulated_hw_time_ms": round(
-                self.accumulated_hw_time_us / 1000.0, 3
-            ),
-            "accumulated_total_time_ms": round(
-                self.accumulated_total_time_us / 1000.0, 3
-            ),
+            "transport": self.client.summary(),
         }

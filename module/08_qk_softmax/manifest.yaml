@@ -1,0 +1,62 @@
+module:
+  name: qk_softmax_attention
+  owner: implementation-team
+  status: integrated-current-vivado
+  supports:
+    prefill: true
+    decode: true
+
+hls:
+  top_function: qwen25_attn_bf16
+  source_origin: D:/master/yan/LLM/qwen25_jxp/qwen25_attn
+  ip_repository: ip_repo/qwen25_attn_bf16/
+  tool_version: Vitis_HLS_2021.1
+  target_part: xczu9eg-ffvb1156-2-i
+  ip_version: 1.0
+
+vivado:
+  project: D:/FPGA_PRO/rmsnorm_axu9egkv_gqa_lmhead
+  cell: qwen25_attn_bf16_0
+  control_base: 0xA0050000
+  integration_script: tools/replace_modules_05_08_with_qwen25_jxp.tcl
+
+interfaces:
+  control: s_axi_control
+  data:
+    - {port: m_axi_gmem0, meaning: in_q}
+    - {port: m_axi_gmem1, meaning: in_k}
+    - {port: m_axi_gmem2, meaning: in_v}
+    - {port: m_axi_gmem3, meaning: attn_output}
+    - {port: m_axi_gmem4, meaning: attn_weights}
+  axilite_scalars:
+    - B
+    - T
+    - CL
+    - causal
+
+dtype: bf16_le
+tensors:
+  inputs:
+    - {name: in_q, shape: "[B,14,T,64]", dtype: bf16, layout: qwen_attention}
+    - {name: in_k, shape: "[B,2,CL,64]", dtype: bf16, layout: qwen_kv_cache}
+    - {name: in_v, shape: "[B,2,CL,64]", dtype: bf16, layout: qwen_kv_cache}
+  outputs:
+    - {name: attn_weights, shape: "[B,14,T,CL]", dtype: bf16, layout: qwen_attention}
+    - {name: attn_output, shape: "[B,T,14,64]", dtype: bf16, layout: hls_output}
+
+runtime:
+  opcode: 15
+  protocol: OFQWNRQ1/OFQWNRP1
+  tcp_port: 50052
+  ps_wrapper: ps_runtime/src/op_qk_softmax.c
+  orin_backend: orin_runtime/rope_qk_backends.py
+
+tests:
+  hls_csim: passed
+  hls_csynth: passed_with_timing_risk
+  vivado_bd_validate: passed
+  vitis_make: passed
+
+known_limits:
+  - Unified HLS csynth reports about -1.08ns slack at 10ns target.
+  - The Orin backend transposes attn_output from HLS [B,T,A,D] to framework [B,A,T,D].

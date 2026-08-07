@@ -1,0 +1,117 @@
+
+
+================================================================
+== Synthesis Summary Report of 'token_embedding'
+================================================================
++ General Information: 
+    * Date:           Thu Aug  6 13:46:54 2026
+    * Version:        2021.1 (Build 3247384 on Thu Jun 10 19:36:33 MDT 2021)
+    * Project:        token_embedding_export
+    * Solution:       solution1 (Vivado IP Flow Target)
+    * Product family: zynquplus
+    * Target device:  xczu9eg-ffvb1156-2-i
+    
+
++ Performance & Resource Estimates: 
+    
+    PS: '+' for module; 'o' for loop; '*' for dataflow
+    +----------------------------------------------------+--------+-------+---------+-----------+----------+---------+------+----------+----------+---------+------------+-----------+-----+
+    |                       Modules                      |  Issue |       | Latency |  Latency  | Iteration|         | Trip |          |          |         |            |           |     |
+    |                       & Loops                      |  Type  | Slack | (cycles)|    (ns)   |  Latency | Interval| Count| Pipelined|   BRAM   |   DSP   |     FF     |    LUT    | URAM|
+    +----------------------------------------------------+--------+-------+---------+-----------+----------+---------+------+----------+----------+---------+------------+-----------+-----+
+    |+ token_embedding                                   |  Timing|  -0.00|    33021|  1.651e+05|         -|    33022|     -|        no|  15 (~0%)|  3 (~0%)|  2595 (~0%)|  3160 (1%)|    -|
+    | + grp_token_embedding_Pipeline_hidden_loop_fu_194  |  Timing|  -0.00|      912|  4.560e+03|         -|      912|     -|        no|         -|        -|   300 (~0%)|  583 (~0%)|    -|
+    |  o hidden_loop                                     |       -|   3.65|      910|  4.550e+03|        16|        1|   896|       yes|         -|        -|           -|          -|    -|
+    | o token_loop                                       |       -|   3.65|    33012|  1.651e+05|       917|        -|    36|        no|         -|        -|           -|          -|    -|
+    +----------------------------------------------------+--------+-------+---------+-----------+----------+---------+------+----------+----------+---------+------------+-----------+-----+
+
+
+================================================================
+== HW Interfaces
+================================================================
+* M_AXI
++-------------------+------------+---------------+---------+--------+----------+-----------+--------------+--------------+-------------+-------------+
+| Interface         | Data Width | Address Width | Latency | Offset | Register | Max Widen | Max Read     | Max Write    | Num Read    | Num Write   |
+|                   | (SW->HW)   |               |         |        |          | Bitwidth  | Burst Length | Burst Length | Outstanding | Outstanding |
++-------------------+------------+---------------+---------+--------+----------+-----------+--------------+--------------+-------------+-------------+
+| m_axi_gmem_io     | 32 -> 32   | 64            | 0       | slave  | 0        | 0         | 16           | 256          | 16          | 16          |
+| m_axi_gmem_weight | 16 -> 16   | 64            | 0       | slave  | 0        | 0         | 256          | 16           | 16          | 16          |
++-------------------+------------+---------------+---------+--------+----------+-----------+--------------+--------------+-------------+-------------+
+
+* S_AXILITE
++---------------+------------+---------------+--------+----------+
+| Interface     | Data Width | Address Width | Offset | Register |
++---------------+------------+---------------+--------+----------+
+| s_axi_control | 32         | 7             | 16     | 0        |
++---------------+------------+---------------+--------+----------+
+
+* TOP LEVEL CONTROL
++-----------+------------+-----------+
+| Interface | Type       | Ports     |
++-----------+------------+-----------+
+| ap_clk    | clock      | ap_clk    |
+| ap_rst_n  | reset      | ap_rst_n  |
+| interrupt | interrupt  | interrupt |
+| ap_ctrl   | ap_ctrl_hs |           |
++-----------+------------+-----------+
+
+
+================================================================
+== SW I/O Information
+================================================================
+* Top Function Arguments
++-----------------+-----------+--------------------+
+| Argument        | Direction | Datatype           |
++-----------------+-----------+--------------------+
+| input_ids       | inout     | ap_int<32> const * |
+| embedding_table | in        | __fp16 const *     |
+| output          | inout     | __fp16*            |
+| token_count     | in        | int                |
+| hidden_size     | in        | int                |
+| vocab_size      | in        | int                |
+| status          | out       | ap_int<32>*        |
++-----------------+-----------+--------------------+
+
+* SW-to-HW Mapping
++-----------------+---------------------------------+-----------+----------+-----------------------+
+| Argument        | HW Name                         | HW Type   | HW Usage | HW Info               |
++-----------------+---------------------------------+-----------+----------+-----------------------+
+| input_ids       | m_axi_gmem_io                   | interface |          |                       |
+| input_ids       | s_axi_control input_ids_1       | register  | offset   | offset=0x10, range=32 |
+| input_ids       | s_axi_control input_ids_2       | register  | offset   | offset=0x14, range=32 |
+| embedding_table | m_axi_gmem_weight               | interface |          |                       |
+| embedding_table | s_axi_control embedding_table_1 | register  | offset   | offset=0x1c, range=32 |
+| embedding_table | s_axi_control embedding_table_2 | register  | offset   | offset=0x20, range=32 |
+| output          | m_axi_gmem_io                   | interface |          |                       |
+| output          | s_axi_control output_r_1        | register  | offset   | offset=0x28, range=32 |
+| output          | s_axi_control output_r_2        | register  | offset   | offset=0x2c, range=32 |
+| token_count     | s_axi_control token_count       | register  |          | offset=0x34, range=32 |
+| hidden_size     | s_axi_control hidden_size       | register  |          | offset=0x3c, range=32 |
+| vocab_size      | s_axi_control vocab_size        | register  |          | offset=0x44, range=32 |
+| status          | s_axi_control status            | register  |          | offset=0x4c, range=32 |
+| status          | s_axi_control status_ctrl       | register  |          | offset=0x50, range=32 |
++-----------------+---------------------------------+-----------+----------+-----------------------+
+
+
+================================================================
+== M_AXI Burst Information
+================================================================
+* Burst Summary
++---------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------+
+| HW Interface  | Loop       | Message                                                                                                                                                                                                                       | Location                                                                                                              |
++---------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------+
+| m_axi_gmem_io | token_loop | Multiple burst reads of variable length and bit width 32. These bursts requests might be further partitioned into multiple requests during RTL generation, based on max_read_burst_length or max_write_burst_length settings. | D:/master/yan/LLM/code/Fpga_deploy_qwen25-github/module/01_embedding_optional/hls/src/token_embedding_kernel.cpp:41:5 |
++---------------+------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------+
+
+* Bursts and Widening Missed
++-------------------+-----------------+-------------+-------------------------------------------------------------------------------------------------------------------+------------+-----------------------------------------------------------------------------------------------------------------------+
+| HW Interface      | Variable        | Loop        | Problem                                                                                                           | Resolution | Location                                                                                                              |
++-------------------+-----------------+-------------+-------------------------------------------------------------------------------------------------------------------+------------+-----------------------------------------------------------------------------------------------------------------------+
+| m_axi_gmem_io     | output          | hidden_loop | Access store is in the conditional branch                                                                         | 214-232    | D:/master/yan/LLM/code/Fpga_deploy_qwen25-github/module/01_embedding_optional/hls/src/token_embedding_kernel.cpp:50:9 |
+| m_axi_gmem_weight | embedding_table | hidden_loop | Access load is in the conditional branch                                                                          | 214-232    | D:/master/yan/LLM/code/Fpga_deploy_qwen25-github/module/01_embedding_optional/hls/src/token_embedding_kernel.cpp:50:9 |
+| m_axi_gmem_io     | output          | hidden_loop | Access store is in the conditional branch                                                                         | 214-232    | D:/master/yan/LLM/code/Fpga_deploy_qwen25-github/module/01_embedding_optional/hls/src/token_embedding_kernel.cpp:50:9 |
+| m_axi_gmem_io     | input_ids       |             | Could not widen since the size of type 'i32' is greater than or equal to the max_widen_bitwidth threshold of '0'. |            | D:/master/yan/LLM/code/Fpga_deploy_qwen25-github/module/01_embedding_optional/hls/src/token_embedding_kernel.cpp:41:5 |
++-------------------+-----------------+-------------+-------------------------------------------------------------------------------------------------------------------+------------+-----------------------------------------------------------------------------------------------------------------------+
+
+    * Resolution URL: www.xilinx.com/cgi-bin/docs/rdoc?v=2021.1;t=hls+guidance;d=XXX-YYY.html (replace XXX-YYY with column value)
+

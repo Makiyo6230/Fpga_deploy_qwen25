@@ -71,6 +71,20 @@ void op_lm_head_get_state(lm_head_state_t *state)
     state->next_offset = g_weight_state.next_offset;
 }
 
+void *op_lm_head_weight_storage_addr(void)
+{
+#ifdef XILINX_STANDALONE
+    return lm_head_weight_storage;
+#else
+    return 0;
+#endif
+}
+
+uint64_t op_lm_head_weight_storage_bytes(void)
+{
+    return LM_HEAD_WEIGHT_BYTES;
+}
+
 fpga_status_t op_lm_head_load_weight(
     const fpga_buffer_t *chunk,
     lm_head_weight_params_t *params)

@@ -61,5 +61,7 @@ fpga_status_t op_lm_head_run(
     fpga_buffer_t *logits,
     lm_head_params_t *params);
 void op_lm_head_get_state(lm_head_state_t *state);
+void *op_lm_head_weight_storage_addr(void);
+uint64_t op_lm_head_weight_storage_bytes(void);
 
 #endif

@@ -1,0 +1,269 @@
+<profile>
+
+<section name = "Vitis HLS Report for 'token_embedding'" level="0">
+<item name = "Date">Thu Aug  6 13:46:54 2026
+</item>
+<item name = "Version">2021.1 (Build 3247384 on Thu Jun 10 19:36:33 MDT 2021)</item>
+<item name = "Project">token_embedding_export</item>
+<item name = "Solution">solution1 (Vivado IP Flow Target)</item>
+<item name = "Product family">zynquplus</item>
+<item name = "Target device">xczu9eg-ffvb1156-2-i</item>
+</section>
+
+<section name = "Performance Estimates" level="0">
+<item name = "Timing">
+<section name = "" level="1">
+<item name = "Summary"><table name="" hasTotal="0">
+<keys size="4">Clock, Target, Estimated, Uncertainty</keys>
+<column name="ap_clk">5.00 ns, 3.650 ns, 1.35 ns</column>
+</table>
+</item>
+</section>
+</item>
+<item name = "Latency">
+<section name = "" level="1">
+<item name = "Summary"><table name="" hasTotal="0">
+<keys size="8">, min, max, min, max, min, max, Type</keys>
+<column name="">2, 33021, 10.000 ns, 0.165 ms, 3, 33022, no</column>
+</table>
+</item>
+<item name = "Detail">
+<section name = "" level="1">
+<item name = "Instance"><table name="" hasTotal="0">
+<keys size="9">Instance, Module, min, max, min, max, min, max, Type</keys>
+<column name="grp_token_embedding_Pipeline_hidden_loop_fu_194">token_embedding_Pipeline_hidden_loop, 17, 912, 85.000 ns, 4.560 us, 17, 912, no</column>
+</table>
+</item>
+<item name = "Loop"><table name="" hasTotal="0">
+<keys size="8">Loop Name, min, max, Latency, achieved, target, Count, Pipelined</keys>
+<column name="- token_loop">22, 33012, 22 ~ 917, -, -, 1 ~ 36, no</column>
+</table>
+</item>
+</section>
+</item>
+</section>
+</item>
+</section>
+
+<section name = "Utilization Estimates" level="0">
+<item name = "Summary"><table name="" hasTotal="1">
+<keys size="6">Name, BRAM_18K, DSP, FF, LUT, URAM</keys>
+<column name="DSP">-, -, -, -, -</column>
+<column name="Expression">-, -, 0, 456, -</column>
+<column name="FIFO">-, -, -, -, -</column>
+<column name="Instance">15, 3, 1747, 2540, 0</column>
+<column name="Memory">-, -, -, -, -</column>
+<column name="Multiplexer">-, -, -, 164, -</column>
+<column name="Register">-, -, 848, -, -</column>
+<specialColumn name="Available">1824, 2520, 548160, 274080, 0</specialColumn>
+<specialColumn name="Utilization (%)">~0, ~0, ~0, 1, 0</specialColumn>
+</table>
+</item>
+<item name = "Detail">
+<section name = "" level="1">
+<item name = "Instance"><table name="" hasTotal="1">
+<keys size="7">Instance, Module, BRAM_18K, DSP, FF, LUT, URAM</keys>
+<column name="control_s_axi_U">control_s_axi, 0, 0, 398, 680, 0</column>
+<column name="gmem_io_m_axi_U">gmem_io_m_axi, 10, 0, 512, 580, 0</column>
+<column name="gmem_weight_m_axi_U">gmem_weight_m_axi, 5, 0, 537, 677, 0</column>
+<column name="mul_32s_32s_32_1_1_U10">mul_32s_32s_32_1_1, 0, 3, 0, 20, 0</column>
+<column name="grp_token_embedding_Pipeline_hidden_loop_fu_194">token_embedding_Pipeline_hidden_loop, 0, 0, 300, 583, 0</column>
+</table>
+</item>
+<item name = "DSP"><table name="" hasTotal="0">
+<keys size="3">Instance, Module, Expression</keys>
+</table>
+</item>
+<item name = "Memory"><table name="" hasTotal="1">
+<keys size="10">Memory, Module, BRAM_18K, FF, LUT, URAM, Words, Bits, Banks, W*Bits*Banks</keys>
+</table>
+</item>
+<item name = "FIFO"><table name="" hasTotal="1">
+<keys size="8">Name, BRAM_18K, FF, LUT, URAM, Depth, Bits, Size:D*B</keys>
+</table>
+</item>
+<item name = "Expression"><table name="" hasTotal="1">
+<keys size="7">Variable Name, Operation, DSP, FF, LUT, Bitwidth P0, Bitwidth P1</keys>
+<column name="add_ln41_1_fu_319_p2">+, 0, 0, 70, 63, 63</column>
+<column name="add_ln41_fu_329_p2">+, 0, 0, 71, 64, 1</column>
+<column name="ap_block_state2_io">and, 0, 0, 2, 1, 1</column>
+<column name="valid_token_fu_362_p2">and, 0, 0, 2, 1, 1</column>
+<column name="empty_26_fu_291_p2">icmp, 0, 0, 20, 32, 6</column>
+<column name="icmp_ln30_fu_209_p2">icmp, 0, 0, 20, 32, 6</column>
+<column name="icmp_ln33_fu_229_p2">icmp, 0, 0, 20, 32, 10</column>
+<column name="icmp_ln36_fu_241_p2">icmp, 0, 0, 20, 32, 18</column>
+<column name="icmp_ln41_1_fu_324_p2">icmp, 0, 0, 29, 64, 64</column>
+<column name="icmp_ln41_fu_223_p2">icmp, 0, 0, 20, 32, 1</column>
+<column name="icmp_ln44_fu_358_p2">icmp, 0, 0, 20, 32, 32</column>
+<column name="cols_fu_234_p3">select, 0, 0, 32, 1, 10</column>
+<column name="local_status_V_3_fu_368_p3">select, 0, 0, 32, 1, 32</column>
+<column name="rows_fu_215_p3">select, 0, 0, 32, 1, 6</column>
+<column name="select_ln41_fu_296_p3">select, 0, 0, 32, 1, 32</column>
+<column name="vocab_fu_246_p3">select, 0, 0, 32, 1, 18</column>
+<column name="xor_ln44_fu_352_p2">xor, 0, 0, 2, 1, 2</column>
+</table>
+</item>
+<item name = "Multiplexer"><table name="" hasTotal="1">
+<keys size="5">Name, LUT, Input Size, Bits, Total Bits</keys>
+<column name="ap_NS_fsm">65, 15, 1, 15</column>
+<column name="gmem_io_AWVALID">9, 2, 1, 2</column>
+<column name="gmem_io_BREADY">9, 2, 1, 2</column>
+<column name="gmem_io_WVALID">9, 2, 1, 2</column>
+<column name="gmem_io_blk_n_AR">9, 2, 1, 2</column>
+<column name="gmem_io_blk_n_R">9, 2, 1, 2</column>
+<column name="gmem_weight_ARVALID">9, 2, 1, 2</column>
+<column name="gmem_weight_RREADY">9, 2, 1, 2</column>
+<column name="local_status_0_lcssa_reg_182">9, 2, 32, 64</column>
+<column name="local_status_V_fu_124">9, 2, 32, 64</column>
+<column name="phi_mul_fu_116">9, 2, 63, 126</column>
+<column name="row_fu_120">9, 2, 64, 128</column>
+</table>
+</item>
+<item name = "Register"><table name="" hasTotal="1">
+<keys size="5">Name, FF, LUT, Bits, Const Bits</keys>
+<column name="ap_CS_fsm">14, 0, 14, 0</column>
+<column name="cols_reg_429">32, 0, 32, 0</column>
+<column name="embedding_table_read_reg_410">64, 0, 64, 0</column>
+<column name="grp_token_embedding_Pipeline_hidden_loop_fu_194_ap_start_reg">1, 0, 1, 0</column>
+<column name="hidden_size_read_reg_390">32, 0, 32, 0</column>
+<column name="icmp_ln41_reg_425">1, 0, 1, 0</column>
+<column name="input_ids_read_reg_415">64, 0, 64, 0</column>
+<column name="local_status_0_lcssa_reg_182">32, 0, 32, 0</column>
+<column name="local_status_V_fu_124">32, 0, 32, 0</column>
+<column name="mul9_reg_506">32, 0, 32, 0</column>
+<column name="output_read_reg_404">64, 0, 64, 0</column>
+<column name="phi_mul_fu_116">63, 0, 63, 0</column>
+<column name="phi_mul_load_reg_481">63, 0, 63, 0</column>
+<column name="row_fu_120">64, 0, 64, 0</column>
+<column name="rows_reg_420">32, 0, 32, 0</column>
+<column name="select_ln41_cast_reg_471">64, 0, 64, 0</column>
+<column name="sext_ln41_reg_466">63, 0, 63, 0</column>
+<column name="token_count_read_reg_398">32, 0, 32, 0</column>
+<column name="token_id_reg_494">32, 0, 32, 0</column>
+<column name="trunc_ln58_reg_476">2, 0, 2, 0</column>
+<column name="valid_token_reg_501">1, 0, 1, 0</column>
+<column name="vocab_reg_434">32, 0, 32, 0</column>
+<column name="vocab_size_read_reg_384">32, 0, 32, 0</column>
+</table>
+</item>
+</section>
+</item>
+</section>
+
+<section name = "Interface" level="0">
+<item name = "Summary"><table name="" hasTotal="0">
+<keys size="6">RTL Ports, Dir, Bits, Protocol, Source Object, C Type</keys>
+<column name="s_axi_control_AWVALID">in, 1, s_axi, control, pointer</column>
+<column name="s_axi_control_AWREADY">out, 1, s_axi, control, pointer</column>
+<column name="s_axi_control_AWADDR">in, 7, s_axi, control, pointer</column>
+<column name="s_axi_control_WVALID">in, 1, s_axi, control, pointer</column>
+<column name="s_axi_control_WREADY">out, 1, s_axi, control, pointer</column>
+<column name="s_axi_control_WDATA">in, 32, s_axi, control, pointer</column>
+<column name="s_axi_control_WSTRB">in, 4, s_axi, control, pointer</column>
+<column name="s_axi_control_ARVALID">in, 1, s_axi, control, pointer</column>
+<column name="s_axi_control_ARREADY">out, 1, s_axi, control, pointer</column>
+<column name="s_axi_control_ARADDR">in, 7, s_axi, control, pointer</column>
+<column name="s_axi_control_RVALID">out, 1, s_axi, control, pointer</column>
+<column name="s_axi_control_RREADY">in, 1, s_axi, control, pointer</column>
+<column name="s_axi_control_RDATA">out, 32, s_axi, control, pointer</column>
+<column name="s_axi_control_RRESP">out, 2, s_axi, control, pointer</column>
+<column name="s_axi_control_BVALID">out, 1, s_axi, control, pointer</column>
+<column name="s_axi_control_BREADY">in, 1, s_axi, control, pointer</column>
+<column name="s_axi_control_BRESP">out, 2, s_axi, control, pointer</column>
+<column name="ap_clk">in, 1, ap_ctrl_hs, token_embedding, return value</column>
+<column name="ap_rst_n">in, 1, ap_ctrl_hs, token_embedding, return value</column>
+<column name="interrupt">out, 1, ap_ctrl_hs, token_embedding, return value</column>
+<column name="m_axi_gmem_io_AWVALID">out, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_AWREADY">in, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_AWADDR">out, 64, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_AWID">out, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_AWLEN">out, 8, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_AWSIZE">out, 3, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_AWBURST">out, 2, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_AWLOCK">out, 2, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_AWCACHE">out, 4, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_AWPROT">out, 3, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_AWQOS">out, 4, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_AWREGION">out, 4, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_AWUSER">out, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_WVALID">out, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_WREADY">in, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_WDATA">out, 32, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_WSTRB">out, 4, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_WLAST">out, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_WID">out, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_WUSER">out, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_ARVALID">out, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_ARREADY">in, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_ARADDR">out, 64, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_ARID">out, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_ARLEN">out, 8, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_ARSIZE">out, 3, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_ARBURST">out, 2, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_ARLOCK">out, 2, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_ARCACHE">out, 4, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_ARPROT">out, 3, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_ARQOS">out, 4, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_ARREGION">out, 4, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_ARUSER">out, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_RVALID">in, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_RREADY">out, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_RDATA">in, 32, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_RLAST">in, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_RID">in, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_RUSER">in, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_RRESP">in, 2, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_BVALID">in, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_BREADY">out, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_BRESP">in, 2, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_BID">in, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_io_BUSER">in, 1, m_axi, gmem_io, pointer</column>
+<column name="m_axi_gmem_weight_AWVALID">out, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_AWREADY">in, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_AWADDR">out, 64, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_AWID">out, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_AWLEN">out, 8, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_AWSIZE">out, 3, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_AWBURST">out, 2, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_AWLOCK">out, 2, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_AWCACHE">out, 4, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_AWPROT">out, 3, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_AWQOS">out, 4, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_AWREGION">out, 4, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_AWUSER">out, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_WVALID">out, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_WREADY">in, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_WDATA">out, 32, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_WSTRB">out, 4, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_WLAST">out, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_WID">out, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_WUSER">out, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_ARVALID">out, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_ARREADY">in, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_ARADDR">out, 64, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_ARID">out, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_ARLEN">out, 8, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_ARSIZE">out, 3, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_ARBURST">out, 2, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_ARLOCK">out, 2, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_ARCACHE">out, 4, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_ARPROT">out, 3, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_ARQOS">out, 4, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_ARREGION">out, 4, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_ARUSER">out, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_RVALID">in, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_RREADY">out, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_RDATA">in, 32, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_RLAST">in, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_RID">in, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_RUSER">in, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_RRESP">in, 2, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_BVALID">in, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_BREADY">out, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_BRESP">in, 2, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_BID">in, 1, m_axi, gmem_weight, pointer</column>
+<column name="m_axi_gmem_weight_BUSER">in, 1, m_axi, gmem_weight, pointer</column>
+</table>
+</item>
+</section>
+</profile>

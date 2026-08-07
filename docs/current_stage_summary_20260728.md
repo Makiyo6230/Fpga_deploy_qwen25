@@ -1,6 +1,8 @@
 # 当前阶段工作总结 2026-07-28
 
-本文记录当前 `Fpga_deploy_qwen25` 仓库和本地 Vitis/Vivado 工程的已验证状态。当前目标不是最终性能优化，而是把 Qwen2.5 推理中的多个算子通过 TCP 下发到 FPGA runtime，并确认 PS runtime、PL IP、Orin Python client 能端到端工作。
+本文记录当前 `Fpga_deploy_qwen25` 仓库和本地 Vitis/Vivado 工程的阶段状态。当前目标不是最终性能优化，而是把 Qwen2.5 推理中的多个算子通过 TCP 下发到 FPGA runtime，并确认 PS runtime、PL IP、Orin Python client 能端到端工作。
+
+重要边界：截至 2026-07-29，`rmsnorm,kv_gqa,lm_head,qkv_projection,attention_out_proj,residual_add,swiglu_mlp` 全模块命令已经能跑完并返回 JSON，但生成 token 为 `11`、response 为 `","`，与期望回答不一致。因此当前阶段应定义为“多模块调用链路 bring-up 跑通，数值正确性仍需按模块消融定位”，不能定义为全模块数值 sign-off。
 
 ## 1. 已跑通的本地工程
 
@@ -69,7 +71,7 @@ D:\FPGA_PRO\llme_workspace\system_wrapper_wrapper\psu_cortexa53_0\standalone_psu
 
 该文件属于 Vitis 生成 BSP，不建议直接作为 `ps_runtime` app 源码管理。新建 workspace 时需要重新应用或做一个补丁脚本。
 
-## 3. 已验证模块和地址
+## 3. 已映射/可调用模块和地址
 
 当前 IP registry 中可用模块：
 
@@ -105,7 +107,7 @@ silu
 
 之前出现过 `swiglu_mlp` 地址未分配，导致 PS runtime 虽然打印 `available=1`，但实际写寄存器会挂住。当前已按 `0xA6000000` 修复。
 
-## 4. 已验证的 Orin 命令
+## 4. 可复现的 Orin 命令
 
 建议当前端到端 bring-up 命令：
 
@@ -335,5 +337,6 @@ transfer_data()
 当前阶段可以认为：
 
 ```text
-Qwen2.5 Orin Python client -> TCP -> Zynq PS runtime -> PL IP 多模块功能 bring-up 已初步跑通。
+Qwen2.5 Orin Python client -> TCP -> Zynq PS runtime -> PL IP 多模块调用链路 bring-up 已初步跑通。
+全模块数值正确性尚未完成，需要继续做模块消融和 golden 对比。
 ```

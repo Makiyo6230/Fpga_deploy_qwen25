@@ -39,10 +39,12 @@ try:
         set_rmsnorm_backend,
         swiglu_mlp,
     )
+    from .embedding_backend import FpgaEmbeddingBackend
     from .kv_gqa_backend import FpgaKvGqaMirror
     from .lm_head_backend import FpgaLmHeadBackend
     from .projection_backends import FpgaAttentionOutProjBackend, FpgaQkvProjectionBackend, FpgaResidualAddBackend
     from .rmsnorm_backend import FpgaRMSNormBackend
+    from .rope_qk_backends import FpgaQKSoftmaxBackend, FpgaRopeBackend
     from .swiglu_mlp_backend import FpgaSwiGLUMLPBackend
 except ImportError:
     from qwen2_module_reference import (
@@ -63,20 +65,25 @@ except ImportError:
         set_rmsnorm_backend,
         swiglu_mlp,
     )
+    from embedding_backend import FpgaEmbeddingBackend
     from kv_gqa_backend import FpgaKvGqaMirror
     from lm_head_backend import FpgaLmHeadBackend
     from projection_backends import FpgaAttentionOutProjBackend, FpgaQkvProjectionBackend, FpgaResidualAddBackend
     from rmsnorm_backend import FpgaRMSNormBackend
+    from rope_qk_backends import FpgaQKSoftmaxBackend, FpgaRopeBackend
     from swiglu_mlp_backend import FpgaSwiGLUMLPBackend
 
 
 DEFAULT_PROMPT = "你好，请用一句话介绍你自己。"
 DEFAULT_SYSTEM = "You are Qwen, created by Alibaba Cloud. You are a helpful assistant."
 SUPPORTED_FPGA_MODULES = {
+    "embedding",
     "rmsnorm",
     "kv_gqa",
     "lm_head",
     "qkv_projection",
+    "rope",
+    "qk_softmax",
     "attention_out_proj",
     "residual_add",
     "swiglu_mlp",
@@ -103,7 +110,8 @@ def parse_args() -> argparse.Namespace:
         default="none",
         help=(
             "Comma-separated modules to run on FPGA. Supported: rmsnorm,kv_gqa,lm_head,"
-            "qkv_projection,attention_out_proj,residual_add,swiglu_mlp. Use 'none' for pure PyTorch."
+            "embedding,qkv_projection,rope,qk_softmax,attention_out_proj,residual_add,swiglu_mlp. "
+            "Use 'none' for pure PyTorch."
         ),
     )
     parser.add_argument("--fpga-host", default="192.168.1.10", help="Zynq PS runtime TCP server IP.")
@@ -169,6 +177,35 @@ def parse_args() -> argparse.Namespace:
         help="Upload LM Head weight even if the board reports a matching cached weight.",
     )
     parser.add_argument(
+        "--fpga-embedding-hidden-size",
+        type=int,
+        default=896,
+        help="Current board-verified token embedding IP hidden size.",
+    )
+    parser.add_argument(
+        "--fpga-embedding-vocab-size",
+        type=int,
+        default=151936,
+        help="Current board-verified token embedding IP vocab size.",
+    )
+    parser.add_argument(
+        "--fpga-embedding-max-tokens",
+        type=int,
+        default=36,
+        help="Runtime token embedding max token_count per request.",
+    )
+    parser.add_argument(
+        "--fpga-embedding-weight-chunk-bytes",
+        type=int,
+        default=4 * 1024 * 1024,
+        help="Embedding FP16 weight upload chunk size for RUN_EMBEDDING LOAD_WEIGHT.",
+    )
+    parser.add_argument(
+        "--fpga-embedding-force-weight-reload",
+        action="store_true",
+        help="Upload embedding weight even if the board reports a matching cached weight.",
+    )
+    parser.add_argument(
         "--fpga-projection-max-rows",
         type=int,
         default=36,
@@ -184,6 +221,12 @@ def parse_args() -> argparse.Namespace:
         type=int,
         default=36,
         help="Current board-verified SwiGLU MLP max row_count per request.",
+    )
+    parser.add_argument(
+        "--debug-logits-topk",
+        type=int,
+        default=0,
+        help="Include final-step top-k logits in the output JSON for numerical ablation.",
     )
     return parser.parse_args()
 
@@ -222,9 +265,13 @@ def configure_fpga_backends(
     args: argparse.Namespace,
 ) -> tuple[
     set[str],
+    FpgaRMSNormBackend | None,
+    FpgaEmbeddingBackend | None,
     FpgaKvGqaMirror | None,
     FpgaLmHeadBackend | None,
     FpgaQkvProjectionBackend | None,
+    FpgaRopeBackend | None,
+    FpgaQKSoftmaxBackend | None,
     FpgaAttentionOutProjBackend | None,
     FpgaResidualAddBackend | None,
     FpgaSwiGLUMLPBackend | None,
@@ -236,15 +283,19 @@ def configure_fpga_backends(
     set_attention_out_proj_backend(None)
     set_residual_add_backend(None)
     set_mlp_backend(None)
+    rmsnorm_backend = None
+    embedding_backend = None
     kv_gqa_mirror = None
     lm_head_backend = None
     qkv_backend = None
+    rope_backend = None
+    qk_softmax_backend = None
     attention_out_backend = None
     residual_add_backend = None
     swiglu_mlp_backend = None
     generic_ping_done = False
     if "rmsnorm" in modules:
-        backend = FpgaRMSNormBackend(
+        rmsnorm_backend = FpgaRMSNormBackend(
             args.fpga_host,
             args.fpga_port,
             args.fpga_timeout,
@@ -252,9 +303,23 @@ def configure_fpga_backends(
             max_rows=args.fpga_rmsnorm_max_rows,
         )
         if args.fpga_ping:
-            backend.client.ping()
+            rmsnorm_backend.client.ping()
             generic_ping_done = True
-        set_rmsnorm_backend(backend)
+        set_rmsnorm_backend(rmsnorm_backend)
+    if "embedding" in modules:
+        embedding_backend = FpgaEmbeddingBackend(
+            args.fpga_host,
+            args.fpga_port,
+            args.fpga_timeout,
+            hidden_size=args.fpga_embedding_hidden_size,
+            vocab_size=args.fpga_embedding_vocab_size,
+            max_tokens=args.fpga_embedding_max_tokens,
+            weight_chunk_bytes=args.fpga_embedding_weight_chunk_bytes,
+            force_weight_reload=args.fpga_embedding_force_weight_reload,
+        )
+        if args.fpga_ping and not generic_ping_done:
+            embedding_backend.ping()
+            generic_ping_done = True
     if "kv_gqa" in modules:
         kv_gqa_mirror = FpgaKvGqaMirror(
             host=args.fpga_host,
@@ -295,6 +360,31 @@ def configure_fpga_backends(
             qkv_backend.client.ping()
             generic_ping_done = True
         set_qkv_projection_backend(qkv_backend)
+    if "rope" in modules:
+        rope_backend = FpgaRopeBackend(
+            args.fpga_host,
+            args.fpga_port,
+            args.fpga_timeout,
+            num_heads=14,
+            num_kv_heads=2,
+            head_dim=64,
+        )
+        if args.fpga_ping and not generic_ping_done:
+            rope_backend.client.ping()
+            generic_ping_done = True
+    if "qk_softmax" in modules:
+        qk_softmax_backend = FpgaQKSoftmaxBackend(
+            args.fpga_host,
+            args.fpga_port,
+            args.fpga_timeout,
+            num_heads=14,
+            num_kv_heads=2,
+            head_dim=64,
+            fixed_cache_len=64,
+        )
+        if args.fpga_ping and not generic_ping_done:
+            qk_softmax_backend.client.ping()
+            generic_ping_done = True
     if "attention_out_proj" in modules:
         attention_out_backend = FpgaAttentionOutProjBackend(
             args.fpga_host,
@@ -331,9 +421,13 @@ def configure_fpga_backends(
         set_mlp_backend(swiglu_mlp_backend)
     return (
         modules,
+        rmsnorm_backend,
+        embedding_backend,
         kv_gqa_mirror,
         lm_head_backend,
         qkv_backend,
+        rope_backend,
+        qk_softmax_backend,
         attention_out_backend,
         residual_add_backend,
         swiglu_mlp_backend,
@@ -431,6 +525,18 @@ def make_static_kv_cache(
     return StaticKVCache(keys=keys, values=values, cache_len=0, max_seq_len=max_seq_len)
 
 
+def logits_topk_summary(logits: torch.Tensor, k: int) -> list[dict[str, int | float]]:
+    if k <= 0:
+        return []
+    final_logits = logits[:, -1, :].detach().to(device="cpu", dtype=torch.float32)
+    topk = min(int(k), int(final_logits.shape[-1]))
+    scores, indices = torch.topk(final_logits[0], k=topk)
+    return [
+        {"token_id": int(token_id), "score": float(score)}
+        for token_id, score in zip(indices.tolist(), scores.tolist())
+    ]
+
+
 def decoder_layer(
     hidden_states: torch.Tensor,
     layer_idx: int,
@@ -442,6 +548,8 @@ def decoder_layer(
     cache_start: int,
     cache_end: int,
     kv_gqa_mirror: FpgaKvGqaMirror | None = None,
+    rope_backend: FpgaRopeBackend | None = None,
+    qk_softmax_backend: FpgaQKSoftmaxBackend | None = None,
 ) -> torch.Tensor:
     prefix = f"model.layers.{layer_idx}"
     eps = float(config["rms_norm_eps"])
@@ -461,7 +569,10 @@ def decoder_layer(
         shape,
     )
     cos, sin = rotary_cos_sin(position_ids, shape.head_dim, rope_theta, hidden_states.dtype, hidden_states.device)
-    query, key = apply_rotary_pos_emb(query, key, cos, sin)
+    if rope_backend is not None:
+        query, key = rope_backend(query, key, cos, sin)
+    else:
+        query, key = apply_rotary_pos_emb(query, key, cos, sin)
 
     if kv_gqa_mirror is not None:
         kv_gqa_mirror.update(key, value, layer_idx, cache_start, debug_repeat=True)
@@ -481,15 +592,17 @@ def decoder_layer(
         attention_value = value
         attention_num_kv_heads = shape.num_key_value_heads
 
-    mask = causal_mask(query.shape[2], attention_key.shape[2], hidden_states.device, hidden_states.dtype)
-    _, _, _, _, context = attention_core(
-        query,
-        attention_key,
-        attention_value,
-        mask,
-        shape.num_attention_heads,
-        attention_num_kv_heads,
-    )
+    context = qk_softmax_backend(query, key, value) if qk_softmax_backend is not None else None
+    if context is None:
+        mask = causal_mask(query.shape[2], attention_key.shape[2], hidden_states.device, hidden_states.dtype)
+        _, _, _, _, context = attention_core(
+            query,
+            attention_key,
+            attention_value,
+            mask,
+            shape.num_attention_heads,
+            attention_num_kv_heads,
+        )
     attn_output = attention_output_projection(
         context,
         weights[f"{prefix}.self_attn.o_proj.weight"],
@@ -518,12 +631,19 @@ def qwen2_forward(
     position_ids: torch.Tensor,
     kv_cache: StaticKVCache,
     logits_mode: str = "all",
+    embedding_backend: FpgaEmbeddingBackend | None = None,
     kv_gqa_mirror: FpgaKvGqaMirror | None = None,
+    rope_backend: FpgaRopeBackend | None = None,
+    qk_softmax_backend: FpgaQKSoftmaxBackend | None = None,
 ) -> tuple[torch.Tensor | None, StaticKVCache]:
     if logits_mode not in {"all", "last", "none"}:
         raise ValueError(f"Unsupported logits_mode: {logits_mode}")
 
-    hidden_states = F.embedding(input_ids, weights["model.embed_tokens.weight"])
+    hidden_states = (
+        embedding_backend(input_ids, weights["model.embed_tokens.weight"])
+        if embedding_backend is not None
+        else F.embedding(input_ids, weights["model.embed_tokens.weight"])
+    )
     num_layers = int(config["num_hidden_layers"])
     q_len = input_ids.shape[1]
     cache_start = kv_cache.cache_len
@@ -541,6 +661,8 @@ def qwen2_forward(
             cache_start,
             cache_end,
             kv_gqa_mirror,
+            rope_backend,
+            qk_softmax_backend,
         )
 
     kv_cache.cache_len = cache_end
@@ -560,7 +682,10 @@ def run_prefill(
     config: dict,
     kv_cache: StaticKVCache,
     chunk_size: int,
+    embedding_backend: FpgaEmbeddingBackend | None = None,
     kv_gqa_mirror: FpgaKvGqaMirror | None = None,
+    rope_backend: FpgaRopeBackend | None = None,
+    qk_softmax_backend: FpgaQKSoftmaxBackend | None = None,
 ) -> tuple[torch.Tensor, StaticKVCache]:
     seq_len = input_ids.shape[1]
     if chunk_size <= 0 or chunk_size >= seq_len:
@@ -573,7 +698,10 @@ def run_prefill(
             position_ids,
             kv_cache,
             logits_mode="last",
+            embedding_backend=embedding_backend,
             kv_gqa_mirror=kv_gqa_mirror,
+            rope_backend=rope_backend,
+            qk_softmax_backend=qk_softmax_backend,
         )
         if logits is None:
             raise RuntimeError("full prefill unexpectedly returned no logits")
@@ -592,7 +720,10 @@ def run_prefill(
             position_ids,
             kv_cache,
             logits_mode="last" if end == seq_len else "none",
+            embedding_backend=embedding_backend,
             kv_gqa_mirror=kv_gqa_mirror,
+            rope_backend=rope_backend,
+            qk_softmax_backend=qk_softmax_backend,
         )
 
     if logits is None:
@@ -607,9 +738,13 @@ def main() -> None:
     dtype = resolve_dtype(args.dtype)
     (
         fpga_modules,
+        rmsnorm_backend,
+        embedding_backend,
         kv_gqa_mirror,
         lm_head_backend,
         qkv_backend,
+        rope_backend,
+        qk_softmax_backend,
         attention_out_backend,
         residual_add_backend,
         swiglu_mlp_backend,
@@ -659,10 +794,14 @@ def main() -> None:
             config,
             kv_cache,
             args.prefill_chunk_size,
+            embedding_backend=embedding_backend,
             kv_gqa_mirror=kv_gqa_mirror,
+            rope_backend=rope_backend,
+            qk_softmax_backend=qk_softmax_backend,
         )
         next_token = greedy_next_token(logits).view(1, 1)
         generated_ids.append(int(next_token.item()))
+        debug_prefill_topk = logits_topk_summary(logits, args.debug_logits_topk)
 
         for step_index in range(1, args.max_new_tokens):
             position_ids = torch.tensor([[input_ids.shape[1] + step_index - 1]], device=device, dtype=torch.long)
@@ -673,10 +812,14 @@ def main() -> None:
                 config,
                 position_ids,
                 kv_cache,
+                embedding_backend=embedding_backend,
                 kv_gqa_mirror=kv_gqa_mirror,
+                rope_backend=rope_backend,
+                qk_softmax_backend=qk_softmax_backend,
             )
             next_token = greedy_next_token(logits).view(1, 1)
             generated_ids.append(int(next_token.item()))
+        debug_final_topk = logits_topk_summary(logits, args.debug_logits_topk)
 
     generate_seconds = time.time() - generate_start
     response = tokenizer.decode(generated_ids, skip_special_tokens=True)
@@ -692,6 +835,8 @@ def main() -> None:
         "generated_ids": generated_ids,
         "generated_tokens": generated_tokens,
         "response": response,
+        "debug_prefill_logits_topk": debug_prefill_topk if args.debug_logits_topk > 0 else None,
+        "debug_final_logits_topk": debug_final_topk if args.debug_logits_topk > 0 else None,
         "load_seconds": round(load_seconds, 4),
         "generate_seconds": round(generate_seconds, 4),
         "tokens_per_second": round(len(generated_ids) / generate_seconds, 4) if generate_seconds > 0 else None,
@@ -700,6 +845,17 @@ def main() -> None:
         "fpga_host": args.fpga_host if fpga_modules else None,
         "fpga_port": args.fpga_port if fpga_modules else None,
         "fpga_runtime_protocol": "generic" if fpga_modules else None,
+        "fpga_embedding_protocol": "OFQWNRQ1/RUN_EMBEDDING" if "embedding" in fpga_modules else None,
+        "fpga_embedding_hidden_size": args.fpga_embedding_hidden_size if "embedding" in fpga_modules else None,
+        "fpga_embedding_vocab_size": args.fpga_embedding_vocab_size if "embedding" in fpga_modules else None,
+        "fpga_embedding_max_tokens": args.fpga_embedding_max_tokens if "embedding" in fpga_modules else None,
+        "fpga_embedding_weight_chunk_bytes": (
+            args.fpga_embedding_weight_chunk_bytes if "embedding" in fpga_modules else None
+        ),
+        "fpga_embedding_force_weight_reload": (
+            args.fpga_embedding_force_weight_reload if "embedding" in fpga_modules else None
+        ),
+        "fpga_embedding_summary": embedding_backend.summary() if embedding_backend is not None else None,
         "fpga_rmsnorm_protocol": (
             "OFQWNRQ1/RUN_RMSNORM"
             if "rmsnorm" in fpga_modules
@@ -707,6 +863,7 @@ def main() -> None:
         ),
         "fpga_rmsnorm_hidden_size": args.fpga_rmsnorm_hidden_size if "rmsnorm" in fpga_modules else None,
         "fpga_rmsnorm_max_rows": args.fpga_rmsnorm_max_rows if "rmsnorm" in fpga_modules else None,
+        "fpga_rmsnorm_summary": rmsnorm_backend.summary() if rmsnorm_backend is not None else None,
         "fpga_kv_gqa_protocol": (
             "OFQWNRQ1/RUN_KV_CACHE_UPDATE"
             if "kv_gqa" in fpga_modules and args.fpga_kv_gqa_protocol == "generic"
@@ -737,6 +894,10 @@ def main() -> None:
         "fpga_qkv_projection_protocol": (
             "OFQWNRQ1/RUN_QKV_PROJECTION" if "qkv_projection" in fpga_modules else None
         ),
+        "fpga_rope_protocol": "OFQWNRQ1/RUN_ROPE" if "rope" in fpga_modules else None,
+        "fpga_rope_summary": rope_backend.summary() if rope_backend is not None else None,
+        "fpga_qk_softmax_protocol": "OFQWNRQ1/RUN_QK_SOFTMAX" if "qk_softmax" in fpga_modules else None,
+        "fpga_qk_softmax_summary": qk_softmax_backend.summary() if qk_softmax_backend is not None else None,
         "fpga_attention_out_proj_protocol": (
             "OFQWNRQ1/RUN_ATTENTION_OUT_PROJ" if "attention_out_proj" in fpga_modules else None
         ),
@@ -747,13 +908,13 @@ def main() -> None:
             else None
         ),
         "fpga_qkv_projection_summary": (
-            qkv_backend.summary.__dict__ if qkv_backend is not None else None
+            qkv_backend.summary_dict() if qkv_backend is not None else None
         ),
         "fpga_attention_out_proj_summary": (
-            attention_out_backend.summary.__dict__ if attention_out_backend is not None else None
+            attention_out_backend.summary_dict() if attention_out_backend is not None else None
         ),
         "fpga_residual_add_summary": (
-            residual_add_backend.summary.__dict__ if residual_add_backend is not None else None
+            residual_add_backend.summary_dict() if residual_add_backend is not None else None
         ),
         "fpga_swiglu_mlp_protocol": "OFQWNRQ1/RUN_SWIGLU_MLP" if "swiglu_mlp" in fpga_modules else None,
         "fpga_swiglu_mlp_layers": args.fpga_swiglu_mlp_layers if "swiglu_mlp" in fpga_modules else None,

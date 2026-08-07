@@ -44,6 +44,7 @@ typedef struct __attribute__((packed)) {
     uint64_t request_id;
     uint32_t status;
     uint32_t payload_bytes;
+    /* Running PS-side per-opcode averages; the header size is unchanged. */
     uint32_t hw_time_us;
     uint32_t total_time_us;
 } fpga_response_header_t;

@@ -107,6 +107,9 @@ class GenericLmHeadRuntimeClient:
         )
         return unpack_lm_head_response_payload(self.client.run_lm_head_raw(payload))
 
+    def summary(self) -> dict[str, object]:
+        return self.client.summary()
+
 
 class FpgaLmHeadBackend:
     """Drop-in backend for qwen2_module_reference.lm_head().
@@ -146,8 +149,6 @@ class FpgaLmHeadBackend:
         self._weight_bytes = hidden_size * vocab_size * 2
         self._weight_upload_bytes = 0
         self._run_count = 0
-        self._total_hw_time_us = 0
-        self._total_board_time_us = 0
         self._total_wire_bytes = 0
         self._last_selected_token: int | None = None
         self._last_selected_score: float | None = None
@@ -211,10 +212,6 @@ class FpgaLmHeadBackend:
                 raise RuntimeError(f"LM_HEAD weight upload failed: status={response.status}")
             self._weight_upload_bytes += len(chunk)
             self._total_wire_bytes += len(chunk)
-            if self.client.last_hw_time_us is not None:
-                self._total_hw_time_us += self.client.last_hw_time_us
-            if self.client.last_total_time_us is not None:
-                self._total_board_time_us += self.client.last_total_time_us
             offset = end
 
         self._weight_loaded = True
@@ -240,10 +237,6 @@ class FpgaLmHeadBackend:
 
         self._run_count += 1
         self._total_wire_bytes += len(hidden_payload) + len(response.logits_payload)
-        if self.client.last_hw_time_us is not None:
-            self._total_hw_time_us += self.client.last_hw_time_us
-        if self.client.last_total_time_us is not None:
-            self._total_board_time_us += self.client.last_total_time_us
         self._last_selected_token = response.selected_token
         self._last_selected_score = _u32_bits_to_float32(response.selected_score_bits)
         return np.frombuffer(response.logits_payload, dtype="<f2").astype("<f2", copy=True)
@@ -269,7 +262,7 @@ class FpgaLmHeadBackend:
             dtype=hidden_states.dtype,
         )
 
-    def summary(self) -> dict[str, int | float | None | str]:
+    def summary(self) -> dict[str, object]:
         return {
             "protocol": self.protocol,
             "hidden_size": self.hidden_size,
@@ -278,9 +271,8 @@ class FpgaLmHeadBackend:
             "weight_loaded": self._weight_loaded,
             "weight_upload_bytes": self._weight_upload_bytes,
             "run_count": self._run_count,
-            "total_hw_time_us": self._total_hw_time_us,
-            "total_board_time_us": self._total_board_time_us,
             "total_wire_bytes": self._total_wire_bytes,
             "last_selected_token": self._last_selected_token,
             "last_selected_score": self._last_selected_score,
+            "transport": self.client.summary(),
         }

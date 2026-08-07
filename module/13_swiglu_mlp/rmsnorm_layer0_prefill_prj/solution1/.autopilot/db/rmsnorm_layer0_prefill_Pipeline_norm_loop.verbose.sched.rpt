@@ -1,0 +1,226 @@
+
+
+================================================================
+== Vitis HLS Report for 'rmsnorm_layer0_prefill_Pipeline_norm_loop'
+================================================================
+* Date:           Mon Jul 20 14:40:40 2026
+
+* Version:        2021.1 (Build 3247384 on Thu Jun 10 19:36:33 MDT 2021)
+* Project:        rmsnorm_layer0_prefill_prj
+* Solution:       solution1 (Vivado IP Flow Target)
+* Product family: zynquplus
+* Target device:  xczu9eg-ffvb1156-2-i
+
+
+================================================================
+== Performance Estimates
+================================================================
++ Timing: 
+    * Summary: 
+    +--------+----------+----------+------------+
+    |  Clock |  Target  | Estimated| Uncertainty|
+    +--------+----------+----------+------------+
+    |ap_clk  |  10.00 ns|  7.300 ns|     2.70 ns|
+    +--------+----------+----------+------------+
+
++ Latency: 
+    * Summary: 
+    +---------+---------+----------+----------+-----+-----+---------+
+    |  Latency (cycles) |  Latency (absolute) |  Interval | Pipeline|
+    |   min   |   max   |    min   |    max   | min | max |   Type  |
+    +---------+---------+----------+----------+-----+-----+---------+
+    |      906|      906|  9.060 us|  9.060 us|  906|  906|       no|
+    +---------+---------+----------+----------+-----+-----+---------+
+
+    + Detail: 
+        * Instance: 
+        N/A
+
+        * Loop: 
+        +-------------+---------+---------+----------+-----------+-----------+------+----------+
+        |             |  Latency (cycles) | Iteration|  Initiation Interval  | Trip |          |
+        |  Loop Name  |   min   |   max   |  Latency |  achieved |   target  | Count| Pipelined|
+        +-------------+---------+---------+----------+-----------+-----------+------+----------+
+        |- norm_loop  |      904|      904|        10|          1|          1|   896|       yes|
+        +-------------+---------+---------+----------+-----------+-----------+------+----------+
+
+============================================================
++ Verbose Summary: Synthesis Manager
+============================================================
+InlineROM: 1
+ExposeGlobal: 0
+============================================================
++ Verbose Summary: CDFG Model
+============================================================
+IsTopModel: 0
+ResetActiveHigh: 1
+IsCombinational: 0
+IsDatapathOnly: 0
+HasWiredReturn: 1
+HasMFsm: 2
+HasVarLatency: 1
+IsPipeline: 0
+IsRtlPipelined: 0
+IsInstanceOverlapped: 0
+IsDontTouch: 0
+HasImplIP: 0
+IsGatedGlobalClock: 0
+
++ Individual pipeline summary: 
+  * Pipeline-0: initiation interval (II) = 1, depth = 10
+
+
+============================================================
++ Verbose Summary: Schedule
+============================================================
+* Number of FSM states : 10
+* Pipeline : 1
+  Pipeline-0 : II = 1, D = 10, States = { 1 2 3 4 5 6 7 8 9 10 }
+* Dataflow Pipeline: 0
+
+* FSM state transitions: 
+1 --> 2 
+2 --> 3 
+3 --> 4 
+4 --> 5 
+5 --> 6 
+6 --> 7 
+7 --> 8 
+8 --> 9 
+9 --> 10 
+10 --> 
+
+* FSM state operations: 
+
+State 1 <SV = 0> <Delay = 1.33>
+ST_1 : Operation 13 [1/1] (0.00ns)   --->   "%hidden = alloca i32 1"   --->   Operation 13 'alloca' 'hidden' <Predicate = true> <Delay = 0.00>
+ST_1 : Operation 14 [1/1] (0.00ns)   --->   "%inv_rms_read = read i32 @_ssdm_op_Read.ap_auto.float, i32 %inv_rms"   --->   Operation 14 'read' 'inv_rms_read' <Predicate = true> <Delay = 0.00>
+ST_1 : Operation 15 [1/1] (0.00ns)   --->   "%sext_ln134_read = read i63 @_ssdm_op_Read.ap_auto.i63, i63 %sext_ln134"   --->   Operation 15 'read' 'sext_ln134_read' <Predicate = true> <Delay = 0.00>
+ST_1 : Operation 16 [1/1] (0.00ns)   --->   "%sext_ln134_cast = sext i63 %sext_ln134_read"   --->   Operation 16 'sext' 'sext_ln134_cast' <Predicate = true> <Delay = 0.00>
+ST_1 : Operation 17 [1/1] (0.00ns)   --->   "%specinterface_ln0 = specinterface void @_ssdm_op_SpecInterface, i16 %gmem2, void @empty, i32 0, i32 0, void @empty_0, i32 0, i32 32256, void @empty_4, void @empty_2, void @empty_0, i32 16, i32 16, i32 16, i32 16, void @empty_0, void @empty_0"   --->   Operation 17 'specinterface' 'specinterface_ln0' <Predicate = true> <Delay = 0.00>
+ST_1 : Operation 18 [1/1] (0.42ns)   --->   "%store_ln0 = store i10 0, i10 %hidden"   --->   Operation 18 'store' 'store_ln0' <Predicate = true> <Delay = 0.42>
+ST_1 : Operation 19 [1/1] (0.00ns)   --->   "%br_ln0 = br void"   --->   Operation 19 'br' 'br_ln0' <Predicate = true> <Delay = 0.00>
+ST_1 : Operation 20 [1/1] (0.00ns)   --->   "%hidden_1 = load i10 %hidden" [src/rmsnorm.cpp:134]   --->   Operation 20 'load' 'hidden_1' <Predicate = true> <Delay = 0.00>
+ST_1 : Operation 21 [1/1] (0.91ns)   --->   "%icmp_ln134 = icmp_eq  i10 %hidden_1, i10 896" [src/rmsnorm.cpp:134]   --->   Operation 21 'icmp' 'icmp_ln134' <Predicate = true> <Delay = 0.91> <CoreInst = "Cmp">   --->   Core 9 'Cmp' <Latency = 0> <II = 1> <Delay = 0.91> <FuncUnit> <Opcode : 'icmp'> <InPorts = 2> <OutPorts = 1>
+ST_1 : Operation 22 [1/1] (0.78ns)   --->   "%add_ln134 = add i10 %hidden_1, i10 1" [src/rmsnorm.cpp:134]   --->   Operation 22 'add' 'add_ln134' <Predicate = true> <Delay = 0.78> <CoreInst = "Adder">   --->   Core 1 'Adder' <Latency = 0> <II = 1> <Delay = 1.01> <FuncUnit> <Opcode : 'add' 'sub'> <InPorts = 2> <OutPorts = 1>
+ST_1 : Operation 23 [1/1] (0.00ns)   --->   "%br_ln134 = br i1 %icmp_ln134, void %.split4, void %.exitStub" [src/rmsnorm.cpp:134]   --->   Operation 23 'br' 'br_ln134' <Predicate = true> <Delay = 0.00>
+ST_1 : Operation 24 [1/1] (0.00ns)   --->   "%zext_ln134 = zext i10 %hidden_1" [src/rmsnorm.cpp:134]   --->   Operation 24 'zext' 'zext_ln134' <Predicate = (!icmp_ln134)> <Delay = 0.00>
+ST_1 : Operation 25 [1/1] (0.00ns)   --->   "%token_buffer_addr = getelementptr i32 %token_buffer, i64 0, i64 %zext_ln134" [src/rmsnorm.cpp:138]   --->   Operation 25 'getelementptr' 'token_buffer_addr' <Predicate = (!icmp_ln134)> <Delay = 0.00>
+ST_1 : Operation 26 [2/2] (1.23ns)   --->   "%input_value = load i10 %token_buffer_addr" [src/rmsnorm.cpp:138]   --->   Operation 26 'load' 'input_value' <Predicate = (!icmp_ln134)> <Delay = 1.23> <CoreInst = "RAM">   --->   Core 83 'RAM' <Latency = 1> <II = 1> <Delay = 1.23> <Storage> <Opcode : 'load' 'store'> <Ports = 2> <Width = 32> <Depth = 896> <RAM>
+ST_1 : Operation 27 [1/1] (0.42ns)   --->   "%store_ln134 = store i10 %add_ln134, i10 %hidden" [src/rmsnorm.cpp:134]   --->   Operation 27 'store' 'store_ln134' <Predicate = (!icmp_ln134)> <Delay = 0.42>
+
+State 2 <SV = 1> <Delay = 1.23>
+ST_2 : Operation 28 [1/2] (1.23ns)   --->   "%input_value = load i10 %token_buffer_addr" [src/rmsnorm.cpp:138]   --->   Operation 28 'load' 'input_value' <Predicate = (!icmp_ln134)> <Delay = 1.23> <CoreInst = "RAM">   --->   Core 83 'RAM' <Latency = 1> <II = 1> <Delay = 1.23> <Storage> <Opcode : 'load' 'store'> <Ports = 2> <Width = 32> <Depth = 896> <RAM>
+
+State 3 <SV = 2> <Delay = 7.01>
+ST_3 : Operation 29 [3/3] (7.01ns)   --->   "%mul1 = fmul i32 %input_value, i32 %inv_rms_read" [src/rmsnorm.cpp:140]   --->   Operation 29 'fmul' 'mul1' <Predicate = (!icmp_ln134)> <Delay = 7.01> <CoreInst = "FMul_maxdsp">   --->   Core 30 'FMul_maxdsp' <Latency = 2> <II = 1> <Delay = 7.01> <FuncUnit> <Opcode : 'fmul'> <InPorts = 2> <OutPorts = 1>
+
+State 4 <SV = 3> <Delay = 7.01>
+ST_4 : Operation 30 [1/1] (0.00ns)   --->   "%weight_buffer_addr = getelementptr i32 %weight_buffer, i64 0, i64 %zext_ln134" [src/rmsnorm.cpp:139]   --->   Operation 30 'getelementptr' 'weight_buffer_addr' <Predicate = (!icmp_ln134)> <Delay = 0.00>
+ST_4 : Operation 31 [2/2] (1.23ns)   --->   "%weight_value = load i10 %weight_buffer_addr" [src/rmsnorm.cpp:139]   --->   Operation 31 'load' 'weight_value' <Predicate = (!icmp_ln134)> <Delay = 1.23> <CoreInst = "RAM">   --->   Core 83 'RAM' <Latency = 1> <II = 1> <Delay = 1.23> <Storage> <Opcode : 'load' 'store'> <Ports = 2> <Width = 32> <Depth = 896> <RAM>
+ST_4 : Operation 32 [2/3] (7.01ns)   --->   "%mul1 = fmul i32 %input_value, i32 %inv_rms_read" [src/rmsnorm.cpp:140]   --->   Operation 32 'fmul' 'mul1' <Predicate = (!icmp_ln134)> <Delay = 7.01> <CoreInst = "FMul_maxdsp">   --->   Core 30 'FMul_maxdsp' <Latency = 2> <II = 1> <Delay = 7.01> <FuncUnit> <Opcode : 'fmul'> <InPorts = 2> <OutPorts = 1>
+
+State 5 <SV = 4> <Delay = 7.01>
+ST_5 : Operation 33 [1/2] (1.23ns)   --->   "%weight_value = load i10 %weight_buffer_addr" [src/rmsnorm.cpp:139]   --->   Operation 33 'load' 'weight_value' <Predicate = (!icmp_ln134)> <Delay = 1.23> <CoreInst = "RAM">   --->   Core 83 'RAM' <Latency = 1> <II = 1> <Delay = 1.23> <Storage> <Opcode : 'load' 'store'> <Ports = 2> <Width = 32> <Depth = 896> <RAM>
+ST_5 : Operation 34 [1/3] (7.01ns)   --->   "%mul1 = fmul i32 %input_value, i32 %inv_rms_read" [src/rmsnorm.cpp:140]   --->   Operation 34 'fmul' 'mul1' <Predicate = (!icmp_ln134)> <Delay = 7.01> <CoreInst = "FMul_maxdsp">   --->   Core 30 'FMul_maxdsp' <Latency = 2> <II = 1> <Delay = 7.01> <FuncUnit> <Opcode : 'fmul'> <InPorts = 2> <OutPorts = 1>
+
+State 6 <SV = 5> <Delay = 7.01>
+ST_6 : Operation 35 [3/3] (7.01ns)   --->   "%value = fmul i32 %mul1, i32 %weight_value" [src/rmsnorm.cpp:140]   --->   Operation 35 'fmul' 'value' <Predicate = (!icmp_ln134)> <Delay = 7.01> <CoreInst = "FMul_maxdsp">   --->   Core 30 'FMul_maxdsp' <Latency = 2> <II = 1> <Delay = 7.01> <FuncUnit> <Opcode : 'fmul'> <InPorts = 2> <OutPorts = 1>
+
+State 7 <SV = 6> <Delay = 7.01>
+ST_7 : Operation 36 [2/3] (7.01ns)   --->   "%value = fmul i32 %mul1, i32 %weight_value" [src/rmsnorm.cpp:140]   --->   Operation 36 'fmul' 'value' <Predicate = (!icmp_ln134)> <Delay = 7.01> <CoreInst = "FMul_maxdsp">   --->   Core 30 'FMul_maxdsp' <Latency = 2> <II = 1> <Delay = 7.01> <FuncUnit> <Opcode : 'fmul'> <InPorts = 2> <OutPorts = 1>
+
+State 8 <SV = 7> <Delay = 7.01>
+ST_8 : Operation 37 [1/3] (7.01ns)   --->   "%value = fmul i32 %mul1, i32 %weight_value" [src/rmsnorm.cpp:140]   --->   Operation 37 'fmul' 'value' <Predicate = (!icmp_ln134)> <Delay = 7.01> <CoreInst = "FMul_maxdsp">   --->   Core 30 'FMul_maxdsp' <Latency = 2> <II = 1> <Delay = 7.01> <FuncUnit> <Opcode : 'fmul'> <InPorts = 2> <OutPorts = 1>
+
+State 9 <SV = 8> <Delay = 1.01>
+ST_9 : Operation 38 [1/1] (0.00ns)   --->   "%gmem2_addr = getelementptr i16 %gmem2, i64 %sext_ln134_cast" [src/rmsnorm.cpp:134]   --->   Operation 38 'getelementptr' 'gmem2_addr' <Predicate = true> <Delay = 0.00>
+ST_9 : Operation 39 [1/1] (0.00ns)   --->   "%bitcast_ln51 = bitcast i32 %value" [src/rmsnorm.cpp:51]   --->   Operation 39 'bitcast' 'bitcast_ln51' <Predicate = (!icmp_ln134)> <Delay = 0.00>
+ST_9 : Operation 40 [1/1] (0.00ns) (grouped into LUT with out node rounded)   --->   "%lsb = bitselect i1 @_ssdm_op_BitSelect.i1.i32.i32, i32 %bitcast_ln51, i32 16" [src/rmsnorm.cpp:51]   --->   Operation 40 'bitselect' 'lsb' <Predicate = (!icmp_ln134)> <Delay = 0.00>
+ST_9 : Operation 41 [1/1] (0.00ns) (grouped into LUT with out node rounded)   --->   "%select_ln52 = select i1 %lsb, i32 32768, i32 32767" [src/rmsnorm.cpp:52]   --->   Operation 41 'select' 'select_ln52' <Predicate = (!icmp_ln134)> <Delay = 0.00> <CoreInst = "Sel">   --->   Core 73 'Sel' <Latency = 0> <II = 1> <Delay = 0.35> <FuncUnit> <Opcode : 'select'> <InPorts = 3> <OutPorts = 1>
+ST_9 : Operation 42 [1/1] (1.01ns) (out node of the LUT)   --->   "%rounded = add i32 %select_ln52, i32 %bitcast_ln51" [src/rmsnorm.cpp:52]   --->   Operation 42 'add' 'rounded' <Predicate = (!icmp_ln134)> <Delay = 1.01> <CoreInst = "Adder">   --->   Core 1 'Adder' <Latency = 0> <II = 1> <Delay = 1.01> <FuncUnit> <Opcode : 'add' 'sub'> <InPorts = 2> <OutPorts = 1>
+ST_9 : Operation 43 [1/1] (0.00ns)   --->   "%trunc_ln4 = partselect i16 @_ssdm_op_PartSelect.i16.i32.i32.i32, i32 %rounded, i32 16, i32 31"   --->   Operation 43 'partselect' 'trunc_ln4' <Predicate = (!icmp_ln134)> <Delay = 0.00>
+ST_9 : Operation 49 [1/1] (0.00ns)   --->   "%ret_ln0 = ret"   --->   Operation 49 'ret' 'ret_ln0' <Predicate = (icmp_ln134)> <Delay = 0.00>
+
+State 10 <SV = 9> <Delay = 7.30>
+ST_10 : Operation 44 [1/1] (0.00ns)   --->   "%specpipeline_ln134 = specpipeline void @_ssdm_op_SpecPipeline, i32 1, i32 0, i32 0, i32 0, void @empty_0" [src/rmsnorm.cpp:134]   --->   Operation 44 'specpipeline' 'specpipeline_ln134' <Predicate = true> <Delay = 0.00>
+ST_10 : Operation 45 [1/1] (0.00ns)   --->   "%speclooptripcount_ln134 = speclooptripcount void @_ssdm_op_SpecLoopTripCount, i64 896, i64 896, i64 896" [src/rmsnorm.cpp:134]   --->   Operation 45 'speclooptripcount' 'speclooptripcount_ln134' <Predicate = true> <Delay = 0.00>
+ST_10 : Operation 46 [1/1] (0.00ns)   --->   "%specloopname_ln134 = specloopname void @_ssdm_op_SpecLoopName, void @empty_15" [src/rmsnorm.cpp:134]   --->   Operation 46 'specloopname' 'specloopname_ln134' <Predicate = true> <Delay = 0.00>
+ST_10 : Operation 47 [1/1] (7.30ns)   --->   "%write_ln140 = write void @_ssdm_op_Write.m_axi.p1i16, i16 %gmem2_addr, i16 %trunc_ln4, i2 3" [src/rmsnorm.cpp:140]   --->   Operation 47 'write' 'write_ln140' <Predicate = true> <Delay = 7.30> <CoreInst = "m_axi">   --->   Core 121 'm_axi' <Latency = 6> <II = 1> <Delay = 1.00> <Adapter> <Opcode : 'read' 'write' 'readreq' 'writereq' 'writeresp'>
+ST_10 : Operation 48 [1/1] (0.00ns)   --->   "%br_ln0 = br void"   --->   Operation 48 'br' 'br_ln0' <Predicate = true> <Delay = 0.00>
+
+
+============================================================
++ Verbose Summary: Timing violations
+============================================================
+Target clock period: 10ns, clock uncertainty: 2.7ns.
+
+ <State 1>: 1.34ns
+The critical path consists of the following:
+	'alloca' operation ('hidden') [6]  (0 ns)
+	'load' operation ('hidden', src/rmsnorm.cpp:134) on local variable 'hidden' [14]  (0 ns)
+	'getelementptr' operation ('token_buffer_addr', src/rmsnorm.cpp:138) [24]  (0 ns)
+	'load' operation ('input_value', src/rmsnorm.cpp:138) on array 'token_buffer' [25]  (1.24 ns)
+	blocking operation 0.102 ns on control path)
+
+ <State 2>: 1.24ns
+The critical path consists of the following:
+	'load' operation ('input_value', src/rmsnorm.cpp:138) on array 'token_buffer' [25]  (1.24 ns)
+
+ <State 3>: 7.02ns
+The critical path consists of the following:
+	'fmul' operation ('mul1', src/rmsnorm.cpp:140) [28]  (7.02 ns)
+
+ <State 4>: 7.02ns
+The critical path consists of the following:
+	'fmul' operation ('mul1', src/rmsnorm.cpp:140) [28]  (7.02 ns)
+
+ <State 5>: 7.02ns
+The critical path consists of the following:
+	'fmul' operation ('mul1', src/rmsnorm.cpp:140) [28]  (7.02 ns)
+
+ <State 6>: 7.02ns
+The critical path consists of the following:
+	'fmul' operation ('value', src/rmsnorm.cpp:140) [29]  (7.02 ns)
+
+ <State 7>: 7.02ns
+The critical path consists of the following:
+	'fmul' operation ('value', src/rmsnorm.cpp:140) [29]  (7.02 ns)
+
+ <State 8>: 7.02ns
+The critical path consists of the following:
+	'fmul' operation ('value', src/rmsnorm.cpp:140) [29]  (7.02 ns)
+
+ <State 9>: 1.02ns
+The critical path consists of the following:
+	'add' operation ('rounded', src/rmsnorm.cpp:52) [33]  (1.02 ns)
+
+ <State 10>: 7.3ns
+The critical path consists of the following:
+	bus write operation ('write_ln140', src/rmsnorm.cpp:140) on port 'gmem2' (src/rmsnorm.cpp:140) [35]  (7.3 ns)
+
+
+============================================================
++ Verbose Summary: Binding
+============================================================
+N/A
+* FSMD analyzer results:
+  - Output states:
+ - Input state : 
+  - Chain level:
+	State 1
+	State 2
+	State 3
+	State 4
+	State 5
+	State 6
+	State 7
+	State 8
+	State 9
+	State 10
+
+
+============================================================
++ Verbose Summary: Datapath Resource usage 
+============================================================
+N/A

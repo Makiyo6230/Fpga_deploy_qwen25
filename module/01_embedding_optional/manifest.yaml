@@ -1,0 +1,77 @@
+module:
+  name: token_embedding
+  owner: zb
+  status: hls-integrated
+  target_model: Qwen2.5-0.5B-Instruct
+  target_board: AXU9EGB
+  target_part: xczu9eg-ffvb1156-2-i
+  tools_version: "2021.1"
+  supports:
+    prefill: true
+    decode: true
+  notes:
+    - Converted from the standalone array-port implementation under D:/master/yan/LLM/modules/01_embedding_optional.
+    - Uses AXI master ports so PS runtime can pass DDR buffer addresses.
+
+name: token_embedding
+top_function: token_embedding
+control_interface: s_axi_control
+data_interfaces:
+  - m_axi_gmem_io
+  - m_axi_gmem_weight
+dtype: fp16_le
+
+hls:
+  top_function: token_embedding
+  source_files:
+    - hls/src/token_embedding_kernel.cpp
+    - hls/include/token_embedding_kernel.hpp
+  testbench: hls/tb/token_embedding_tb.cpp
+  ip_repository: ip_repo/token_embedding/
+  vlnv: xilinx.com:hls:token_embedding:1.0
+
+interfaces:
+  control: s_axi_control
+  control_base_address: "0xA0080000"
+  data:
+    - port: m_axi_gmem_io
+      meaning: input token IDs and output hidden states
+    - port: m_axi_gmem_weight
+      meaning: fp16 embedding table
+
+tensors:
+  inputs:
+    - name: input_ids
+      shape: "[<=36]"
+      dtype: int32_le
+      layout: contiguous
+    - name: embedding_table
+      shape: "[151936, 896]"
+      dtype: fp16_le
+      layout: row_major_token_hidden
+  outputs:
+    - name: output
+      shape: "[<=36, 896]"
+      dtype: fp16_le
+      layout: row_major_token_hidden
+    - name: status
+      shape: scalar
+      dtype: int32_le
+      layout: control_register
+
+registers:
+  required:
+    - ap_start
+    - ap_done
+  arguments:
+    - {name: input_ids, width: 64, offset: "0x10"}
+    - {name: embedding_table, width: 64, offset: "0x1c"}
+    - {name: output, width: 64, offset: "0x28"}
+    - {name: token_count, width: 32, offset: "0x34"}
+    - {name: hidden_size, width: 32, offset: "0x3c"}
+    - {name: vocab_size, width: 32, offset: "0x44"}
+    - {name: status, width: 32, offset: "0x4c"}
+
+reports:
+  hls_report: reports/hls/
+  vivado_report: reports/vivado/

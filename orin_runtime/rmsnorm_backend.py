@@ -66,6 +66,9 @@ class GenericRMSNormRuntimeClient:
         )
         return self.client.run_rmsnorm_raw(payload)
 
+    def summary(self) -> dict[str, object]:
+        return self.client.summary()
+
 
 class FpgaRMSNormBackend:
     def __init__(
@@ -123,3 +126,12 @@ class FpgaRMSNormBackend:
             raise RuntimeError(f"RMSNorm output element count mismatch: {output_words.size} != {element_count}")
         output_np = bf16_uint16_to_float32(output_words).reshape(hidden_shape)
         return torch.from_numpy(np.ascontiguousarray(output_np)).to(device=hidden_states.device, dtype=hidden_states.dtype)
+
+    def summary(self) -> dict[str, object]:
+        return {
+            "protocol": self.protocol,
+            "hidden_size": self.hidden_size,
+            "max_rows": self.max_rows,
+            "wire_dtype": "bf16_le",
+            "transport": self.client.summary(),
+        }
