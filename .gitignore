@@ -1,10 +1,11 @@
+# Python
 __pycache__/
-*.pyc
-*.pyo
-integration_tests/
-*.elf
-*.bit
-*.xsa
+*.py[cod]
+*$py.class
+.pytest_cache/
+ps_generate_perf_*.json
+
+# Vivado / HLS / Simulation
 *.jou
 *.log
 *.wdb
@@ -12,12 +13,29 @@ integration_tests/
 .backups/
 .Xil/
 _x/
-Debug/
-Release/
-.metadata/
-*.launch
+*.str
 module/**/ip_repo/**/tmp.cache/
 module/**/ip_repo/**/tmp.gen/
 module/**/ip_repo/**/tmp.hw/
 module/**/ip_repo/**/tmp.srcs/
 module/**/ip_repo/**/*.xpr
+
+# Vitis / Eclipse Workspace & Build Artifacts
+.metadata/
+.analytics
+IDE.log
+RemoteSystemsTempFiles/
+*.launch
+Debug/
+Release/
+*.o
+*.d
+*.elf
+*.bit
+*.xsa
+
+# Temporary & backup files
+.tmp_*
+*.bak*
+*.pptx.bak*
+

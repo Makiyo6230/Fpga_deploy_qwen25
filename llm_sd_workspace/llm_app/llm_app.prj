@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="ASCII"?>
+<sdkproject:SdkProject xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:sdkproject="http://www.xilinx.com/sdkproject" name="llm_app" location="D:/FPGA_PRO/llme_SDWeight_proj/llm_sd_workspace/llm_app" platform="D:/FPGA_PRO/llme_SDWeight_proj/llm_sd_workspace/llm_wrapper/export/llm_wrapper/llm_wrapper.xpfm" platformUID="xilinx:::0.0(custom)" systemProject="llm_app_system" sysConfig="llm_wrapper" runtime="cpp" cpu="standalone_psu_cortexa53_0" cpuInstance="psu_cortexa53_0" os="standalone" mssSignature="33c295a0fa30956cf55895e3fbcba298">
+  <configuration name="Debug" id="xilinx.gnu.arm.a53.exe.debug.2057592971">
+    <configBuildOptions xsi:type="sdkproject:SdkOptions"/>
+    <lastBuildOptions xsi:type="sdkproject:SdkOptions"/>
+  </configuration>
+  <configuration name="Release" id="xilinx.gnu.arm.a53.exe.release.1656016221" dirty="true">
+    <configBuildOptions xsi:type="sdkproject:SdkOptions"/>
+  </configuration>
+  <template appTemplateName="empty_application"/>
+</sdkproject:SdkProject>

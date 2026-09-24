@@ -1,0 +1,1628 @@
+{
+  "shape": {
+    "H": 896,
+    "Q_OUT": 896,
+    "K_OUT": 128,
+    "V_OUT": 128
+  },
+  "out_par": 4,
+  "element_bytes": 2,
+  "variants": [
+    {
+      "name": "B0_current_hls",
+      "weight_pack": 1,
+      "weight_bus_bytes": 4,
+      "weight_burst_len": 1,
+      "weight_burst_enabled": false,
+      "x_bus_bytes": 4,
+      "x_burst_len": 1,
+      "x_burst_enabled": false
+    },
+    {
+      "name": "B1_packed_w4",
+      "weight_pack": 4,
+      "weight_bus_bytes": 8,
+      "weight_burst_len": 16,
+      "weight_burst_enabled": true,
+      "x_bus_bytes": 4,
+      "x_burst_len": 1,
+      "x_burst_enabled": false
+    }
+  ],
+  "functional": {
+    "00_prefill_full_prompt": {
+      "input_shape": [
+        36,
+        896
+      ],
+      "golden_output_shapes": {
+        "attention_q_projection.npy": [
+          1,
+          36,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          36,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          36,
+          128
+        ]
+      },
+      "packing_check": {
+        "seed": 20260923,
+        "projections": {
+          "q": {
+            "max_abs_diff": 7.450580596923828e-08,
+            "allclose": true
+          },
+          "k": {
+            "max_abs_diff": 7.450580596923828e-08,
+            "allclose": true
+          },
+          "v": {
+            "max_abs_diff": 5.587935447692871e-08,
+            "allclose": true
+          }
+        },
+        "allclose": true
+      }
+    },
+    "01_decode_token_01": {
+      "input_shape": [
+        1,
+        896
+      ],
+      "golden_output_shapes": {
+        "attention_q_projection.npy": [
+          1,
+          1,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          1,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          1,
+          128
+        ]
+      },
+      "packing_check": {
+        "seed": 20260923,
+        "projections": {
+          "q": {
+            "max_abs_diff": 1.862645149230957e-08,
+            "allclose": true
+          },
+          "k": {
+            "max_abs_diff": 2.60770320892334e-08,
+            "allclose": true
+          },
+          "v": {
+            "max_abs_diff": 4.470348358154297e-08,
+            "allclose": true
+          }
+        },
+        "allclose": true
+      }
+    }
+  },
+  "reports": [
+    {
+      "T": 36,
+      "variant": "B0_current_hls",
+      "compute_ii": 1,
+      "projections": [
+        {
+          "projection": "q",
+          "out": 896,
+          "tiles": 224,
+          "macs": 28901376,
+          "compute_cycles": 7225344,
+          "memory_cycles": 28901376,
+          "estimated_cycles": 28901376,
+          "logical_elements": {
+            "x": 7225344,
+            "weight": 28901376,
+            "bias": 32256,
+            "output": 32256
+          },
+          "axi_beats": {
+            "x": 7225344,
+            "weight": 28901376,
+            "bias": 32256,
+            "output": 32256
+          },
+          "axi_bursts": {
+            "x": 7225344,
+            "weight": 28901376,
+            "bias": 32256,
+            "output": 32256
+          },
+          "useful_bytes": {
+            "x": 14450688,
+            "weight": 57802752,
+            "bias": 64512,
+            "output": 64512
+          },
+          "bus_bytes": {
+            "x": 28901376,
+            "weight": 115605504,
+            "bias": 129024,
+            "output": 129024
+          },
+          "max_weight_contiguous_bf16": 1
+        },
+        {
+          "projection": "k",
+          "out": 128,
+          "tiles": 32,
+          "macs": 4128768,
+          "compute_cycles": 1032192,
+          "memory_cycles": 4128768,
+          "estimated_cycles": 4128768,
+          "logical_elements": {
+            "x": 1032192,
+            "weight": 4128768,
+            "bias": 4608,
+            "output": 4608
+          },
+          "axi_beats": {
+            "x": 1032192,
+            "weight": 4128768,
+            "bias": 4608,
+            "output": 4608
+          },
+          "axi_bursts": {
+            "x": 1032192,
+            "weight": 4128768,
+            "bias": 4608,
+            "output": 4608
+          },
+          "useful_bytes": {
+            "x": 2064384,
+            "weight": 8257536,
+            "bias": 9216,
+            "output": 9216
+          },
+          "bus_bytes": {
+            "x": 4128768,
+            "weight": 16515072,
+            "bias": 18432,
+            "output": 18432
+          },
+          "max_weight_contiguous_bf16": 1
+        },
+        {
+          "projection": "v",
+          "out": 128,
+          "tiles": 32,
+          "macs": 4128768,
+          "compute_cycles": 1032192,
+          "memory_cycles": 4128768,
+          "estimated_cycles": 4128768,
+          "logical_elements": {
+            "x": 1032192,
+            "weight": 4128768,
+            "bias": 4608,
+            "output": 4608
+          },
+          "axi_beats": {
+            "x": 1032192,
+            "weight": 4128768,
+            "bias": 4608,
+            "output": 4608
+          },
+          "axi_bursts": {
+            "x": 1032192,
+            "weight": 4128768,
+            "bias": 4608,
+            "output": 4608
+          },
+          "useful_bytes": {
+            "x": 2064384,
+            "weight": 8257536,
+            "bias": 9216,
+            "output": 9216
+          },
+          "bus_bytes": {
+            "x": 4128768,
+            "weight": 16515072,
+            "bias": 18432,
+            "output": 18432
+          },
+          "max_weight_contiguous_bf16": 1
+        }
+      ],
+      "macs": 37158912,
+      "compute_cycles": 9289728,
+      "memory_cycles": 37158912,
+      "estimated_cycles": 37158912,
+      "logical_elements": {
+        "x": 9289728,
+        "weight": 37158912,
+        "bias": 41472,
+        "output": 41472
+      },
+      "axi_beats": {
+        "x": 9289728,
+        "weight": 37158912,
+        "bias": 41472,
+        "output": 41472
+      },
+      "axi_bursts": {
+        "x": 9289728,
+        "weight": 37158912,
+        "bias": 41472,
+        "output": 41472
+      },
+      "useful_bytes": {
+        "x": 18579456,
+        "weight": 74317824,
+        "bias": 82944,
+        "output": 82944
+      },
+      "bus_bytes": {
+        "x": 37158912,
+        "weight": 148635648,
+        "bias": 165888,
+        "output": 165888
+      },
+      "case": "00_prefill_full_prompt",
+      "golden_outputs": {
+        "attention_q_projection.npy": [
+          1,
+          36,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          36,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          36,
+          128
+        ]
+      }
+    },
+    {
+      "T": 36,
+      "variant": "B0_current_hls",
+      "compute_ii": 4,
+      "projections": [
+        {
+          "projection": "q",
+          "out": 896,
+          "tiles": 224,
+          "macs": 28901376,
+          "compute_cycles": 28901376,
+          "memory_cycles": 28901376,
+          "estimated_cycles": 28901376,
+          "logical_elements": {
+            "x": 7225344,
+            "weight": 28901376,
+            "bias": 32256,
+            "output": 32256
+          },
+          "axi_beats": {
+            "x": 7225344,
+            "weight": 28901376,
+            "bias": 32256,
+            "output": 32256
+          },
+          "axi_bursts": {
+            "x": 7225344,
+            "weight": 28901376,
+            "bias": 32256,
+            "output": 32256
+          },
+          "useful_bytes": {
+            "x": 14450688,
+            "weight": 57802752,
+            "bias": 64512,
+            "output": 64512
+          },
+          "bus_bytes": {
+            "x": 28901376,
+            "weight": 115605504,
+            "bias": 129024,
+            "output": 129024
+          },
+          "max_weight_contiguous_bf16": 1
+        },
+        {
+          "projection": "k",
+          "out": 128,
+          "tiles": 32,
+          "macs": 4128768,
+          "compute_cycles": 4128768,
+          "memory_cycles": 4128768,
+          "estimated_cycles": 4128768,
+          "logical_elements": {
+            "x": 1032192,
+            "weight": 4128768,
+            "bias": 4608,
+            "output": 4608
+          },
+          "axi_beats": {
+            "x": 1032192,
+            "weight": 4128768,
+            "bias": 4608,
+            "output": 4608
+          },
+          "axi_bursts": {
+            "x": 1032192,
+            "weight": 4128768,
+            "bias": 4608,
+            "output": 4608
+          },
+          "useful_bytes": {
+            "x": 2064384,
+            "weight": 8257536,
+            "bias": 9216,
+            "output": 9216
+          },
+          "bus_bytes": {
+            "x": 4128768,
+            "weight": 16515072,
+            "bias": 18432,
+            "output": 18432
+          },
+          "max_weight_contiguous_bf16": 1
+        },
+        {
+          "projection": "v",
+          "out": 128,
+          "tiles": 32,
+          "macs": 4128768,
+          "compute_cycles": 4128768,
+          "memory_cycles": 4128768,
+          "estimated_cycles": 4128768,
+          "logical_elements": {
+            "x": 1032192,
+            "weight": 4128768,
+            "bias": 4608,
+            "output": 4608
+          },
+          "axi_beats": {
+            "x": 1032192,
+            "weight": 4128768,
+            "bias": 4608,
+            "output": 4608
+          },
+          "axi_bursts": {
+            "x": 1032192,
+            "weight": 4128768,
+            "bias": 4608,
+            "output": 4608
+          },
+          "useful_bytes": {
+            "x": 2064384,
+            "weight": 8257536,
+            "bias": 9216,
+            "output": 9216
+          },
+          "bus_bytes": {
+            "x": 4128768,
+            "weight": 16515072,
+            "bias": 18432,
+            "output": 18432
+          },
+          "max_weight_contiguous_bf16": 1
+        }
+      ],
+      "macs": 37158912,
+      "compute_cycles": 37158912,
+      "memory_cycles": 37158912,
+      "estimated_cycles": 37158912,
+      "logical_elements": {
+        "x": 9289728,
+        "weight": 37158912,
+        "bias": 41472,
+        "output": 41472
+      },
+      "axi_beats": {
+        "x": 9289728,
+        "weight": 37158912,
+        "bias": 41472,
+        "output": 41472
+      },
+      "axi_bursts": {
+        "x": 9289728,
+        "weight": 37158912,
+        "bias": 41472,
+        "output": 41472
+      },
+      "useful_bytes": {
+        "x": 18579456,
+        "weight": 74317824,
+        "bias": 82944,
+        "output": 82944
+      },
+      "bus_bytes": {
+        "x": 37158912,
+        "weight": 148635648,
+        "bias": 165888,
+        "output": 165888
+      },
+      "case": "00_prefill_full_prompt",
+      "golden_outputs": {
+        "attention_q_projection.npy": [
+          1,
+          36,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          36,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          36,
+          128
+        ]
+      }
+    },
+    {
+      "T": 36,
+      "variant": "B1_packed_w4",
+      "compute_ii": 1,
+      "projections": [
+        {
+          "projection": "q",
+          "out": 896,
+          "tiles": 224,
+          "macs": 28901376,
+          "compute_cycles": 7225344,
+          "memory_cycles": 7225344,
+          "estimated_cycles": 7225344,
+          "logical_elements": {
+            "x": 7225344,
+            "weight": 28901376,
+            "bias": 32256,
+            "output": 32256
+          },
+          "axi_beats": {
+            "x": 7225344,
+            "weight": 7225344,
+            "bias": 32256,
+            "output": 32256
+          },
+          "axi_bursts": {
+            "x": 7225344,
+            "weight": 451584,
+            "bias": 32256,
+            "output": 32256
+          },
+          "useful_bytes": {
+            "x": 14450688,
+            "weight": 57802752,
+            "bias": 64512,
+            "output": 64512
+          },
+          "bus_bytes": {
+            "x": 28901376,
+            "weight": 57802752,
+            "bias": 129024,
+            "output": 129024
+          },
+          "max_weight_contiguous_bf16": 4
+        },
+        {
+          "projection": "k",
+          "out": 128,
+          "tiles": 32,
+          "macs": 4128768,
+          "compute_cycles": 1032192,
+          "memory_cycles": 1032192,
+          "estimated_cycles": 1032192,
+          "logical_elements": {
+            "x": 1032192,
+            "weight": 4128768,
+            "bias": 4608,
+            "output": 4608
+          },
+          "axi_beats": {
+            "x": 1032192,
+            "weight": 1032192,
+            "bias": 4608,
+            "output": 4608
+          },
+          "axi_bursts": {
+            "x": 1032192,
+            "weight": 64512,
+            "bias": 4608,
+            "output": 4608
+          },
+          "useful_bytes": {
+            "x": 2064384,
+            "weight": 8257536,
+            "bias": 9216,
+            "output": 9216
+          },
+          "bus_bytes": {
+            "x": 4128768,
+            "weight": 8257536,
+            "bias": 18432,
+            "output": 18432
+          },
+          "max_weight_contiguous_bf16": 4
+        },
+        {
+          "projection": "v",
+          "out": 128,
+          "tiles": 32,
+          "macs": 4128768,
+          "compute_cycles": 1032192,
+          "memory_cycles": 1032192,
+          "estimated_cycles": 1032192,
+          "logical_elements": {
+            "x": 1032192,
+            "weight": 4128768,
+            "bias": 4608,
+            "output": 4608
+          },
+          "axi_beats": {
+            "x": 1032192,
+            "weight": 1032192,
+            "bias": 4608,
+            "output": 4608
+          },
+          "axi_bursts": {
+            "x": 1032192,
+            "weight": 64512,
+            "bias": 4608,
+            "output": 4608
+          },
+          "useful_bytes": {
+            "x": 2064384,
+            "weight": 8257536,
+            "bias": 9216,
+            "output": 9216
+          },
+          "bus_bytes": {
+            "x": 4128768,
+            "weight": 8257536,
+            "bias": 18432,
+            "output": 18432
+          },
+          "max_weight_contiguous_bf16": 4
+        }
+      ],
+      "macs": 37158912,
+      "compute_cycles": 9289728,
+      "memory_cycles": 9289728,
+      "estimated_cycles": 9289728,
+      "logical_elements": {
+        "x": 9289728,
+        "weight": 37158912,
+        "bias": 41472,
+        "output": 41472
+      },
+      "axi_beats": {
+        "x": 9289728,
+        "weight": 9289728,
+        "bias": 41472,
+        "output": 41472
+      },
+      "axi_bursts": {
+        "x": 9289728,
+        "weight": 580608,
+        "bias": 41472,
+        "output": 41472
+      },
+      "useful_bytes": {
+        "x": 18579456,
+        "weight": 74317824,
+        "bias": 82944,
+        "output": 82944
+      },
+      "bus_bytes": {
+        "x": 37158912,
+        "weight": 74317824,
+        "bias": 165888,
+        "output": 165888
+      },
+      "case": "00_prefill_full_prompt",
+      "golden_outputs": {
+        "attention_q_projection.npy": [
+          1,
+          36,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          36,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          36,
+          128
+        ]
+      }
+    },
+    {
+      "T": 36,
+      "variant": "B1_packed_w4",
+      "compute_ii": 4,
+      "projections": [
+        {
+          "projection": "q",
+          "out": 896,
+          "tiles": 224,
+          "macs": 28901376,
+          "compute_cycles": 28901376,
+          "memory_cycles": 7225344,
+          "estimated_cycles": 28901376,
+          "logical_elements": {
+            "x": 7225344,
+            "weight": 28901376,
+            "bias": 32256,
+            "output": 32256
+          },
+          "axi_beats": {
+            "x": 7225344,
+            "weight": 7225344,
+            "bias": 32256,
+            "output": 32256
+          },
+          "axi_bursts": {
+            "x": 7225344,
+            "weight": 451584,
+            "bias": 32256,
+            "output": 32256
+          },
+          "useful_bytes": {
+            "x": 14450688,
+            "weight": 57802752,
+            "bias": 64512,
+            "output": 64512
+          },
+          "bus_bytes": {
+            "x": 28901376,
+            "weight": 57802752,
+            "bias": 129024,
+            "output": 129024
+          },
+          "max_weight_contiguous_bf16": 4
+        },
+        {
+          "projection": "k",
+          "out": 128,
+          "tiles": 32,
+          "macs": 4128768,
+          "compute_cycles": 4128768,
+          "memory_cycles": 1032192,
+          "estimated_cycles": 4128768,
+          "logical_elements": {
+            "x": 1032192,
+            "weight": 4128768,
+            "bias": 4608,
+            "output": 4608
+          },
+          "axi_beats": {
+            "x": 1032192,
+            "weight": 1032192,
+            "bias": 4608,
+            "output": 4608
+          },
+          "axi_bursts": {
+            "x": 1032192,
+            "weight": 64512,
+            "bias": 4608,
+            "output": 4608
+          },
+          "useful_bytes": {
+            "x": 2064384,
+            "weight": 8257536,
+            "bias": 9216,
+            "output": 9216
+          },
+          "bus_bytes": {
+            "x": 4128768,
+            "weight": 8257536,
+            "bias": 18432,
+            "output": 18432
+          },
+          "max_weight_contiguous_bf16": 4
+        },
+        {
+          "projection": "v",
+          "out": 128,
+          "tiles": 32,
+          "macs": 4128768,
+          "compute_cycles": 4128768,
+          "memory_cycles": 1032192,
+          "estimated_cycles": 4128768,
+          "logical_elements": {
+            "x": 1032192,
+            "weight": 4128768,
+            "bias": 4608,
+            "output": 4608
+          },
+          "axi_beats": {
+            "x": 1032192,
+            "weight": 1032192,
+            "bias": 4608,
+            "output": 4608
+          },
+          "axi_bursts": {
+            "x": 1032192,
+            "weight": 64512,
+            "bias": 4608,
+            "output": 4608
+          },
+          "useful_bytes": {
+            "x": 2064384,
+            "weight": 8257536,
+            "bias": 9216,
+            "output": 9216
+          },
+          "bus_bytes": {
+            "x": 4128768,
+            "weight": 8257536,
+            "bias": 18432,
+            "output": 18432
+          },
+          "max_weight_contiguous_bf16": 4
+        }
+      ],
+      "macs": 37158912,
+      "compute_cycles": 37158912,
+      "memory_cycles": 9289728,
+      "estimated_cycles": 37158912,
+      "logical_elements": {
+        "x": 9289728,
+        "weight": 37158912,
+        "bias": 41472,
+        "output": 41472
+      },
+      "axi_beats": {
+        "x": 9289728,
+        "weight": 9289728,
+        "bias": 41472,
+        "output": 41472
+      },
+      "axi_bursts": {
+        "x": 9289728,
+        "weight": 580608,
+        "bias": 41472,
+        "output": 41472
+      },
+      "useful_bytes": {
+        "x": 18579456,
+        "weight": 74317824,
+        "bias": 82944,
+        "output": 82944
+      },
+      "bus_bytes": {
+        "x": 37158912,
+        "weight": 74317824,
+        "bias": 165888,
+        "output": 165888
+      },
+      "case": "00_prefill_full_prompt",
+      "golden_outputs": {
+        "attention_q_projection.npy": [
+          1,
+          36,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          36,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          36,
+          128
+        ]
+      }
+    },
+    {
+      "T": 1,
+      "variant": "B0_current_hls",
+      "compute_ii": 1,
+      "projections": [
+        {
+          "projection": "q",
+          "out": 896,
+          "tiles": 224,
+          "macs": 802816,
+          "compute_cycles": 200704,
+          "memory_cycles": 802816,
+          "estimated_cycles": 802816,
+          "logical_elements": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_beats": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_bursts": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "useful_bytes": {
+            "x": 401408,
+            "weight": 1605632,
+            "bias": 1792,
+            "output": 1792
+          },
+          "bus_bytes": {
+            "x": 802816,
+            "weight": 3211264,
+            "bias": 3584,
+            "output": 3584
+          },
+          "max_weight_contiguous_bf16": 1
+        },
+        {
+          "projection": "k",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "compute_cycles": 28672,
+          "memory_cycles": 114688,
+          "estimated_cycles": 114688,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 458752,
+            "bias": 512,
+            "output": 512
+          },
+          "max_weight_contiguous_bf16": 1
+        },
+        {
+          "projection": "v",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "compute_cycles": 28672,
+          "memory_cycles": 114688,
+          "estimated_cycles": 114688,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 458752,
+            "bias": 512,
+            "output": 512
+          },
+          "max_weight_contiguous_bf16": 1
+        }
+      ],
+      "macs": 1032192,
+      "compute_cycles": 258048,
+      "memory_cycles": 1032192,
+      "estimated_cycles": 1032192,
+      "logical_elements": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_beats": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_bursts": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "useful_bytes": {
+        "x": 516096,
+        "weight": 2064384,
+        "bias": 2304,
+        "output": 2304
+      },
+      "bus_bytes": {
+        "x": 1032192,
+        "weight": 4128768,
+        "bias": 4608,
+        "output": 4608
+      },
+      "case": "01_decode_token_01",
+      "golden_outputs": {
+        "attention_q_projection.npy": [
+          1,
+          1,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          1,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          1,
+          128
+        ]
+      }
+    },
+    {
+      "T": 1,
+      "variant": "B0_current_hls",
+      "compute_ii": 4,
+      "projections": [
+        {
+          "projection": "q",
+          "out": 896,
+          "tiles": 224,
+          "macs": 802816,
+          "compute_cycles": 802816,
+          "memory_cycles": 802816,
+          "estimated_cycles": 802816,
+          "logical_elements": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_beats": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_bursts": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "useful_bytes": {
+            "x": 401408,
+            "weight": 1605632,
+            "bias": 1792,
+            "output": 1792
+          },
+          "bus_bytes": {
+            "x": 802816,
+            "weight": 3211264,
+            "bias": 3584,
+            "output": 3584
+          },
+          "max_weight_contiguous_bf16": 1
+        },
+        {
+          "projection": "k",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "compute_cycles": 114688,
+          "memory_cycles": 114688,
+          "estimated_cycles": 114688,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 458752,
+            "bias": 512,
+            "output": 512
+          },
+          "max_weight_contiguous_bf16": 1
+        },
+        {
+          "projection": "v",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "compute_cycles": 114688,
+          "memory_cycles": 114688,
+          "estimated_cycles": 114688,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 458752,
+            "bias": 512,
+            "output": 512
+          },
+          "max_weight_contiguous_bf16": 1
+        }
+      ],
+      "macs": 1032192,
+      "compute_cycles": 1032192,
+      "memory_cycles": 1032192,
+      "estimated_cycles": 1032192,
+      "logical_elements": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_beats": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_bursts": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "useful_bytes": {
+        "x": 516096,
+        "weight": 2064384,
+        "bias": 2304,
+        "output": 2304
+      },
+      "bus_bytes": {
+        "x": 1032192,
+        "weight": 4128768,
+        "bias": 4608,
+        "output": 4608
+      },
+      "case": "01_decode_token_01",
+      "golden_outputs": {
+        "attention_q_projection.npy": [
+          1,
+          1,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          1,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          1,
+          128
+        ]
+      }
+    },
+    {
+      "T": 1,
+      "variant": "B1_packed_w4",
+      "compute_ii": 1,
+      "projections": [
+        {
+          "projection": "q",
+          "out": 896,
+          "tiles": 224,
+          "macs": 802816,
+          "compute_cycles": 200704,
+          "memory_cycles": 200704,
+          "estimated_cycles": 200704,
+          "logical_elements": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_beats": {
+            "x": 200704,
+            "weight": 200704,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_bursts": {
+            "x": 200704,
+            "weight": 12544,
+            "bias": 896,
+            "output": 896
+          },
+          "useful_bytes": {
+            "x": 401408,
+            "weight": 1605632,
+            "bias": 1792,
+            "output": 1792
+          },
+          "bus_bytes": {
+            "x": 802816,
+            "weight": 1605632,
+            "bias": 3584,
+            "output": 3584
+          },
+          "max_weight_contiguous_bf16": 4
+        },
+        {
+          "projection": "k",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "compute_cycles": 28672,
+          "memory_cycles": 28672,
+          "estimated_cycles": 28672,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 1792,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 229376,
+            "bias": 512,
+            "output": 512
+          },
+          "max_weight_contiguous_bf16": 4
+        },
+        {
+          "projection": "v",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "compute_cycles": 28672,
+          "memory_cycles": 28672,
+          "estimated_cycles": 28672,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 1792,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 229376,
+            "bias": 512,
+            "output": 512
+          },
+          "max_weight_contiguous_bf16": 4
+        }
+      ],
+      "macs": 1032192,
+      "compute_cycles": 258048,
+      "memory_cycles": 258048,
+      "estimated_cycles": 258048,
+      "logical_elements": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_beats": {
+        "x": 258048,
+        "weight": 258048,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_bursts": {
+        "x": 258048,
+        "weight": 16128,
+        "bias": 1152,
+        "output": 1152
+      },
+      "useful_bytes": {
+        "x": 516096,
+        "weight": 2064384,
+        "bias": 2304,
+        "output": 2304
+      },
+      "bus_bytes": {
+        "x": 1032192,
+        "weight": 2064384,
+        "bias": 4608,
+        "output": 4608
+      },
+      "case": "01_decode_token_01",
+      "golden_outputs": {
+        "attention_q_projection.npy": [
+          1,
+          1,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          1,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          1,
+          128
+        ]
+      }
+    },
+    {
+      "T": 1,
+      "variant": "B1_packed_w4",
+      "compute_ii": 4,
+      "projections": [
+        {
+          "projection": "q",
+          "out": 896,
+          "tiles": 224,
+          "macs": 802816,
+          "compute_cycles": 802816,
+          "memory_cycles": 200704,
+          "estimated_cycles": 802816,
+          "logical_elements": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_beats": {
+            "x": 200704,
+            "weight": 200704,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_bursts": {
+            "x": 200704,
+            "weight": 12544,
+            "bias": 896,
+            "output": 896
+          },
+          "useful_bytes": {
+            "x": 401408,
+            "weight": 1605632,
+            "bias": 1792,
+            "output": 1792
+          },
+          "bus_bytes": {
+            "x": 802816,
+            "weight": 1605632,
+            "bias": 3584,
+            "output": 3584
+          },
+          "max_weight_contiguous_bf16": 4
+        },
+        {
+          "projection": "k",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "compute_cycles": 114688,
+          "memory_cycles": 28672,
+          "estimated_cycles": 114688,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 1792,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 229376,
+            "bias": 512,
+            "output": 512
+          },
+          "max_weight_contiguous_bf16": 4
+        },
+        {
+          "projection": "v",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "compute_cycles": 114688,
+          "memory_cycles": 28672,
+          "estimated_cycles": 114688,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 1792,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 229376,
+            "bias": 512,
+            "output": 512
+          },
+          "max_weight_contiguous_bf16": 4
+        }
+      ],
+      "macs": 1032192,
+      "compute_cycles": 1032192,
+      "memory_cycles": 258048,
+      "estimated_cycles": 1032192,
+      "logical_elements": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_beats": {
+        "x": 258048,
+        "weight": 258048,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_bursts": {
+        "x": 258048,
+        "weight": 16128,
+        "bias": 1152,
+        "output": 1152
+      },
+      "useful_bytes": {
+        "x": 516096,
+        "weight": 2064384,
+        "bias": 2304,
+        "output": 2304
+      },
+      "bus_bytes": {
+        "x": 1032192,
+        "weight": 2064384,
+        "bias": 4608,
+        "output": 4608
+      },
+      "case": "01_decode_token_01",
+      "golden_outputs": {
+        "attention_q_projection.npy": [
+          1,
+          1,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          1,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          1,
+          128
+        ]
+      }
+    }
+  ],
+  "scalesim": {
+    "00_prefill_full_prompt/B0_current_hls": {
+      "command": [
+        "/home/makiyo/tools/SCALE-Sim/.venv/bin/python",
+        "-m",
+        "scalesim.scale",
+        "-c",
+        "/home/makiyo/workspaces/fpga_qkv_scalesim/results_v2/00_prefill_full_prompt/B0_current_hls/scalesim.cfg",
+        "-t",
+        "/home/makiyo/workspaces/fpga_qkv_scalesim/results_v2/00_prefill_full_prompt/qkv_topology.csv",
+        "-p",
+        "/home/makiyo/workspaces/fpga_qkv_scalesim/results_v2/00_prefill_full_prompt/B0_current_hls/scalesim_output",
+        "-i",
+        "gemm",
+        "-s",
+        "N"
+      ],
+      "returncode": 0,
+      "stdout": "\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 947763/1035648 [00:57<00:05, 15334.83it/s]\n 92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 949307/1035648 [00:57<00:05, 15364.47it/s]\n 92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 950855/1035648 [00:57<00:05, 15397.13it/s]\n 92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 952395/1035648 [00:57<00:05, 15373.61it/s]\n 92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 953933/1035648 [00:57<00:05, 15362.06it/s]\n 92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 955470/1035648 [00:57<00:05, 15348.45it/s]\n 92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 957005/1035648 [00:57<00:05, 15332.84it/s]\n 93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 958539/1035648 [00:58<00:05, 15280.28it/s]\n 93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 960068/1035648 [00:58<00:04, 15238.42it/s]\n 93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 961592/1035648 [00:58<00:04, 15211.13it/s]\n 93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 963114/1035648 [00:58<00:04, 15123.79it/s]\n 93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 964627/1035648 [00:58<00:04, 15095.11it/s]\n 93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 966137/1035648 [00:58<00:04, 15092.13it/s]\n 93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 967647/1035648 [00:58<00:04, 15049.29it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 969152/1035648 [00:58<00:04, 15003.94it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 970653/1035648 [00:58<00:04, 14978.94it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 972179/1035648 [00:58<00:04, 15061.54it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 973726/1035648 [00:59<00:04, 15181.14it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 975286/1035648 [00:59<00:03, 15304.50it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 976834/1035648 [00:59<00:03, 15356.17it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 978370/1035648 [00:59<00:03, 15277.85it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 979904/1035648 [00:59<00:03, 15295.11it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 981434/1035648 [00:59<00:03, 15287.11it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 982969/1035648 [00:59<00:03, 15303.01it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 984508/1035648 [00:59<00:03, 15326.97it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 986049/1035648 [00:59<00:03, 15350.31it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 987585/1035648 [00:59<00:03, 15346.17it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 989120/1035648 [01:00<00:03, 15326.78it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 990653/1035648 [01:00<00:02, 15272.25it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 992181/1035648 [01:00<00:02, 15236.77it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 993705/1035648 [01:00<00:02, 15145.33it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 995220/1035648 [01:00<00:02, 15113.54it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 996732/1035648 [01:00<00:02, 15087.24it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 998241/1035648 [01:00<00:02, 15024.03it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 999744/1035648 [01:00<00:02, 15017.15it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 1001246/1035648 [01:00<00:02, 14976.95it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 1002747/1035648 [01:00<00:02, 14986.70it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 1004268/1035648 [01:01<00:02, 15052.03it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 1005828/1035648 [01:01<00:01, 15214.78it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 1007383/1035648 [01:01<00:01, 15314.09it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 1008915/1035648 [01:01<00:01, 15304.30it/s]\n 98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 1010464/1035648 [01:01<00:01, 15357.52it/s]\n 98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 1012001/1035648 [01:01<00:01, 15361.06it/s]\n 98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 1013538/1035648 [01:01<00:01, 15340.24it/s]\n 98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 1015073/1035648 [01:01<00:01, 15303.68it/s]\n 98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 1016604/1035648 [01:01<00:01, 15275.62it/s]\n 98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 1018132/1035648 [01:01<00:01, 15274.91it/s]\n 98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 1019660/1035648 [01:02<00:01, 15040.11it/s]\n 99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 1021165/1035648 [01:02<00:00, 14788.37it/s]\n 99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 1022646/1035648 [01:02<00:00, 14624.36it/s]\n 99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 1024110/1035648 [01:02<00:00, 14490.41it/s]\n 99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 1025618/1035648 [01:02<00:00, 14661.90it/s]\n 99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 1027120/1035648 [01:02<00:00, 14767.46it/s]\n 99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 1028609/1035648 [01:02<00:00, 14801.88it/s]\n 99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 1030099/1035648 [01:02<00:00, 14829.02it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 1031589/1035648 [01:02<00:00, 14848.52it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 1033081/1035648 [01:02<00:00, 14868.77it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 1034569/1035648 [01:03<00:00, 14861.52it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1035648/1035648 [01:03<00:00, 16394.50it/s]\nTotal cycles: 1049419\nCompute cycles: 1035647\nStall cycles: 0\nOverall utilization: 99.67%\nMapping efficiency: 100.00%\nAverage IFMAP SRAM BW: 0.997 words/cycle\nAverage Filter SRAM BW: 3.987 words/cycle\nAverage OFMAP SRAM BW: 0.010 words/cycle\nAverage IFMAP DRAM BW: 10.000 words/cycle\nAverage Filter DRAM BW: 10.000 words/cycle\nAverage OFMAP DRAM BW: 2.000 words/cycle\nSaving traces: Done!\n************ SCALE SIM Run Complete ****************\n"
+    },
+    "00_prefill_full_prompt/B1_packed_w4": {
+      "command": [
+        "/home/makiyo/tools/SCALE-Sim/.venv/bin/python",
+        "-m",
+        "scalesim.scale",
+        "-c",
+        "/home/makiyo/workspaces/fpga_qkv_scalesim/results_v2/00_prefill_full_prompt/B1_packed_w4/scalesim.cfg",
+        "-t",
+        "/home/makiyo/workspaces/fpga_qkv_scalesim/results_v2/00_prefill_full_prompt/qkv_topology.csv",
+        "-p",
+        "/home/makiyo/workspaces/fpga_qkv_scalesim/results_v2/00_prefill_full_prompt/B1_packed_w4/scalesim_output",
+        "-i",
+        "gemm",
+        "-s",
+        "N"
+      ],
+      "returncode": 0,
+      "stdout": "\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 | 943505/1035648 [00:55<00:05, 15918.05it/s]\n 91%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 945119/1035648 [00:55<00:05, 15983.16it/s]\n 91%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 946729/1035648 [00:56<00:05, 16016.88it/s]\n 92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 948334/1035648 [00:56<00:05, 16026.57it/s]\n 92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 949939/1035648 [00:56<00:05, 16030.80it/s]\n 92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 951549/1035648 [00:56<00:05, 16051.34it/s]\n 92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 953158/1035648 [00:56<00:05, 16061.27it/s]\n 92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 954765/1035648 [00:56<00:05, 16012.88it/s]\n 92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 956367/1035648 [00:56<00:04, 15889.95it/s]\n 92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 957957/1035648 [00:56<00:04, 15879.26it/s]\n 93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 959546/1035648 [00:56<00:04, 15853.85it/s]\n 93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 961132/1035648 [00:56<00:04, 15819.43it/s]\n 93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 962715/1035648 [00:57<00:04, 15790.14it/s]\n 93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 964295/1035648 [00:57<00:04, 15786.19it/s]\n 93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 965874/1035648 [00:57<00:04, 15776.55it/s]\n 93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 967452/1035648 [00:57<00:04, 15755.46it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 969028/1035648 [00:57<00:04, 15644.80it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 970593/1035648 [00:57<00:04, 15512.38it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 972210/1035648 [00:57<00:04, 15706.91it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 973828/1035648 [00:57<00:03, 15844.97it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 975451/1035648 [00:57<00:03, 15957.52it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 977063/1035648 [00:57<00:03, 16004.51it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 978664/1035648 [00:58<00:03, 15986.75it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 980263/1035648 [00:58<00:03, 15965.92it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 981860/1035648 [00:58<00:03, 15950.18it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 983456/1035648 [00:58<00:03, 15892.78it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 985046/1035648 [00:58<00:03, 15884.53it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 986635/1035648 [00:58<00:03, 15790.53it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 988228/1035648 [00:58<00:02, 15830.12it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 989816/1035648 [00:58<00:02, 15844.14it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 991408/1035648 [00:58<00:02, 15865.90it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 992995/1035648 [00:58<00:02, 15812.21it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 994577/1035648 [00:59<00:02, 15778.18it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 996157/1035648 [00:59<00:02, 15784.46it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 997736/1035648 [00:59<00:02, 15766.06it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 999313/1035648 [00:59<00:02, 15754.92it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 1000889/1035648 [00:59<00:02, 15752.51it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 1002465/1035648 [00:59<00:02, 15628.09it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 1004062/1035648 [00:59<00:02, 15729.29it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 1005678/1035648 [00:59<00:01, 15855.44it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 1007301/1035648 [00:59<00:01, 15966.75it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 1008920/1035648 [00:59<00:01, 16030.54it/s]\n 98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 1010533/1035648 [01:00<00:01, 16058.10it/s]\n 98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 1012139/1035648 [01:00<00:01, 16044.07it/s]\n 98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 1013744/1035648 [01:00<00:01, 16007.99it/s]\n 98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 1015345/1035648 [01:00<00:01, 15966.27it/s]\n 98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 1016942/1035648 [01:00<00:01, 15938.71it/s]\n 98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 1018536/1035648 [01:00<00:01, 15819.31it/s]\n 99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 1020119/1035648 [01:00<00:00, 15817.43it/s]\n 99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 1021701/1035648 [01:00<00:00, 15791.56it/s]\n 99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 1023283/1035648 [01:00<00:00, 15797.61it/s]\n 99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 1024863/1035648 [01:00<00:00, 15764.53it/s]\n 99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 1026440/1035648 [01:01<00:00, 15667.53it/s]\n 99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 1028007/1035648 [01:01<00:00, 15596.33it/s]\n 99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 1029567/1035648 [01:01<00:00, 15576.11it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 1031125/1035648 [01:01<00:00, 15533.87it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 1032679/1035648 [01:01<00:00, 15523.75it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 1034232/1035648 [01:01<00:00, 15427.93it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1035648/1035648 [01:01<00:00, 16791.13it/s]\nTotal cycles: 1048267\nCompute cycles: 1035647\nStall cycles: 0\nOverall utilization: 99.67%\nMapping efficiency: 100.00%\nAverage IFMAP SRAM BW: 0.997 words/cycle\nAverage Filter SRAM BW: 3.987 words/cycle\nAverage OFMAP SRAM BW: 0.010 words/cycle\nAverage IFMAP DRAM BW: 10.000 words/cycle\nAverage Filter DRAM BW: 10.000 words/cycle\nAverage OFMAP DRAM BW: 4.000 words/cycle\nSaving traces: Done!\n************ SCALE SIM Run Complete ****************\n"
+    },
+    "01_decode_token_01/B0_current_hls": {
+      "command": [
+        "/home/makiyo/tools/SCALE-Sim/.venv/bin/python",
+        "-m",
+        "scalesim.scale",
+        "-c",
+        "/home/makiyo/workspaces/fpga_qkv_scalesim/results_v2/01_decode_token_01/B0_current_hls/scalesim.cfg",
+        "-t",
+        "/home/makiyo/workspaces/fpga_qkv_scalesim/results_v2/01_decode_token_01/qkv_topology.csv",
+        "-p",
+        "/home/makiyo/workspaces/fpga_qkv_scalesim/results_v2/01_decode_token_01/B0_current_hls/scalesim_output",
+        "-i",
+        "gemm",
+        "-s",
+        "N"
+      ],
+      "returncode": 0,
+      "stdout": "365/201376 [00:11<00:00, 15180.19it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 188884/201376 [00:11<00:00, 15021.14it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 190387/201376 [00:11<00:00, 14832.14it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 191871/201376 [00:11<00:00, 14578.18it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 193330/201376 [00:12<00:00, 14292.15it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 194761/201376 [00:12<00:00, 14049.86it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 196167/201376 [00:12<00:00, 13824.85it/s]\n 98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 197551/201376 [00:12<00:00, 13670.80it/s]\n 99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 199256/201376 [00:12<00:00, 14648.89it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 200947/201376 [00:12<00:00, 15308.52it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 201376/201376 [00:12<00:00, 15956.80it/s]\nTotal cycles: 214930\nCompute cycles: 201375\nStall cycles: 0\nOverall utilization: 99.67%\nMapping efficiency: 100.00%\nAverage IFMAP SRAM BW: 0.997 words/cycle\nAverage Filter SRAM BW: 3.987 words/cycle\nAverage OFMAP SRAM BW: 0.010 words/cycle\nAverage IFMAP DRAM BW: 10.000 words/cycle\nAverage Filter DRAM BW: 9.999 words/cycle\nAverage OFMAP DRAM BW: 2.000 words/cycle\nSaving traces: Done!\n\nRunning Layer 1\n\n  0%|          | 0/28768 [00:00<?, ?it/s]\n  6%|\u258c         | 1614/28768 [00:00<00:01, 16137.75it/s]\n 12%|\u2588\u258f        | 3396/28768 [00:00<00:01, 17124.38it/s]\n 18%|\u2588\u258a        | 5137/28768 [00:00<00:01, 17254.19it/s]\n 24%|\u2588\u2588\u258d       | 6863/28768 [00:00<00:01, 17230.49it/s]\n 30%|\u2588\u2588\u2589       | 8587/28768 [00:00<00:01, 17229.28it/s]\n 36%|\u2588\u2588\u2588\u258c      | 10310/28768 [00:00<00:01, 17109.56it/s]\n 42%|\u2588\u2588\u2588\u2588\u258f     | 12022/28768 [00:00<00:00, 16932.24it/s]\n 48%|\u2588\u2588\u2588\u2588\u258a     | 13716/28768 [00:00<00:00, 16794.91it/s]\n 54%|\u2588\u2588\u2588\u2588\u2588\u258e    | 15396/28768 [00:00<00:00, 16682.52it/s]\n 59%|\u2588\u2588\u2588\u2588\u2588\u2589    | 17065/28768 [00:01<00:00, 16536.06it/s]\n 65%|\u2588\u2588\u2588\u2588\u2588\u2588\u258c   | 18719/28768 [00:01<00:00, 16404.65it/s]\n 71%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588   | 20360/28768 [00:01<00:00, 16276.23it/s]\n 76%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 21988/28768 [00:01<00:00, 16109.50it/s]\n 82%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f | 23600/28768 [00:01<00:00, 16062.97it/s]\n 88%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a | 25207/28768 [00:01<00:00, 15972.82it/s]\n 93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 26805/28768 [00:01<00:00, 15862.19it/s]\n 99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 28392/28768 [00:01<00:00, 15727.60it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 28768/28768 [00:01<00:00, 16388.72it/s]\nTotal cycles: 40299\nCompute cycles: 28767\nStall cycles: 0\nOverall utilization: 99.67%\nMapping efficiency: 100.00%\nAverage IFMAP SRAM BW: 0.997 words/cycle\nAverage Filter SRAM BW: 3.987 words/cycle\nAverage OFMAP SRAM BW: 0.010 words/cycle\nAverage IFMAP DRAM BW: 10.000 words/cycle\nAverage Filter DRAM BW: 10.000 words/cycle\nAverage OFMAP DRAM BW: 2.000 words/cycle\nSaving traces: Done!\n\nRunning Layer 2\n\n  0%|          | 0/28768 [00:00<?, ?it/s]\n  6%|\u258c         | 1616/28768 [00:00<00:01, 16153.78it/s]\n 12%|\u2588\u258f        | 3372/28768 [00:00<00:01, 16975.56it/s]\n 18%|\u2588\u258a        | 5153/28768 [00:00<00:01, 17354.00it/s]\n 24%|\u2588\u2588\u258d       | 6904/28768 [00:00<00:01, 17412.25it/s]\n 30%|\u2588\u2588\u2588       | 8646/28768 [00:00<00:01, 17344.86it/s]\n 36%|\u2588\u2588\u2588\u258c      | 10381/28768 [00:00<00:01, 17339.66it/s]\n 42%|\u2588\u2588\u2588\u2588\u258f     | 12115/28768 [00:00<00:00, 17184.63it/s]\n 48%|\u2588\u2588\u2588\u2588\u258a     | 13834/28768 [00:00<00:00, 17073.56it/s]\n 54%|\u2588\u2588\u2588\u2588\u2588\u258d    | 15542/28768 [00:00<00:00, 16900.74it/s]\n 60%|\u2588\u2588\u2588\u2588\u2588\u2589    | 17233/28768 [00:01<00:00, 16725.50it/s]\n 66%|\u2588\u2588\u2588\u2588\u2588\u2588\u258c   | 18906/28768 [00:01<00:00, 16573.27it/s]\n 71%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f  | 20564/28768 [00:01<00:00, 16368.58it/s]\n 77%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b  | 22202/28768 [00:01<00:00, 16284.32it/s]\n 83%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e | 23831/28768 [00:01<00:00, 16194.46it/s]\n 88%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a | 25451/28768 [00:01<00:00, 16090.55it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 27061/28768 [00:01<00:00, 15926.86it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 28654/28768 [00:01<00:00, 15777.89it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 28768/28768 [00:01<00:00, 16528.08it/s]\nTotal cycles: 40299\nCompute cycles: 28767\nStall cycles: 0\nOverall utilization: 99.67%\nMapping efficiency: 100.00%\nAverage IFMAP SRAM BW: 0.997 words/cycle\nAverage Filter SRAM BW: 3.987 words/cycle\nAverage OFMAP SRAM BW: 0.010 words/cycle\nAverage IFMAP DRAM BW: 10.000 words/cycle\nAverage Filter DRAM BW: 10.000 words/cycle\nAverage OFMAP DRAM BW: 2.000 words/cycle\nSaving traces: Done!\n************ SCALE SIM Run Complete ****************\n"
+    },
+    "01_decode_token_01/B1_packed_w4": {
+      "command": [
+        "/home/makiyo/tools/SCALE-Sim/.venv/bin/python",
+        "-m",
+        "scalesim.scale",
+        "-c",
+        "/home/makiyo/workspaces/fpga_qkv_scalesim/results_v2/01_decode_token_01/B1_packed_w4/scalesim.cfg",
+        "-t",
+        "/home/makiyo/workspaces/fpga_qkv_scalesim/results_v2/01_decode_token_01/qkv_topology.csv",
+        "-p",
+        "/home/makiyo/workspaces/fpga_qkv_scalesim/results_v2/01_decode_token_01/B1_packed_w4/scalesim_output",
+        "-i",
+        "gemm",
+        "-s",
+        "N"
+      ],
+      "returncode": 0,
+      "stdout": "201376 [00:11<00:01, 16208.86it/s]\n 92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 185123/201376 [00:12<00:01, 16044.30it/s]\n 93%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 186728/201376 [00:12<00:00, 15801.76it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e| 188309/201376 [00:12<00:00, 15617.49it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 189872/201376 [00:12<00:00, 15399.19it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 191413/201376 [00:12<00:00, 15223.04it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 192936/201376 [00:12<00:00, 15056.71it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 194442/201376 [00:12<00:00, 14905.05it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 195933/201376 [00:12<00:00, 14745.05it/s]\n 98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 197408/201376 [00:12<00:00, 14450.03it/s]\n 99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 199225/201376 [00:12<00:00, 15528.48it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 200982/201376 [00:13<00:00, 16125.26it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 201376/201376 [00:13<00:00, 15417.32it/s]\nTotal cycles: 214706\nCompute cycles: 201375\nStall cycles: 0\nOverall utilization: 99.67%\nMapping efficiency: 100.00%\nAverage IFMAP SRAM BW: 0.997 words/cycle\nAverage Filter SRAM BW: 3.987 words/cycle\nAverage OFMAP SRAM BW: 0.010 words/cycle\nAverage IFMAP DRAM BW: 10.000 words/cycle\nAverage Filter DRAM BW: 9.999 words/cycle\nAverage OFMAP DRAM BW: 4.000 words/cycle\nSaving traces: Done!\n\nRunning Layer 1\n\n  0%|          | 0/28768 [00:00<?, ?it/s]\n  6%|\u258c         | 1674/28768 [00:00<00:01, 16734.75it/s]\n 12%|\u2588\u258f        | 3489/28768 [00:00<00:01, 17565.16it/s]\n 18%|\u2588\u258a        | 5284/28768 [00:00<00:01, 17740.19it/s]\n 25%|\u2588\u2588\u258d       | 7059/28768 [00:00<00:01, 17458.19it/s]\n 31%|\u2588\u2588\u2588       | 8817/28768 [00:00<00:01, 17500.43it/s]\n 37%|\u2588\u2588\u2588\u258b      | 10568/28768 [00:00<00:01, 17412.39it/s]\n 43%|\u2588\u2588\u2588\u2588\u258e     | 12310/28768 [00:00<00:00, 17396.96it/s]\n 49%|\u2588\u2588\u2588\u2588\u2589     | 14050/28768 [00:00<00:00, 17277.29it/s]\n 55%|\u2588\u2588\u2588\u2588\u2588\u258d    | 15778/28768 [00:00<00:00, 17167.10it/s]\n 61%|\u2588\u2588\u2588\u2588\u2588\u2588    | 17495/28768 [00:01<00:00, 17095.94it/s]\n 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 19205/28768 [00:01<00:00, 16979.23it/s]\n 73%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e  | 20904/28768 [00:01<00:00, 16852.09it/s]\n 79%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a  | 22590/28768 [00:01<00:00, 16704.58it/s]\n 84%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d | 24261/28768 [00:01<00:00, 16540.90it/s]\n 90%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 | 25916/28768 [00:01<00:00, 16354.24it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 27552/28768 [00:01<00:00, 16116.56it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 28768/28768 [00:01<00:00, 16831.58it/s]\nTotal cycles: 40267\nCompute cycles: 28767\nStall cycles: 0\nOverall utilization: 99.67%\nMapping efficiency: 100.00%\nAverage IFMAP SRAM BW: 0.997 words/cycle\nAverage Filter SRAM BW: 3.987 words/cycle\nAverage OFMAP SRAM BW: 0.010 words/cycle\nAverage IFMAP DRAM BW: 10.000 words/cycle\nAverage Filter DRAM BW: 10.000 words/cycle\nAverage OFMAP DRAM BW: 4.000 words/cycle\nSaving traces: Done!\n\nRunning Layer 2\n\n  0%|          | 0/28768 [00:00<?, ?it/s]\n  6%|\u258c         | 1676/28768 [00:00<00:01, 16755.94it/s]\n 12%|\u2588\u258f        | 3490/28768 [00:00<00:01, 17565.05it/s]\n 18%|\u2588\u258a        | 5281/28768 [00:00<00:01, 17722.07it/s]\n 25%|\u2588\u2588\u258d       | 7063/28768 [00:00<00:01, 17759.66it/s]\n 31%|\u2588\u2588\u2588       | 8839/28768 [00:00<00:01, 17701.95it/s]\n 37%|\u2588\u2588\u2588\u258b      | 10610/28768 [00:00<00:01, 17529.42it/s]\n 43%|\u2588\u2588\u2588\u2588\u258e     | 12364/28768 [00:00<00:00, 17492.10it/s]\n 49%|\u2588\u2588\u2588\u2588\u2589     | 14114/28768 [00:00<00:00, 17397.12it/s]\n 55%|\u2588\u2588\u2588\u2588\u2588\u258c    | 15854/28768 [00:00<00:00, 17331.37it/s]\n 61%|\u2588\u2588\u2588\u2588\u2588\u2588    | 17588/28768 [00:01<00:00, 17185.56it/s]\n 67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 19307/28768 [00:01<00:00, 17012.09it/s]\n 73%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258e  | 21009/28768 [00:01<00:00, 16813.35it/s]\n 79%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589  | 22691/28768 [00:01<00:00, 16634.61it/s]\n 85%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d | 24355/28768 [00:01<00:00, 16457.15it/s]\n 90%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 | 26002/28768 [00:01<00:00, 16320.36it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 27635/28768 [00:01<00:00, 16116.40it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 28768/28768 [00:01<00:00, 16872.63it/s]\nTotal cycles: 40267\nCompute cycles: 28767\nStall cycles: 0\nOverall utilization: 99.67%\nMapping efficiency: 100.00%\nAverage IFMAP SRAM BW: 0.997 words/cycle\nAverage Filter SRAM BW: 3.987 words/cycle\nAverage OFMAP SRAM BW: 0.010 words/cycle\nAverage IFMAP DRAM BW: 10.000 words/cycle\nAverage Filter DRAM BW: 10.000 words/cycle\nAverage OFMAP DRAM BW: 4.000 words/cycle\nSaving traces: Done!\n************ SCALE SIM Run Complete ****************\n"
+    }
+  }
+}

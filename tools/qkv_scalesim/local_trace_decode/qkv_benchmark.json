@@ -1,0 +1,1676 @@
+{
+  "shape": {
+    "H": 896,
+    "Q_OUT": 896,
+    "K_OUT": 128,
+    "V_OUT": 128
+  },
+  "out_par": 4,
+  "element_bytes": 2,
+  "variants": [
+    {
+      "name": "B0_current_hls",
+      "weight_pack": 1,
+      "weight_bus_bytes": 4,
+      "weight_burst_len": 1,
+      "weight_burst_enabled": false,
+      "x_bus_bytes": 4,
+      "x_burst_len": 1,
+      "x_burst_enabled": false
+    },
+    {
+      "name": "B1_packed_w4",
+      "weight_pack": 4,
+      "weight_bus_bytes": 8,
+      "weight_burst_len": 16,
+      "weight_burst_enabled": true,
+      "x_bus_bytes": 4,
+      "x_burst_len": 1,
+      "x_burst_enabled": false
+    }
+  ],
+  "functional": {
+    "01_decode_token_01": {
+      "input_shape": [
+        1,
+        896
+      ],
+      "golden_output_shapes": {
+        "attention_q_projection.npy": [
+          1,
+          1,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          1,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          1,
+          128
+        ]
+      },
+      "packing_check": {
+        "seed": 20260923,
+        "projections": {
+          "q": {
+            "max_abs_diff": 0.0,
+            "allclose": true
+          },
+          "k": {
+            "max_abs_diff": 0.0,
+            "allclose": true
+          },
+          "v": {
+            "max_abs_diff": 0.0,
+            "allclose": true
+          }
+        },
+        "allclose": true
+      }
+    }
+  },
+  "memory_reports": {
+    "01_decode_token_01/B0_current_hls": {
+      "model": "hls_address_stream_plus_axi_request_model",
+      "T": 1,
+      "variant": "B0_current_hls",
+      "projections": [
+        {
+          "projection": "q",
+          "out": 896,
+          "tiles": 224,
+          "macs": 802816,
+          "memory_cycles": 802816,
+          "logical_elements": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_beats": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_bursts": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "useful_bytes": {
+            "x": 401408,
+            "weight": 1605632,
+            "bias": 1792,
+            "output": 1792
+          },
+          "bus_bytes": {
+            "x": 802816,
+            "weight": 3211264,
+            "bias": 3584,
+            "output": 3584
+          },
+          "port_cycles": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "contiguous_beats": {
+            "x": 0,
+            "weight": 0,
+            "bias": 0,
+            "output": 0
+          },
+          "address_jumps": {
+            "x": 200703,
+            "weight": 802592,
+            "bias": 895,
+            "output": 895
+          },
+          "weight_sample_byte_addresses": [
+            0,
+            1792,
+            3584,
+            5376,
+            2,
+            1794,
+            3586,
+            5378
+          ],
+          "max_weight_contiguous_bf16": 1
+        },
+        {
+          "projection": "k",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "memory_cycles": 114688,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 458752,
+            "bias": 512,
+            "output": 512
+          },
+          "port_cycles": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "contiguous_beats": {
+            "x": 0,
+            "weight": 0,
+            "bias": 0,
+            "output": 0
+          },
+          "address_jumps": {
+            "x": 28671,
+            "weight": 114656,
+            "bias": 127,
+            "output": 127
+          },
+          "weight_sample_byte_addresses": [
+            0,
+            1792,
+            3584,
+            5376,
+            2,
+            1794,
+            3586,
+            5378
+          ],
+          "max_weight_contiguous_bf16": 1
+        },
+        {
+          "projection": "v",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "memory_cycles": 114688,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 458752,
+            "bias": 512,
+            "output": 512
+          },
+          "port_cycles": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "contiguous_beats": {
+            "x": 0,
+            "weight": 0,
+            "bias": 0,
+            "output": 0
+          },
+          "address_jumps": {
+            "x": 28671,
+            "weight": 114656,
+            "bias": 127,
+            "output": 127
+          },
+          "weight_sample_byte_addresses": [
+            0,
+            1792,
+            3584,
+            5376,
+            2,
+            1794,
+            3586,
+            5378
+          ],
+          "max_weight_contiguous_bf16": 1
+        }
+      ],
+      "memory_cycles": 1032192,
+      "logical_elements": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_beats": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_bursts": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "useful_bytes": {
+        "x": 516096,
+        "weight": 2064384,
+        "bias": 2304,
+        "output": 2304
+      },
+      "bus_bytes": {
+        "x": 1032192,
+        "weight": 4128768,
+        "bias": 4608,
+        "output": 4608
+      },
+      "address_jumps": {
+        "x": 258045,
+        "weight": 1031904,
+        "bias": 1149,
+        "output": 1149
+      },
+      "contiguous_beats": {
+        "x": 0,
+        "weight": 0,
+        "bias": 0,
+        "output": 0
+      }
+    },
+    "01_decode_token_01/B1_packed_w4": {
+      "model": "hls_address_stream_plus_axi_request_model",
+      "T": 1,
+      "variant": "B1_packed_w4",
+      "projections": [
+        {
+          "projection": "q",
+          "out": 896,
+          "tiles": 224,
+          "macs": 802816,
+          "memory_cycles": 200704,
+          "logical_elements": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_beats": {
+            "x": 200704,
+            "weight": 200704,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_bursts": {
+            "x": 200704,
+            "weight": 12544,
+            "bias": 896,
+            "output": 896
+          },
+          "useful_bytes": {
+            "x": 401408,
+            "weight": 1605632,
+            "bias": 1792,
+            "output": 1792
+          },
+          "bus_bytes": {
+            "x": 802816,
+            "weight": 1605632,
+            "bias": 3584,
+            "output": 3584
+          },
+          "port_cycles": {
+            "x": 200704,
+            "weight": 200704,
+            "bias": 896,
+            "output": 896
+          },
+          "contiguous_beats": {
+            "x": 0,
+            "weight": 200480,
+            "bias": 0,
+            "output": 0
+          },
+          "address_jumps": {
+            "x": 200703,
+            "weight": 0,
+            "bias": 895,
+            "output": 895
+          },
+          "weight_sample_byte_addresses": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            56
+          ],
+          "max_weight_contiguous_bf16": 4
+        },
+        {
+          "projection": "k",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "memory_cycles": 28672,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 1792,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 229376,
+            "bias": 512,
+            "output": 512
+          },
+          "port_cycles": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "contiguous_beats": {
+            "x": 0,
+            "weight": 28640,
+            "bias": 0,
+            "output": 0
+          },
+          "address_jumps": {
+            "x": 28671,
+            "weight": 0,
+            "bias": 127,
+            "output": 127
+          },
+          "weight_sample_byte_addresses": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            56
+          ],
+          "max_weight_contiguous_bf16": 4
+        },
+        {
+          "projection": "v",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "memory_cycles": 28672,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 1792,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 229376,
+            "bias": 512,
+            "output": 512
+          },
+          "port_cycles": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "contiguous_beats": {
+            "x": 0,
+            "weight": 28640,
+            "bias": 0,
+            "output": 0
+          },
+          "address_jumps": {
+            "x": 28671,
+            "weight": 0,
+            "bias": 127,
+            "output": 127
+          },
+          "weight_sample_byte_addresses": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            56
+          ],
+          "max_weight_contiguous_bf16": 4
+        }
+      ],
+      "memory_cycles": 258048,
+      "logical_elements": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_beats": {
+        "x": 258048,
+        "weight": 258048,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_bursts": {
+        "x": 258048,
+        "weight": 16128,
+        "bias": 1152,
+        "output": 1152
+      },
+      "useful_bytes": {
+        "x": 516096,
+        "weight": 2064384,
+        "bias": 2304,
+        "output": 2304
+      },
+      "bus_bytes": {
+        "x": 1032192,
+        "weight": 2064384,
+        "bias": 4608,
+        "output": 4608
+      },
+      "address_jumps": {
+        "x": 258045,
+        "weight": 0,
+        "bias": 1149,
+        "output": 1149
+      },
+      "contiguous_beats": {
+        "x": 0,
+        "weight": 257760,
+        "bias": 0,
+        "output": 0
+      }
+    }
+  },
+  "reports": [
+    {
+      "T": 1,
+      "variant": "B0_current_hls",
+      "compute_ii": 1,
+      "projections": [
+        {
+          "projection": "q",
+          "out": 896,
+          "tiles": 224,
+          "macs": 802816,
+          "memory_cycles": 802816,
+          "logical_elements": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_beats": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_bursts": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "useful_bytes": {
+            "x": 401408,
+            "weight": 1605632,
+            "bias": 1792,
+            "output": 1792
+          },
+          "bus_bytes": {
+            "x": 802816,
+            "weight": 3211264,
+            "bias": 3584,
+            "output": 3584
+          },
+          "port_cycles": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "contiguous_beats": {
+            "x": 0,
+            "weight": 0,
+            "bias": 0,
+            "output": 0
+          },
+          "address_jumps": {
+            "x": 200703,
+            "weight": 802592,
+            "bias": 895,
+            "output": 895
+          },
+          "weight_sample_byte_addresses": [
+            0,
+            1792,
+            3584,
+            5376,
+            2,
+            1794,
+            3586,
+            5378
+          ],
+          "max_weight_contiguous_bf16": 1,
+          "compute_cycles": 200704,
+          "estimated_cycles": 802816
+        },
+        {
+          "projection": "k",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "memory_cycles": 114688,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 458752,
+            "bias": 512,
+            "output": 512
+          },
+          "port_cycles": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "contiguous_beats": {
+            "x": 0,
+            "weight": 0,
+            "bias": 0,
+            "output": 0
+          },
+          "address_jumps": {
+            "x": 28671,
+            "weight": 114656,
+            "bias": 127,
+            "output": 127
+          },
+          "weight_sample_byte_addresses": [
+            0,
+            1792,
+            3584,
+            5376,
+            2,
+            1794,
+            3586,
+            5378
+          ],
+          "max_weight_contiguous_bf16": 1,
+          "compute_cycles": 28672,
+          "estimated_cycles": 114688
+        },
+        {
+          "projection": "v",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "memory_cycles": 114688,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 458752,
+            "bias": 512,
+            "output": 512
+          },
+          "port_cycles": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "contiguous_beats": {
+            "x": 0,
+            "weight": 0,
+            "bias": 0,
+            "output": 0
+          },
+          "address_jumps": {
+            "x": 28671,
+            "weight": 114656,
+            "bias": 127,
+            "output": 127
+          },
+          "weight_sample_byte_addresses": [
+            0,
+            1792,
+            3584,
+            5376,
+            2,
+            1794,
+            3586,
+            5378
+          ],
+          "max_weight_contiguous_bf16": 1,
+          "compute_cycles": 28672,
+          "estimated_cycles": 114688
+        }
+      ],
+      "macs": 1032192,
+      "compute_cycles": 258048,
+      "memory_cycles": 1032192,
+      "estimated_cycles": 1032192,
+      "logical_elements": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_beats": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_bursts": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "useful_bytes": {
+        "x": 516096,
+        "weight": 2064384,
+        "bias": 2304,
+        "output": 2304
+      },
+      "bus_bytes": {
+        "x": 1032192,
+        "weight": 4128768,
+        "bias": 4608,
+        "output": 4608
+      },
+      "address_jumps": {
+        "x": 258045,
+        "weight": 1031904,
+        "bias": 1149,
+        "output": 1149
+      },
+      "contiguous_beats": {
+        "x": 0,
+        "weight": 0,
+        "bias": 0,
+        "output": 0
+      },
+      "case": "01_decode_token_01",
+      "golden_outputs": {
+        "attention_q_projection.npy": [
+          1,
+          1,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          1,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          1,
+          128
+        ]
+      }
+    },
+    {
+      "T": 1,
+      "variant": "B0_current_hls",
+      "compute_ii": 4,
+      "projections": [
+        {
+          "projection": "q",
+          "out": 896,
+          "tiles": 224,
+          "macs": 802816,
+          "memory_cycles": 802816,
+          "logical_elements": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_beats": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_bursts": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "useful_bytes": {
+            "x": 401408,
+            "weight": 1605632,
+            "bias": 1792,
+            "output": 1792
+          },
+          "bus_bytes": {
+            "x": 802816,
+            "weight": 3211264,
+            "bias": 3584,
+            "output": 3584
+          },
+          "port_cycles": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "contiguous_beats": {
+            "x": 0,
+            "weight": 0,
+            "bias": 0,
+            "output": 0
+          },
+          "address_jumps": {
+            "x": 200703,
+            "weight": 802592,
+            "bias": 895,
+            "output": 895
+          },
+          "weight_sample_byte_addresses": [
+            0,
+            1792,
+            3584,
+            5376,
+            2,
+            1794,
+            3586,
+            5378
+          ],
+          "max_weight_contiguous_bf16": 1,
+          "compute_cycles": 802816,
+          "estimated_cycles": 802816
+        },
+        {
+          "projection": "k",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "memory_cycles": 114688,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 458752,
+            "bias": 512,
+            "output": 512
+          },
+          "port_cycles": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "contiguous_beats": {
+            "x": 0,
+            "weight": 0,
+            "bias": 0,
+            "output": 0
+          },
+          "address_jumps": {
+            "x": 28671,
+            "weight": 114656,
+            "bias": 127,
+            "output": 127
+          },
+          "weight_sample_byte_addresses": [
+            0,
+            1792,
+            3584,
+            5376,
+            2,
+            1794,
+            3586,
+            5378
+          ],
+          "max_weight_contiguous_bf16": 1,
+          "compute_cycles": 114688,
+          "estimated_cycles": 114688
+        },
+        {
+          "projection": "v",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "memory_cycles": 114688,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 458752,
+            "bias": 512,
+            "output": 512
+          },
+          "port_cycles": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "contiguous_beats": {
+            "x": 0,
+            "weight": 0,
+            "bias": 0,
+            "output": 0
+          },
+          "address_jumps": {
+            "x": 28671,
+            "weight": 114656,
+            "bias": 127,
+            "output": 127
+          },
+          "weight_sample_byte_addresses": [
+            0,
+            1792,
+            3584,
+            5376,
+            2,
+            1794,
+            3586,
+            5378
+          ],
+          "max_weight_contiguous_bf16": 1,
+          "compute_cycles": 114688,
+          "estimated_cycles": 114688
+        }
+      ],
+      "macs": 1032192,
+      "compute_cycles": 1032192,
+      "memory_cycles": 1032192,
+      "estimated_cycles": 1032192,
+      "logical_elements": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_beats": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_bursts": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "useful_bytes": {
+        "x": 516096,
+        "weight": 2064384,
+        "bias": 2304,
+        "output": 2304
+      },
+      "bus_bytes": {
+        "x": 1032192,
+        "weight": 4128768,
+        "bias": 4608,
+        "output": 4608
+      },
+      "address_jumps": {
+        "x": 258045,
+        "weight": 1031904,
+        "bias": 1149,
+        "output": 1149
+      },
+      "contiguous_beats": {
+        "x": 0,
+        "weight": 0,
+        "bias": 0,
+        "output": 0
+      },
+      "case": "01_decode_token_01",
+      "golden_outputs": {
+        "attention_q_projection.npy": [
+          1,
+          1,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          1,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          1,
+          128
+        ]
+      }
+    },
+    {
+      "T": 1,
+      "variant": "B1_packed_w4",
+      "compute_ii": 1,
+      "projections": [
+        {
+          "projection": "q",
+          "out": 896,
+          "tiles": 224,
+          "macs": 802816,
+          "memory_cycles": 200704,
+          "logical_elements": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_beats": {
+            "x": 200704,
+            "weight": 200704,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_bursts": {
+            "x": 200704,
+            "weight": 12544,
+            "bias": 896,
+            "output": 896
+          },
+          "useful_bytes": {
+            "x": 401408,
+            "weight": 1605632,
+            "bias": 1792,
+            "output": 1792
+          },
+          "bus_bytes": {
+            "x": 802816,
+            "weight": 1605632,
+            "bias": 3584,
+            "output": 3584
+          },
+          "port_cycles": {
+            "x": 200704,
+            "weight": 200704,
+            "bias": 896,
+            "output": 896
+          },
+          "contiguous_beats": {
+            "x": 0,
+            "weight": 200480,
+            "bias": 0,
+            "output": 0
+          },
+          "address_jumps": {
+            "x": 200703,
+            "weight": 0,
+            "bias": 895,
+            "output": 895
+          },
+          "weight_sample_byte_addresses": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            56
+          ],
+          "max_weight_contiguous_bf16": 4,
+          "compute_cycles": 200704,
+          "estimated_cycles": 200704
+        },
+        {
+          "projection": "k",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "memory_cycles": 28672,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 1792,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 229376,
+            "bias": 512,
+            "output": 512
+          },
+          "port_cycles": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "contiguous_beats": {
+            "x": 0,
+            "weight": 28640,
+            "bias": 0,
+            "output": 0
+          },
+          "address_jumps": {
+            "x": 28671,
+            "weight": 0,
+            "bias": 127,
+            "output": 127
+          },
+          "weight_sample_byte_addresses": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            56
+          ],
+          "max_weight_contiguous_bf16": 4,
+          "compute_cycles": 28672,
+          "estimated_cycles": 28672
+        },
+        {
+          "projection": "v",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "memory_cycles": 28672,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 1792,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 229376,
+            "bias": 512,
+            "output": 512
+          },
+          "port_cycles": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "contiguous_beats": {
+            "x": 0,
+            "weight": 28640,
+            "bias": 0,
+            "output": 0
+          },
+          "address_jumps": {
+            "x": 28671,
+            "weight": 0,
+            "bias": 127,
+            "output": 127
+          },
+          "weight_sample_byte_addresses": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            56
+          ],
+          "max_weight_contiguous_bf16": 4,
+          "compute_cycles": 28672,
+          "estimated_cycles": 28672
+        }
+      ],
+      "macs": 1032192,
+      "compute_cycles": 258048,
+      "memory_cycles": 258048,
+      "estimated_cycles": 258048,
+      "logical_elements": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_beats": {
+        "x": 258048,
+        "weight": 258048,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_bursts": {
+        "x": 258048,
+        "weight": 16128,
+        "bias": 1152,
+        "output": 1152
+      },
+      "useful_bytes": {
+        "x": 516096,
+        "weight": 2064384,
+        "bias": 2304,
+        "output": 2304
+      },
+      "bus_bytes": {
+        "x": 1032192,
+        "weight": 2064384,
+        "bias": 4608,
+        "output": 4608
+      },
+      "address_jumps": {
+        "x": 258045,
+        "weight": 0,
+        "bias": 1149,
+        "output": 1149
+      },
+      "contiguous_beats": {
+        "x": 0,
+        "weight": 257760,
+        "bias": 0,
+        "output": 0
+      },
+      "case": "01_decode_token_01",
+      "golden_outputs": {
+        "attention_q_projection.npy": [
+          1,
+          1,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          1,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          1,
+          128
+        ]
+      }
+    },
+    {
+      "T": 1,
+      "variant": "B1_packed_w4",
+      "compute_ii": 4,
+      "projections": [
+        {
+          "projection": "q",
+          "out": 896,
+          "tiles": 224,
+          "macs": 802816,
+          "memory_cycles": 200704,
+          "logical_elements": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_beats": {
+            "x": 200704,
+            "weight": 200704,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_bursts": {
+            "x": 200704,
+            "weight": 12544,
+            "bias": 896,
+            "output": 896
+          },
+          "useful_bytes": {
+            "x": 401408,
+            "weight": 1605632,
+            "bias": 1792,
+            "output": 1792
+          },
+          "bus_bytes": {
+            "x": 802816,
+            "weight": 1605632,
+            "bias": 3584,
+            "output": 3584
+          },
+          "port_cycles": {
+            "x": 200704,
+            "weight": 200704,
+            "bias": 896,
+            "output": 896
+          },
+          "contiguous_beats": {
+            "x": 0,
+            "weight": 200480,
+            "bias": 0,
+            "output": 0
+          },
+          "address_jumps": {
+            "x": 200703,
+            "weight": 0,
+            "bias": 895,
+            "output": 895
+          },
+          "weight_sample_byte_addresses": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            56
+          ],
+          "max_weight_contiguous_bf16": 4,
+          "compute_cycles": 802816,
+          "estimated_cycles": 802816
+        },
+        {
+          "projection": "k",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "memory_cycles": 28672,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 1792,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 229376,
+            "bias": 512,
+            "output": 512
+          },
+          "port_cycles": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "contiguous_beats": {
+            "x": 0,
+            "weight": 28640,
+            "bias": 0,
+            "output": 0
+          },
+          "address_jumps": {
+            "x": 28671,
+            "weight": 0,
+            "bias": 127,
+            "output": 127
+          },
+          "weight_sample_byte_addresses": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            56
+          ],
+          "max_weight_contiguous_bf16": 4,
+          "compute_cycles": 114688,
+          "estimated_cycles": 114688
+        },
+        {
+          "projection": "v",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "memory_cycles": 28672,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 1792,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 229376,
+            "bias": 512,
+            "output": 512
+          },
+          "port_cycles": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "contiguous_beats": {
+            "x": 0,
+            "weight": 28640,
+            "bias": 0,
+            "output": 0
+          },
+          "address_jumps": {
+            "x": 28671,
+            "weight": 0,
+            "bias": 127,
+            "output": 127
+          },
+          "weight_sample_byte_addresses": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48,
+            56
+          ],
+          "max_weight_contiguous_bf16": 4,
+          "compute_cycles": 114688,
+          "estimated_cycles": 114688
+        }
+      ],
+      "macs": 1032192,
+      "compute_cycles": 1032192,
+      "memory_cycles": 258048,
+      "estimated_cycles": 1032192,
+      "logical_elements": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_beats": {
+        "x": 258048,
+        "weight": 258048,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_bursts": {
+        "x": 258048,
+        "weight": 16128,
+        "bias": 1152,
+        "output": 1152
+      },
+      "useful_bytes": {
+        "x": 516096,
+        "weight": 2064384,
+        "bias": 2304,
+        "output": 2304
+      },
+      "bus_bytes": {
+        "x": 1032192,
+        "weight": 2064384,
+        "bias": 4608,
+        "output": 4608
+      },
+      "address_jumps": {
+        "x": 258045,
+        "weight": 0,
+        "bias": 1149,
+        "output": 1149
+      },
+      "contiguous_beats": {
+        "x": 0,
+        "weight": 257760,
+        "bias": 0,
+        "output": 0
+      },
+      "case": "01_decode_token_01",
+      "golden_outputs": {
+        "attention_q_projection.npy": [
+          1,
+          1,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          1,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          1,
+          128
+        ]
+      }
+    }
+  ],
+  "scalesim": {}
+}

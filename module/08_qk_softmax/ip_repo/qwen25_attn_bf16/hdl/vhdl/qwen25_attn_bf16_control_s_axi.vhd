@@ -8,7 +8,7 @@ use IEEE.NUMERIC_STD.all;
 
 entity qwen25_attn_bf16_control_s_axi is
 generic (
-    C_S_AXI_ADDR_WIDTH    : INTEGER := 7;
+    C_S_AXI_ADDR_WIDTH    : INTEGER := 8;
     C_S_AXI_DATA_WIDTH    : INTEGER := 32);
 port (
     ACLK                  :in   STD_LOGIC;
@@ -41,6 +41,11 @@ port (
     T                     :out  STD_LOGIC_VECTOR(31 downto 0);
     CL                    :out  STD_LOGIC_VECTOR(31 downto 0);
     causal                :out  STD_LOGIC_VECTOR(31 downto 0);
+    pl_k_cache            :out  STD_LOGIC_VECTOR(63 downto 0);
+    pl_v_cache            :out  STD_LOGIC_VECTOR(63 downto 0);
+    layer_id              :out  STD_LOGIC_VECTOR(31 downto 0);
+    cache_stride          :out  STD_LOGIC_VECTOR(31 downto 0);
+    use_pl_kv             :out  STD_LOGIC_VECTOR(31 downto 0);
     ap_start              :out  STD_LOGIC;
     ap_done               :in   STD_LOGIC;
     ap_ready              :in   STD_LOGIC;
@@ -104,6 +109,25 @@ end entity qwen25_attn_bf16_control_s_axi;
 -- 0x64 : Data signal of causal
 --        bit 31~0 - causal[31:0] (Read/Write)
 -- 0x68 : reserved
+-- 0x6c : Data signal of pl_k_cache
+--        bit 31~0 - pl_k_cache[31:0] (Read/Write)
+-- 0x70 : Data signal of pl_k_cache
+--        bit 31~0 - pl_k_cache[63:32] (Read/Write)
+-- 0x74 : reserved
+-- 0x78 : Data signal of pl_v_cache
+--        bit 31~0 - pl_v_cache[31:0] (Read/Write)
+-- 0x7c : Data signal of pl_v_cache
+--        bit 31~0 - pl_v_cache[63:32] (Read/Write)
+-- 0x80 : reserved
+-- 0x84 : Data signal of layer_id
+--        bit 31~0 - layer_id[31:0] (Read/Write)
+-- 0x88 : reserved
+-- 0x8c : Data signal of cache_stride
+--        bit 31~0 - cache_stride[31:0] (Read/Write)
+-- 0x90 : reserved
+-- 0x94 : Data signal of use_pl_kv
+--        bit 31~0 - use_pl_kv[31:0] (Read/Write)
+-- 0x98 : reserved
 -- (SC = Self Clear, COR = Clear on Read, TOW = Toggle on Write, COH = Clear on Handshake)
 
 architecture behave of qwen25_attn_bf16_control_s_axi is
@@ -138,7 +162,19 @@ architecture behave of qwen25_attn_bf16_control_s_axi is
     constant ADDR_CL_CTRL             : INTEGER := 16#60#;
     constant ADDR_CAUSAL_DATA_0       : INTEGER := 16#64#;
     constant ADDR_CAUSAL_CTRL         : INTEGER := 16#68#;
-    constant ADDR_BITS         : INTEGER := 7;
+    constant ADDR_PL_K_CACHE_DATA_0   : INTEGER := 16#6c#;
+    constant ADDR_PL_K_CACHE_DATA_1   : INTEGER := 16#70#;
+    constant ADDR_PL_K_CACHE_CTRL     : INTEGER := 16#74#;
+    constant ADDR_PL_V_CACHE_DATA_0   : INTEGER := 16#78#;
+    constant ADDR_PL_V_CACHE_DATA_1   : INTEGER := 16#7c#;
+    constant ADDR_PL_V_CACHE_CTRL     : INTEGER := 16#80#;
+    constant ADDR_LAYER_ID_DATA_0     : INTEGER := 16#84#;
+    constant ADDR_LAYER_ID_CTRL       : INTEGER := 16#88#;
+    constant ADDR_CACHE_STRIDE_DATA_0 : INTEGER := 16#8c#;
+    constant ADDR_CACHE_STRIDE_CTRL   : INTEGER := 16#90#;
+    constant ADDR_USE_PL_KV_DATA_0    : INTEGER := 16#94#;
+    constant ADDR_USE_PL_KV_CTRL      : INTEGER := 16#98#;
+    constant ADDR_BITS         : INTEGER := 8;
 
     signal waddr               : UNSIGNED(ADDR_BITS-1 downto 0);
     signal wmask               : UNSIGNED(C_S_AXI_DATA_WIDTH-1 downto 0);
@@ -174,6 +210,11 @@ architecture behave of qwen25_attn_bf16_control_s_axi is
     signal int_T               : UNSIGNED(31 downto 0) := (others => '0');
     signal int_CL              : UNSIGNED(31 downto 0) := (others => '0');
     signal int_causal          : UNSIGNED(31 downto 0) := (others => '0');
+    signal int_pl_k_cache      : UNSIGNED(63 downto 0) := (others => '0');
+    signal int_pl_v_cache      : UNSIGNED(63 downto 0) := (others => '0');
+    signal int_layer_id        : UNSIGNED(31 downto 0) := (others => '0');
+    signal int_cache_stride    : UNSIGNED(31 downto 0) := (others => '0');
+    signal int_use_pl_kv       : UNSIGNED(31 downto 0) := (others => '0');
 
 
 begin
@@ -329,6 +370,20 @@ begin
                         rdata_data <= RESIZE(int_CL(31 downto 0), 32);
                     when ADDR_CAUSAL_DATA_0 =>
                         rdata_data <= RESIZE(int_causal(31 downto 0), 32);
+                    when ADDR_PL_K_CACHE_DATA_0 =>
+                        rdata_data <= RESIZE(int_pl_k_cache(31 downto 0), 32);
+                    when ADDR_PL_K_CACHE_DATA_1 =>
+                        rdata_data <= RESIZE(int_pl_k_cache(63 downto 32), 32);
+                    when ADDR_PL_V_CACHE_DATA_0 =>
+                        rdata_data <= RESIZE(int_pl_v_cache(31 downto 0), 32);
+                    when ADDR_PL_V_CACHE_DATA_1 =>
+                        rdata_data <= RESIZE(int_pl_v_cache(63 downto 32), 32);
+                    when ADDR_LAYER_ID_DATA_0 =>
+                        rdata_data <= RESIZE(int_layer_id(31 downto 0), 32);
+                    when ADDR_CACHE_STRIDE_DATA_0 =>
+                        rdata_data <= RESIZE(int_cache_stride(31 downto 0), 32);
+                    when ADDR_USE_PL_KV_DATA_0 =>
+                        rdata_data <= RESIZE(int_use_pl_kv(31 downto 0), 32);
                     when others =>
                         NULL;
                     end case;
@@ -352,6 +407,11 @@ begin
     T                    <= STD_LOGIC_VECTOR(int_T);
     CL                   <= STD_LOGIC_VECTOR(int_CL);
     causal               <= STD_LOGIC_VECTOR(int_causal);
+    pl_k_cache           <= STD_LOGIC_VECTOR(int_pl_k_cache);
+    pl_v_cache           <= STD_LOGIC_VECTOR(int_pl_v_cache);
+    layer_id             <= STD_LOGIC_VECTOR(int_layer_id);
+    cache_stride         <= STD_LOGIC_VECTOR(int_cache_stride);
+    use_pl_kv            <= STD_LOGIC_VECTOR(int_use_pl_kv);
 
     process (ACLK)
     begin
@@ -657,6 +717,83 @@ begin
             if (ACLK_EN = '1') then
                 if (w_hs = '1' and waddr = ADDR_CAUSAL_DATA_0) then
                     int_causal(31 downto 0) <= (UNSIGNED(WDATA(31 downto 0)) and wmask(31 downto 0)) or ((not wmask(31 downto 0)) and int_causal(31 downto 0));
+                end if;
+            end if;
+        end if;
+    end process;
+
+    process (ACLK)
+    begin
+        if (ACLK'event and ACLK = '1') then
+            if (ACLK_EN = '1') then
+                if (w_hs = '1' and waddr = ADDR_PL_K_CACHE_DATA_0) then
+                    int_pl_k_cache(31 downto 0) <= (UNSIGNED(WDATA(31 downto 0)) and wmask(31 downto 0)) or ((not wmask(31 downto 0)) and int_pl_k_cache(31 downto 0));
+                end if;
+            end if;
+        end if;
+    end process;
+
+    process (ACLK)
+    begin
+        if (ACLK'event and ACLK = '1') then
+            if (ACLK_EN = '1') then
+                if (w_hs = '1' and waddr = ADDR_PL_K_CACHE_DATA_1) then
+                    int_pl_k_cache(63 downto 32) <= (UNSIGNED(WDATA(31 downto 0)) and wmask(31 downto 0)) or ((not wmask(31 downto 0)) and int_pl_k_cache(63 downto 32));
+                end if;
+            end if;
+        end if;
+    end process;
+
+    process (ACLK)
+    begin
+        if (ACLK'event and ACLK = '1') then
+            if (ACLK_EN = '1') then
+                if (w_hs = '1' and waddr = ADDR_PL_V_CACHE_DATA_0) then
+                    int_pl_v_cache(31 downto 0) <= (UNSIGNED(WDATA(31 downto 0)) and wmask(31 downto 0)) or ((not wmask(31 downto 0)) and int_pl_v_cache(31 downto 0));
+                end if;
+            end if;
+        end if;
+    end process;
+
+    process (ACLK)
+    begin
+        if (ACLK'event and ACLK = '1') then
+            if (ACLK_EN = '1') then
+                if (w_hs = '1' and waddr = ADDR_PL_V_CACHE_DATA_1) then
+                    int_pl_v_cache(63 downto 32) <= (UNSIGNED(WDATA(31 downto 0)) and wmask(31 downto 0)) or ((not wmask(31 downto 0)) and int_pl_v_cache(63 downto 32));
+                end if;
+            end if;
+        end if;
+    end process;
+
+    process (ACLK)
+    begin
+        if (ACLK'event and ACLK = '1') then
+            if (ACLK_EN = '1') then
+                if (w_hs = '1' and waddr = ADDR_LAYER_ID_DATA_0) then
+                    int_layer_id(31 downto 0) <= (UNSIGNED(WDATA(31 downto 0)) and wmask(31 downto 0)) or ((not wmask(31 downto 0)) and int_layer_id(31 downto 0));
+                end if;
+            end if;
+        end if;
+    end process;
+
+    process (ACLK)
+    begin
+        if (ACLK'event and ACLK = '1') then
+            if (ACLK_EN = '1') then
+                if (w_hs = '1' and waddr = ADDR_CACHE_STRIDE_DATA_0) then
+                    int_cache_stride(31 downto 0) <= (UNSIGNED(WDATA(31 downto 0)) and wmask(31 downto 0)) or ((not wmask(31 downto 0)) and int_cache_stride(31 downto 0));
+                end if;
+            end if;
+        end if;
+    end process;
+
+    process (ACLK)
+    begin
+        if (ACLK'event and ACLK = '1') then
+            if (ACLK_EN = '1') then
+                if (w_hs = '1' and waddr = ADDR_USE_PL_KV_DATA_0) then
+                    int_use_pl_kv(31 downto 0) <= (UNSIGNED(WDATA(31 downto 0)) and wmask(31 downto 0)) or ((not wmask(31 downto 0)) and int_use_pl_kv(31 downto 0));
                 end if;
             end if;
         end if;

@@ -1,0 +1,837 @@
+{
+  "shape": {
+    "H": 896,
+    "Q_OUT": 896,
+    "K_OUT": 128,
+    "V_OUT": 128
+  },
+  "out_par": 4,
+  "element_bytes": 2,
+  "variants": [
+    {
+      "name": "B0_current_hls",
+      "weight_pack": 1,
+      "weight_bus_bytes": 4,
+      "weight_burst_len": 1,
+      "weight_burst_enabled": false,
+      "x_bus_bytes": 4,
+      "x_burst_len": 1,
+      "x_burst_enabled": false
+    },
+    {
+      "name": "B1_packed_w4",
+      "weight_pack": 4,
+      "weight_bus_bytes": 8,
+      "weight_burst_len": 16,
+      "weight_burst_enabled": true,
+      "x_bus_bytes": 4,
+      "x_burst_len": 1,
+      "x_burst_enabled": false
+    }
+  ],
+  "functional": {
+    "01_decode_token_01": {
+      "input_shape": [
+        1,
+        896
+      ],
+      "golden_output_shapes": {
+        "attention_q_projection.npy": [
+          1,
+          1,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          1,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          1,
+          128
+        ]
+      },
+      "packing_check": {
+        "seed": 20260923,
+        "projections": {
+          "q": {
+            "max_abs_diff": 1.862645149230957e-08,
+            "allclose": true
+          },
+          "k": {
+            "max_abs_diff": 2.60770320892334e-08,
+            "allclose": true
+          },
+          "v": {
+            "max_abs_diff": 4.470348358154297e-08,
+            "allclose": true
+          }
+        },
+        "allclose": true
+      }
+    }
+  },
+  "reports": [
+    {
+      "T": 1,
+      "variant": "B0_current_hls",
+      "compute_ii": 1,
+      "projections": [
+        {
+          "projection": "q",
+          "out": 896,
+          "tiles": 224,
+          "macs": 802816,
+          "compute_cycles": 200704,
+          "memory_cycles": 802816,
+          "estimated_cycles": 802816,
+          "logical_elements": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_beats": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_bursts": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "useful_bytes": {
+            "x": 401408,
+            "weight": 1605632,
+            "bias": 1792,
+            "output": 1792
+          },
+          "bus_bytes": {
+            "x": 802816,
+            "weight": 3211264,
+            "bias": 3584,
+            "output": 3584
+          },
+          "max_weight_contiguous_bf16": 1
+        },
+        {
+          "projection": "k",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "compute_cycles": 28672,
+          "memory_cycles": 114688,
+          "estimated_cycles": 114688,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 458752,
+            "bias": 512,
+            "output": 512
+          },
+          "max_weight_contiguous_bf16": 1
+        },
+        {
+          "projection": "v",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "compute_cycles": 28672,
+          "memory_cycles": 114688,
+          "estimated_cycles": 114688,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 458752,
+            "bias": 512,
+            "output": 512
+          },
+          "max_weight_contiguous_bf16": 1
+        }
+      ],
+      "macs": 1032192,
+      "compute_cycles": 258048,
+      "memory_cycles": 1032192,
+      "estimated_cycles": 1032192,
+      "logical_elements": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_beats": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_bursts": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "useful_bytes": {
+        "x": 516096,
+        "weight": 2064384,
+        "bias": 2304,
+        "output": 2304
+      },
+      "bus_bytes": {
+        "x": 1032192,
+        "weight": 4128768,
+        "bias": 4608,
+        "output": 4608
+      },
+      "case": "01_decode_token_01",
+      "golden_outputs": {
+        "attention_q_projection.npy": [
+          1,
+          1,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          1,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          1,
+          128
+        ]
+      }
+    },
+    {
+      "T": 1,
+      "variant": "B0_current_hls",
+      "compute_ii": 4,
+      "projections": [
+        {
+          "projection": "q",
+          "out": 896,
+          "tiles": 224,
+          "macs": 802816,
+          "compute_cycles": 802816,
+          "memory_cycles": 802816,
+          "estimated_cycles": 802816,
+          "logical_elements": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_beats": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_bursts": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "useful_bytes": {
+            "x": 401408,
+            "weight": 1605632,
+            "bias": 1792,
+            "output": 1792
+          },
+          "bus_bytes": {
+            "x": 802816,
+            "weight": 3211264,
+            "bias": 3584,
+            "output": 3584
+          },
+          "max_weight_contiguous_bf16": 1
+        },
+        {
+          "projection": "k",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "compute_cycles": 114688,
+          "memory_cycles": 114688,
+          "estimated_cycles": 114688,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 458752,
+            "bias": 512,
+            "output": 512
+          },
+          "max_weight_contiguous_bf16": 1
+        },
+        {
+          "projection": "v",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "compute_cycles": 114688,
+          "memory_cycles": 114688,
+          "estimated_cycles": 114688,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 458752,
+            "bias": 512,
+            "output": 512
+          },
+          "max_weight_contiguous_bf16": 1
+        }
+      ],
+      "macs": 1032192,
+      "compute_cycles": 1032192,
+      "memory_cycles": 1032192,
+      "estimated_cycles": 1032192,
+      "logical_elements": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_beats": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_bursts": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "useful_bytes": {
+        "x": 516096,
+        "weight": 2064384,
+        "bias": 2304,
+        "output": 2304
+      },
+      "bus_bytes": {
+        "x": 1032192,
+        "weight": 4128768,
+        "bias": 4608,
+        "output": 4608
+      },
+      "case": "01_decode_token_01",
+      "golden_outputs": {
+        "attention_q_projection.npy": [
+          1,
+          1,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          1,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          1,
+          128
+        ]
+      }
+    },
+    {
+      "T": 1,
+      "variant": "B1_packed_w4",
+      "compute_ii": 1,
+      "projections": [
+        {
+          "projection": "q",
+          "out": 896,
+          "tiles": 224,
+          "macs": 802816,
+          "compute_cycles": 200704,
+          "memory_cycles": 200704,
+          "estimated_cycles": 200704,
+          "logical_elements": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_beats": {
+            "x": 200704,
+            "weight": 200704,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_bursts": {
+            "x": 200704,
+            "weight": 12544,
+            "bias": 896,
+            "output": 896
+          },
+          "useful_bytes": {
+            "x": 401408,
+            "weight": 1605632,
+            "bias": 1792,
+            "output": 1792
+          },
+          "bus_bytes": {
+            "x": 802816,
+            "weight": 1605632,
+            "bias": 3584,
+            "output": 3584
+          },
+          "max_weight_contiguous_bf16": 4
+        },
+        {
+          "projection": "k",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "compute_cycles": 28672,
+          "memory_cycles": 28672,
+          "estimated_cycles": 28672,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 1792,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 229376,
+            "bias": 512,
+            "output": 512
+          },
+          "max_weight_contiguous_bf16": 4
+        },
+        {
+          "projection": "v",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "compute_cycles": 28672,
+          "memory_cycles": 28672,
+          "estimated_cycles": 28672,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 1792,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 229376,
+            "bias": 512,
+            "output": 512
+          },
+          "max_weight_contiguous_bf16": 4
+        }
+      ],
+      "macs": 1032192,
+      "compute_cycles": 258048,
+      "memory_cycles": 258048,
+      "estimated_cycles": 258048,
+      "logical_elements": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_beats": {
+        "x": 258048,
+        "weight": 258048,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_bursts": {
+        "x": 258048,
+        "weight": 16128,
+        "bias": 1152,
+        "output": 1152
+      },
+      "useful_bytes": {
+        "x": 516096,
+        "weight": 2064384,
+        "bias": 2304,
+        "output": 2304
+      },
+      "bus_bytes": {
+        "x": 1032192,
+        "weight": 2064384,
+        "bias": 4608,
+        "output": 4608
+      },
+      "case": "01_decode_token_01",
+      "golden_outputs": {
+        "attention_q_projection.npy": [
+          1,
+          1,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          1,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          1,
+          128
+        ]
+      }
+    },
+    {
+      "T": 1,
+      "variant": "B1_packed_w4",
+      "compute_ii": 4,
+      "projections": [
+        {
+          "projection": "q",
+          "out": 896,
+          "tiles": 224,
+          "macs": 802816,
+          "compute_cycles": 802816,
+          "memory_cycles": 200704,
+          "estimated_cycles": 802816,
+          "logical_elements": {
+            "x": 200704,
+            "weight": 802816,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_beats": {
+            "x": 200704,
+            "weight": 200704,
+            "bias": 896,
+            "output": 896
+          },
+          "axi_bursts": {
+            "x": 200704,
+            "weight": 12544,
+            "bias": 896,
+            "output": 896
+          },
+          "useful_bytes": {
+            "x": 401408,
+            "weight": 1605632,
+            "bias": 1792,
+            "output": 1792
+          },
+          "bus_bytes": {
+            "x": 802816,
+            "weight": 1605632,
+            "bias": 3584,
+            "output": 3584
+          },
+          "max_weight_contiguous_bf16": 4
+        },
+        {
+          "projection": "k",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "compute_cycles": 114688,
+          "memory_cycles": 28672,
+          "estimated_cycles": 114688,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 1792,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 229376,
+            "bias": 512,
+            "output": 512
+          },
+          "max_weight_contiguous_bf16": 4
+        },
+        {
+          "projection": "v",
+          "out": 128,
+          "tiles": 32,
+          "macs": 114688,
+          "compute_cycles": 114688,
+          "memory_cycles": 28672,
+          "estimated_cycles": 114688,
+          "logical_elements": {
+            "x": 28672,
+            "weight": 114688,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_beats": {
+            "x": 28672,
+            "weight": 28672,
+            "bias": 128,
+            "output": 128
+          },
+          "axi_bursts": {
+            "x": 28672,
+            "weight": 1792,
+            "bias": 128,
+            "output": 128
+          },
+          "useful_bytes": {
+            "x": 57344,
+            "weight": 229376,
+            "bias": 256,
+            "output": 256
+          },
+          "bus_bytes": {
+            "x": 114688,
+            "weight": 229376,
+            "bias": 512,
+            "output": 512
+          },
+          "max_weight_contiguous_bf16": 4
+        }
+      ],
+      "macs": 1032192,
+      "compute_cycles": 1032192,
+      "memory_cycles": 258048,
+      "estimated_cycles": 1032192,
+      "logical_elements": {
+        "x": 258048,
+        "weight": 1032192,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_beats": {
+        "x": 258048,
+        "weight": 258048,
+        "bias": 1152,
+        "output": 1152
+      },
+      "axi_bursts": {
+        "x": 258048,
+        "weight": 16128,
+        "bias": 1152,
+        "output": 1152
+      },
+      "useful_bytes": {
+        "x": 516096,
+        "weight": 2064384,
+        "bias": 2304,
+        "output": 2304
+      },
+      "bus_bytes": {
+        "x": 1032192,
+        "weight": 2064384,
+        "bias": 4608,
+        "output": 4608
+      },
+      "case": "01_decode_token_01",
+      "golden_outputs": {
+        "attention_q_projection.npy": [
+          1,
+          1,
+          896
+        ],
+        "attention_k_projection.npy": [
+          1,
+          1,
+          128
+        ],
+        "attention_v_projection.npy": [
+          1,
+          1,
+          128
+        ]
+      }
+    }
+  ],
+  "scalesim": {
+    "01_decode_token_01/B0_current_hls": {
+      "command": [
+        "/home/makiyo/tools/SCALE-Sim/.venv/bin/python",
+        "-m",
+        "scalesim.scale",
+        "-c",
+        "/home/makiyo/workspaces/fpga_qkv_scalesim/results_decode/01_decode_token_01/B0_current_hls/scalesim.cfg",
+        "-t",
+        "/home/makiyo/workspaces/fpga_qkv_scalesim/results_decode/01_decode_token_01/qkv_topology.csv",
+        "-l",
+        "/home/makiyo/tools/SCALE-Sim/layouts/GEMM_mnk/vit_s_MK_NK.csv",
+        "-p",
+        "/home/makiyo/workspaces/fpga_qkv_scalesim/results_decode/01_decode_token_01/B0_current_hls/scalesim_output",
+        "-i",
+        "gemm",
+        "-s",
+        "N"
+      ],
+      "returncode": 0,
+      "stdout": "87495/201376 [00:12<00:00, 14498.77it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 188946/201376 [00:12<00:00, 14305.06it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 190377/201376 [00:12<00:00, 14133.88it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 191791/201376 [00:12<00:00, 13964.58it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 193188/201376 [00:12<00:00, 13809.89it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 194570/201376 [00:12<00:00, 13665.83it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 195937/201376 [00:12<00:00, 13538.87it/s]\n 98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 197291/201376 [00:12<00:00, 13417.88it/s]\n 99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 198890/201376 [00:13<00:00, 14168.49it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 200552/201376 [00:13<00:00, 14890.41it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 201376/201376 [00:13<00:00, 15242.50it/s]\nTotal cycles: 214930\nCompute cycles: 201375\nStall cycles: 0\nOverall utilization: 99.67%\nMapping efficiency: 100.00%\nAverage IFMAP SRAM BW: 0.997 words/cycle\nAverage Filter SRAM BW: 3.987 words/cycle\nAverage OFMAP SRAM BW: 0.010 words/cycle\nAverage IFMAP DRAM BW: 10.000 words/cycle\nAverage Filter DRAM BW: 9.999 words/cycle\nAverage OFMAP DRAM BW: 2.000 words/cycle\nSaving traces: Done!\n\nRunning Layer 1\n\n  0%|          | 0/28768 [00:00<?, ?it/s]\n  5%|\u258c         | 1518/28768 [00:00<00:01, 15175.64it/s]\n 11%|\u2588         | 3213/28768 [00:00<00:01, 16216.22it/s]\n 17%|\u2588\u258b        | 4905/28768 [00:00<00:01, 16534.15it/s]\n 23%|\u2588\u2588\u258e       | 6589/28768 [00:00<00:01, 16651.66it/s]\n 29%|\u2588\u2588\u258a       | 8265/28768 [00:00<00:01, 16688.93it/s]\n 35%|\u2588\u2588\u2588\u258d      | 9934/28768 [00:00<00:01, 16686.22it/s]\n 40%|\u2588\u2588\u2588\u2588      | 11603/28768 [00:00<00:01, 16620.76it/s]\n 46%|\u2588\u2588\u2588\u2588\u258c     | 13266/28768 [00:00<00:00, 16485.20it/s]\n 52%|\u2588\u2588\u2588\u2588\u2588\u258f    | 14915/28768 [00:00<00:00, 16284.22it/s]\n 58%|\u2588\u2588\u2588\u2588\u2588\u258a    | 16544/28768 [00:01<00:00, 16058.26it/s]\n 63%|\u2588\u2588\u2588\u2588\u2588\u2588\u258e   | 18151/28768 [00:01<00:00, 15812.72it/s]\n 69%|\u2588\u2588\u2588\u2588\u2588\u2588\u258a   | 19734/28768 [00:01<00:00, 15606.10it/s]\n 74%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d  | 21296/28768 [00:01<00:00, 15426.44it/s]\n 79%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589  | 22840/28768 [00:01<00:00, 15288.55it/s]\n 85%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d | 24370/28768 [00:01<00:00, 15197.85it/s]\n 90%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589 | 25890/28768 [00:01<00:00, 15067.24it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 27397/28768 [00:01<00:00, 14944.65it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 28768/28768 [00:01<00:00, 15704.52it/s]\nTotal cycles: 40299\nCompute cycles: 28767\nStall cycles: 0\nOverall utilization: 99.67%\nMapping efficiency: 100.00%\nAverage IFMAP SRAM BW: 0.997 words/cycle\nAverage Filter SRAM BW: 3.987 words/cycle\nAverage OFMAP SRAM BW: 0.010 words/cycle\nAverage IFMAP DRAM BW: 10.000 words/cycle\nAverage Filter DRAM BW: 10.000 words/cycle\nAverage OFMAP DRAM BW: 2.000 words/cycle\nSaving traces: Done!\n\nRunning Layer 2\n\n  0%|          | 0/28768 [00:00<?, ?it/s]\n  5%|\u258c         | 1547/28768 [00:00<00:01, 15461.43it/s]\n 11%|\u2588\u258f        | 3241/28768 [00:00<00:01, 16326.96it/s]\n 17%|\u2588\u258b        | 4922/28768 [00:00<00:01, 16545.37it/s]\n 23%|\u2588\u2588\u258e       | 6581/28768 [00:00<00:01, 16562.88it/s]\n 29%|\u2588\u2588\u258a       | 8238/28768 [00:00<00:01, 16528.16it/s]\n 34%|\u2588\u2588\u2588\u258d      | 9891/28768 [00:00<00:01, 16439.82it/s]\n 40%|\u2588\u2588\u2588\u2588      | 11536/28768 [00:00<00:01, 16354.65it/s]\n 46%|\u2588\u2588\u2588\u2588\u258c     | 13172/28768 [00:00<00:00, 16298.74it/s]\n 51%|\u2588\u2588\u2588\u2588\u2588\u258f    | 14802/28768 [00:00<00:00, 16219.08it/s]\n 57%|\u2588\u2588\u2588\u2588\u2588\u258b    | 16424/28768 [00:01<00:00, 16115.28it/s]\n 63%|\u2588\u2588\u2588\u2588\u2588\u2588\u258e   | 18036/28768 [00:01<00:00, 16014.23it/s]\n 68%|\u2588\u2588\u2588\u2588\u2588\u2588\u258a   | 19638/28768 [00:01<00:00, 15912.30it/s]\n 74%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d  | 21230/28768 [00:01<00:00, 15834.94it/s]\n 79%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589  | 22814/28768 [00:01<00:00, 15761.09it/s]\n 85%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d | 24391/28768 [00:01<00:00, 15685.98it/s]\n 90%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 | 25960/28768 [00:01<00:00, 15558.49it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 27516/28768 [00:01<00:00, 15445.06it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 28768/28768 [00:01<00:00, 15927.11it/s]\nTotal cycles: 40299\nCompute cycles: 28767\nStall cycles: 0\nOverall utilization: 99.67%\nMapping efficiency: 100.00%\nAverage IFMAP SRAM BW: 0.997 words/cycle\nAverage Filter SRAM BW: 3.987 words/cycle\nAverage OFMAP SRAM BW: 0.010 words/cycle\nAverage IFMAP DRAM BW: 10.000 words/cycle\nAverage Filter DRAM BW: 10.000 words/cycle\nAverage OFMAP DRAM BW: 2.000 words/cycle\nSaving traces: Done!\n************ SCALE SIM Run Complete ****************\n"
+    },
+    "01_decode_token_01/B1_packed_w4": {
+      "command": [
+        "/home/makiyo/tools/SCALE-Sim/.venv/bin/python",
+        "-m",
+        "scalesim.scale",
+        "-c",
+        "/home/makiyo/workspaces/fpga_qkv_scalesim/results_decode/01_decode_token_01/B1_packed_w4/scalesim.cfg",
+        "-t",
+        "/home/makiyo/workspaces/fpga_qkv_scalesim/results_decode/01_decode_token_01/qkv_topology.csv",
+        "-l",
+        "/home/makiyo/tools/SCALE-Sim/layouts/GEMM_mnk/vit_s_MK_NK.csv",
+        "-p",
+        "/home/makiyo/workspaces/fpga_qkv_scalesim/results_decode/01_decode_token_01/B1_packed_w4/scalesim_output",
+        "-i",
+        "gemm",
+        "-s",
+        "N"
+      ],
+      "returncode": 0,
+      "stdout": "528/201376 [00:11<00:00, 15183.64it/s]\n 94%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 189047/201376 [00:11<00:00, 15059.81it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 190554/201376 [00:12<00:00, 14888.79it/s]\n 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 192044/201376 [00:12<00:00, 14633.06it/s]\n 96%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c| 193508/201376 [00:12<00:00, 14463.22it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 194955/201376 [00:12<00:00, 14307.42it/s]\n 98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 196386/201376 [00:12<00:00, 14124.82it/s]\n 98%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a| 197799/201376 [00:12<00:00, 14056.29it/s]\n 99%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 199521/201376 [00:12<00:00, 14981.59it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2589| 201185/201376 [00:12<00:00, 15470.54it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 201376/201376 [00:12<00:00, 15753.33it/s]\nTotal cycles: 214706\nCompute cycles: 201375\nStall cycles: 0\nOverall utilization: 99.67%\nMapping efficiency: 100.00%\nAverage IFMAP SRAM BW: 0.997 words/cycle\nAverage Filter SRAM BW: 3.987 words/cycle\nAverage OFMAP SRAM BW: 0.010 words/cycle\nAverage IFMAP DRAM BW: 10.000 words/cycle\nAverage Filter DRAM BW: 9.999 words/cycle\nAverage OFMAP DRAM BW: 4.000 words/cycle\nSaving traces: Done!\n\nRunning Layer 1\n\n  0%|          | 0/28768 [00:00<?, ?it/s]\n  6%|\u258c         | 1585/28768 [00:00<00:01, 15847.26it/s]\n 12%|\u2588\u258f        | 3324/28768 [00:00<00:01, 16750.70it/s]\n 17%|\u2588\u258b        | 5033/28768 [00:00<00:01, 16902.36it/s]\n 23%|\u2588\u2588\u258e       | 6724/28768 [00:00<00:01, 16869.71it/s]\n 29%|\u2588\u2588\u2589       | 8411/28768 [00:00<00:01, 16806.29it/s]\n 35%|\u2588\u2588\u2588\u258c      | 10092/28768 [00:00<00:01, 16701.99it/s]\n 41%|\u2588\u2588\u2588\u2588      | 11763/28768 [00:00<00:01, 16626.75it/s]\n 47%|\u2588\u2588\u2588\u2588\u258b     | 13426/28768 [00:00<00:00, 16530.95it/s]\n 52%|\u2588\u2588\u2588\u2588\u2588\u258f    | 15080/28768 [00:00<00:00, 16416.98it/s]\n 58%|\u2588\u2588\u2588\u2588\u2588\u258a    | 16722/28768 [00:01<00:00, 16294.09it/s]\n 64%|\u2588\u2588\u2588\u2588\u2588\u2588\u258d   | 18352/28768 [00:01<00:00, 16178.75it/s]\n 69%|\u2588\u2588\u2588\u2588\u2588\u2588\u2589   | 19971/28768 [00:01<00:00, 16054.63it/s]\n 75%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 21577/28768 [00:01<00:00, 15904.05it/s]\n 81%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588  | 23168/28768 [00:01<00:00, 15796.93it/s]\n 86%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c | 24748/28768 [00:01<00:00, 15697.08it/s]\n 91%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 26318/28768 [00:01<00:00, 15583.29it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 27877/28768 [00:01<00:00, 15475.86it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 28768/28768 [00:01<00:00, 16085.51it/s]\nTotal cycles: 40267\nCompute cycles: 28767\nStall cycles: 0\nOverall utilization: 99.67%\nMapping efficiency: 100.00%\nAverage IFMAP SRAM BW: 0.997 words/cycle\nAverage Filter SRAM BW: 3.987 words/cycle\nAverage OFMAP SRAM BW: 0.010 words/cycle\nAverage IFMAP DRAM BW: 10.000 words/cycle\nAverage Filter DRAM BW: 10.000 words/cycle\nAverage OFMAP DRAM BW: 4.000 words/cycle\nSaving traces: Done!\n\nRunning Layer 2\n\n  0%|          | 0/28768 [00:00<?, ?it/s]\n  6%|\u258c         | 1588/28768 [00:00<00:01, 15873.62it/s]\n 11%|\u2588\u258f        | 3307/28768 [00:00<00:01, 16646.23it/s]\n 17%|\u2588\u258b        | 5027/28768 [00:00<00:01, 16898.81it/s]\n 23%|\u2588\u2588\u258e       | 6723/28768 [00:00<00:01, 16921.20it/s]\n 29%|\u2588\u2588\u2589       | 8420/28768 [00:00<00:01, 16936.84it/s]\n 35%|\u2588\u2588\u2588\u258c      | 10114/28768 [00:00<00:01, 16849.42it/s]\n 41%|\u2588\u2588\u2588\u2588      | 11800/28768 [00:00<00:01, 16710.64it/s]\n 47%|\u2588\u2588\u2588\u2588\u258b     | 13472/28768 [00:00<00:00, 16614.52it/s]\n 53%|\u2588\u2588\u2588\u2588\u2588\u258e    | 15134/28768 [00:00<00:00, 16535.77it/s]\n 58%|\u2588\u2588\u2588\u2588\u2588\u258a    | 16788/28768 [00:01<00:00, 16433.07it/s]\n 64%|\u2588\u2588\u2588\u2588\u2588\u2588\u258d   | 18432/28768 [00:01<00:00, 16350.90it/s]\n 70%|\u2588\u2588\u2588\u2588\u2588\u2588\u2589   | 20068/28768 [00:01<00:00, 16200.42it/s]\n 75%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c  | 21689/28768 [00:01<00:00, 16036.82it/s]\n 81%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588  | 23293/28768 [00:01<00:00, 15930.07it/s]\n 87%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b | 24887/28768 [00:01<00:00, 15839.55it/s]\n 92%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f| 26472/28768 [00:01<00:00, 15703.02it/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 28043/28768 [00:01<00:00, 15566.17it/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 28768/28768 [00:01<00:00, 16197.02it/s]\nTotal cycles: 40267\nCompute cycles: 28767\nStall cycles: 0\nOverall utilization: 99.67%\nMapping efficiency: 100.00%\nAverage IFMAP SRAM BW: 0.997 words/cycle\nAverage Filter SRAM BW: 3.987 words/cycle\nAverage OFMAP SRAM BW: 0.010 words/cycle\nAverage IFMAP DRAM BW: 10.000 words/cycle\nAverage Filter DRAM BW: 10.000 words/cycle\nAverage OFMAP DRAM BW: 4.000 words/cycle\nSaving traces: Done!\n************ SCALE SIM Run Complete ****************\n"
+    }
+  }
+}

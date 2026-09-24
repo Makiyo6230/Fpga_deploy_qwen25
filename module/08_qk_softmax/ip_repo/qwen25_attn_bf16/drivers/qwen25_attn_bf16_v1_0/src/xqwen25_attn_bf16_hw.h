@@ -58,6 +58,25 @@
 // 0x64 : Data signal of causal
 //        bit 31~0 - causal[31:0] (Read/Write)
 // 0x68 : reserved
+// 0x6c : Data signal of pl_k_cache
+//        bit 31~0 - pl_k_cache[31:0] (Read/Write)
+// 0x70 : Data signal of pl_k_cache
+//        bit 31~0 - pl_k_cache[63:32] (Read/Write)
+// 0x74 : reserved
+// 0x78 : Data signal of pl_v_cache
+//        bit 31~0 - pl_v_cache[31:0] (Read/Write)
+// 0x7c : Data signal of pl_v_cache
+//        bit 31~0 - pl_v_cache[63:32] (Read/Write)
+// 0x80 : reserved
+// 0x84 : Data signal of layer_id
+//        bit 31~0 - layer_id[31:0] (Read/Write)
+// 0x88 : reserved
+// 0x8c : Data signal of cache_stride
+//        bit 31~0 - cache_stride[31:0] (Read/Write)
+// 0x90 : reserved
+// 0x94 : Data signal of use_pl_kv
+//        bit 31~0 - use_pl_kv[31:0] (Read/Write)
+// 0x98 : reserved
 // (SC = Self Clear, COR = Clear on Read, TOW = Toggle on Write, COH = Clear on Handshake)
 
 #define XQWEN25_ATTN_BF16_CONTROL_ADDR_AP_CTRL           0x00
@@ -82,4 +101,14 @@
 #define XQWEN25_ATTN_BF16_CONTROL_BITS_CL_DATA           32
 #define XQWEN25_ATTN_BF16_CONTROL_ADDR_CAUSAL_DATA       0x64
 #define XQWEN25_ATTN_BF16_CONTROL_BITS_CAUSAL_DATA       32
+#define XQWEN25_ATTN_BF16_CONTROL_ADDR_PL_K_CACHE_DATA   0x6c
+#define XQWEN25_ATTN_BF16_CONTROL_BITS_PL_K_CACHE_DATA   64
+#define XQWEN25_ATTN_BF16_CONTROL_ADDR_PL_V_CACHE_DATA   0x78
+#define XQWEN25_ATTN_BF16_CONTROL_BITS_PL_V_CACHE_DATA   64
+#define XQWEN25_ATTN_BF16_CONTROL_ADDR_LAYER_ID_DATA     0x84
+#define XQWEN25_ATTN_BF16_CONTROL_BITS_LAYER_ID_DATA     32
+#define XQWEN25_ATTN_BF16_CONTROL_ADDR_CACHE_STRIDE_DATA 0x8c
+#define XQWEN25_ATTN_BF16_CONTROL_BITS_CACHE_STRIDE_DATA 32
+#define XQWEN25_ATTN_BF16_CONTROL_ADDR_USE_PL_KV_DATA    0x94
+#define XQWEN25_ATTN_BF16_CONTROL_BITS_USE_PL_KV_DATA    32
 

@@ -59,7 +59,7 @@ module qwen25_attn_bf16_qwen25_attn_bf16_Pipeline_write_W (
         m_axi_gmem4_BRESP,
         m_axi_gmem4_BID,
         m_axi_gmem4_BUSER,
-        sext_ln165,
+        sext_ln219,
         txcl,
         CL,
         w_local_0_address0,
@@ -309,199 +309,199 @@ output   m_axi_gmem4_BREADY;
 input  [1:0] m_axi_gmem4_BRESP;
 input  [0:0] m_axi_gmem4_BID;
 input  [0:0] m_axi_gmem4_BUSER;
-input  [62:0] sext_ln165;
+input  [62:0] sext_ln219;
 input  [30:0] txcl;
 input  [31:0] CL;
-output  [5:0] w_local_0_address0;
+output  [10:0] w_local_0_address0;
 output   w_local_0_ce0;
 input  [31:0] w_local_0_q0;
-output  [5:0] w_local_1_address0;
+output  [10:0] w_local_1_address0;
 output   w_local_1_ce0;
 input  [31:0] w_local_1_q0;
-output  [5:0] w_local_2_address0;
+output  [10:0] w_local_2_address0;
 output   w_local_2_ce0;
 input  [31:0] w_local_2_q0;
-output  [5:0] w_local_3_address0;
+output  [10:0] w_local_3_address0;
 output   w_local_3_ce0;
 input  [31:0] w_local_3_q0;
-output  [5:0] w_local_4_address0;
+output  [10:0] w_local_4_address0;
 output   w_local_4_ce0;
 input  [31:0] w_local_4_q0;
-output  [5:0] w_local_5_address0;
+output  [10:0] w_local_5_address0;
 output   w_local_5_ce0;
 input  [31:0] w_local_5_q0;
-output  [5:0] w_local_6_address0;
+output  [10:0] w_local_6_address0;
 output   w_local_6_ce0;
 input  [31:0] w_local_6_q0;
-output  [5:0] w_local_7_address0;
+output  [10:0] w_local_7_address0;
 output   w_local_7_ce0;
 input  [31:0] w_local_7_q0;
-output  [5:0] w_local_8_address0;
+output  [10:0] w_local_8_address0;
 output   w_local_8_ce0;
 input  [31:0] w_local_8_q0;
-output  [5:0] w_local_9_address0;
+output  [10:0] w_local_9_address0;
 output   w_local_9_ce0;
 input  [31:0] w_local_9_q0;
-output  [5:0] w_local_10_address0;
+output  [10:0] w_local_10_address0;
 output   w_local_10_ce0;
 input  [31:0] w_local_10_q0;
-output  [5:0] w_local_11_address0;
+output  [10:0] w_local_11_address0;
 output   w_local_11_ce0;
 input  [31:0] w_local_11_q0;
-output  [5:0] w_local_12_address0;
+output  [10:0] w_local_12_address0;
 output   w_local_12_ce0;
 input  [31:0] w_local_12_q0;
-output  [5:0] w_local_13_address0;
+output  [10:0] w_local_13_address0;
 output   w_local_13_ce0;
 input  [31:0] w_local_13_q0;
-output  [5:0] w_local_14_address0;
+output  [10:0] w_local_14_address0;
 output   w_local_14_ce0;
 input  [31:0] w_local_14_q0;
-output  [5:0] w_local_15_address0;
+output  [10:0] w_local_15_address0;
 output   w_local_15_ce0;
 input  [31:0] w_local_15_q0;
-output  [5:0] w_local_16_address0;
+output  [10:0] w_local_16_address0;
 output   w_local_16_ce0;
 input  [31:0] w_local_16_q0;
-output  [5:0] w_local_17_address0;
+output  [10:0] w_local_17_address0;
 output   w_local_17_ce0;
 input  [31:0] w_local_17_q0;
-output  [5:0] w_local_18_address0;
+output  [10:0] w_local_18_address0;
 output   w_local_18_ce0;
 input  [31:0] w_local_18_q0;
-output  [5:0] w_local_19_address0;
+output  [10:0] w_local_19_address0;
 output   w_local_19_ce0;
 input  [31:0] w_local_19_q0;
-output  [5:0] w_local_20_address0;
+output  [10:0] w_local_20_address0;
 output   w_local_20_ce0;
 input  [31:0] w_local_20_q0;
-output  [5:0] w_local_21_address0;
+output  [10:0] w_local_21_address0;
 output   w_local_21_ce0;
 input  [31:0] w_local_21_q0;
-output  [5:0] w_local_22_address0;
+output  [10:0] w_local_22_address0;
 output   w_local_22_ce0;
 input  [31:0] w_local_22_q0;
-output  [5:0] w_local_23_address0;
+output  [10:0] w_local_23_address0;
 output   w_local_23_ce0;
 input  [31:0] w_local_23_q0;
-output  [5:0] w_local_24_address0;
+output  [10:0] w_local_24_address0;
 output   w_local_24_ce0;
 input  [31:0] w_local_24_q0;
-output  [5:0] w_local_25_address0;
+output  [10:0] w_local_25_address0;
 output   w_local_25_ce0;
 input  [31:0] w_local_25_q0;
-output  [5:0] w_local_26_address0;
+output  [10:0] w_local_26_address0;
 output   w_local_26_ce0;
 input  [31:0] w_local_26_q0;
-output  [5:0] w_local_27_address0;
+output  [10:0] w_local_27_address0;
 output   w_local_27_ce0;
 input  [31:0] w_local_27_q0;
-output  [5:0] w_local_28_address0;
+output  [10:0] w_local_28_address0;
 output   w_local_28_ce0;
 input  [31:0] w_local_28_q0;
-output  [5:0] w_local_29_address0;
+output  [10:0] w_local_29_address0;
 output   w_local_29_ce0;
 input  [31:0] w_local_29_q0;
-output  [5:0] w_local_30_address0;
+output  [10:0] w_local_30_address0;
 output   w_local_30_ce0;
 input  [31:0] w_local_30_q0;
-output  [5:0] w_local_31_address0;
+output  [10:0] w_local_31_address0;
 output   w_local_31_ce0;
 input  [31:0] w_local_31_q0;
-output  [5:0] w_local_32_address0;
+output  [10:0] w_local_32_address0;
 output   w_local_32_ce0;
 input  [31:0] w_local_32_q0;
-output  [5:0] w_local_33_address0;
+output  [10:0] w_local_33_address0;
 output   w_local_33_ce0;
 input  [31:0] w_local_33_q0;
-output  [5:0] w_local_34_address0;
+output  [10:0] w_local_34_address0;
 output   w_local_34_ce0;
 input  [31:0] w_local_34_q0;
-output  [5:0] w_local_35_address0;
+output  [10:0] w_local_35_address0;
 output   w_local_35_ce0;
 input  [31:0] w_local_35_q0;
-output  [5:0] w_local_36_address0;
+output  [10:0] w_local_36_address0;
 output   w_local_36_ce0;
 input  [31:0] w_local_36_q0;
-output  [5:0] w_local_37_address0;
+output  [10:0] w_local_37_address0;
 output   w_local_37_ce0;
 input  [31:0] w_local_37_q0;
-output  [5:0] w_local_38_address0;
+output  [10:0] w_local_38_address0;
 output   w_local_38_ce0;
 input  [31:0] w_local_38_q0;
-output  [5:0] w_local_39_address0;
+output  [10:0] w_local_39_address0;
 output   w_local_39_ce0;
 input  [31:0] w_local_39_q0;
-output  [5:0] w_local_40_address0;
+output  [10:0] w_local_40_address0;
 output   w_local_40_ce0;
 input  [31:0] w_local_40_q0;
-output  [5:0] w_local_41_address0;
+output  [10:0] w_local_41_address0;
 output   w_local_41_ce0;
 input  [31:0] w_local_41_q0;
-output  [5:0] w_local_42_address0;
+output  [10:0] w_local_42_address0;
 output   w_local_42_ce0;
 input  [31:0] w_local_42_q0;
-output  [5:0] w_local_43_address0;
+output  [10:0] w_local_43_address0;
 output   w_local_43_ce0;
 input  [31:0] w_local_43_q0;
-output  [5:0] w_local_44_address0;
+output  [10:0] w_local_44_address0;
 output   w_local_44_ce0;
 input  [31:0] w_local_44_q0;
-output  [5:0] w_local_45_address0;
+output  [10:0] w_local_45_address0;
 output   w_local_45_ce0;
 input  [31:0] w_local_45_q0;
-output  [5:0] w_local_46_address0;
+output  [10:0] w_local_46_address0;
 output   w_local_46_ce0;
 input  [31:0] w_local_46_q0;
-output  [5:0] w_local_47_address0;
+output  [10:0] w_local_47_address0;
 output   w_local_47_ce0;
 input  [31:0] w_local_47_q0;
-output  [5:0] w_local_48_address0;
+output  [10:0] w_local_48_address0;
 output   w_local_48_ce0;
 input  [31:0] w_local_48_q0;
-output  [5:0] w_local_49_address0;
+output  [10:0] w_local_49_address0;
 output   w_local_49_ce0;
 input  [31:0] w_local_49_q0;
-output  [5:0] w_local_50_address0;
+output  [10:0] w_local_50_address0;
 output   w_local_50_ce0;
 input  [31:0] w_local_50_q0;
-output  [5:0] w_local_51_address0;
+output  [10:0] w_local_51_address0;
 output   w_local_51_ce0;
 input  [31:0] w_local_51_q0;
-output  [5:0] w_local_52_address0;
+output  [10:0] w_local_52_address0;
 output   w_local_52_ce0;
 input  [31:0] w_local_52_q0;
-output  [5:0] w_local_53_address0;
+output  [10:0] w_local_53_address0;
 output   w_local_53_ce0;
 input  [31:0] w_local_53_q0;
-output  [5:0] w_local_54_address0;
+output  [10:0] w_local_54_address0;
 output   w_local_54_ce0;
 input  [31:0] w_local_54_q0;
-output  [5:0] w_local_55_address0;
+output  [10:0] w_local_55_address0;
 output   w_local_55_ce0;
 input  [31:0] w_local_55_q0;
-output  [5:0] w_local_56_address0;
+output  [10:0] w_local_56_address0;
 output   w_local_56_ce0;
 input  [31:0] w_local_56_q0;
-output  [5:0] w_local_57_address0;
+output  [10:0] w_local_57_address0;
 output   w_local_57_ce0;
 input  [31:0] w_local_57_q0;
-output  [5:0] w_local_58_address0;
+output  [10:0] w_local_58_address0;
 output   w_local_58_ce0;
 input  [31:0] w_local_58_q0;
-output  [5:0] w_local_59_address0;
+output  [10:0] w_local_59_address0;
 output   w_local_59_ce0;
 input  [31:0] w_local_59_q0;
-output  [5:0] w_local_60_address0;
+output  [10:0] w_local_60_address0;
 output   w_local_60_ce0;
 input  [31:0] w_local_60_q0;
-output  [5:0] w_local_61_address0;
+output  [10:0] w_local_61_address0;
 output   w_local_61_ce0;
 input  [31:0] w_local_61_q0;
-output  [5:0] w_local_62_address0;
+output  [10:0] w_local_62_address0;
 output   w_local_62_ce0;
 input  [31:0] w_local_62_q0;
-output  [5:0] w_local_63_address0;
+output  [10:0] w_local_63_address0;
 output   w_local_63_ce0;
 input  [31:0] w_local_63_q0;
 
@@ -584,39 +584,39 @@ wire    ap_block_state2_pp0_stage0_iter1;
 wire    ap_block_state3_pp0_stage0_iter2;
 wire    ap_block_state4_pp0_stage0_iter3;
 reg    ap_block_pp0_stage0_subdone;
-wire   [0:0] icmp_ln165_fu_1109_p2;
+wire   [0:0] icmp_ln219_fu_1107_p2;
 reg    ap_condition_exit_pp0_iter1_stage0;
 wire    ap_loop_exit_ready;
 reg    ap_ready_int;
 reg    gmem4_blk_n_W;
 wire    ap_block_pp0_stage0;
 reg    ap_block_pp0_stage0_11001;
-wire   [5:0] trunc_ln173_1_fu_1169_p1;
-reg   [5:0] trunc_ln173_1_reg_1496;
-reg   [15:0] trunc_ln9_reg_1821;
-wire   [63:0] zext_ln173_1_fu_1189_p1;
+wire   [5:0] trunc_ln227_1_fu_1167_p1;
+reg   [5:0] trunc_ln227_1_reg_1494;
+reg   [15:0] trunc_ln_reg_1819;
+wire   [63:0] zext_ln227_1_fu_1187_p1;
 wire    ap_block_pp0_stage0_01001;
-reg   [31:0] it_fu_212;
-wire   [31:0] it_1_fu_1137_p3;
+reg   [31:0] it_fu_210;
+wire   [31:0] it_1_fu_1135_p3;
 wire    ap_loop_init;
-reg   [31:0] ic_fu_216;
-wire   [31:0] ic_2_fu_1257_p2;
-reg   [30:0] itr_2_fu_220;
-wire   [30:0] add_ln165_fu_1114_p2;
-wire   [0:0] icmp_ln168_fu_1126_p2;
-wire   [31:0] add_ln171_fu_1131_p2;
-wire   [31:0] ic_1_fu_1145_p3;
-wire   [5:0] trunc_ln173_fu_1157_p1;
-wire   [11:0] shl_ln4_fu_1161_p3;
-wire   [11:0] trunc_ln165_fu_1153_p1;
-wire   [11:0] add_ln173_fu_1173_p2;
-wire   [5:0] lshr_ln4_fu_1179_p4;
-wire   [31:0] value_fu_1281_p65;
-wire   [31:0] value_fu_1281_p66;
-wire   [31:0] bitcast_ln27_fu_1415_p1;
-wire   [0:0] lsb_fu_1419_p3;
-wire   [31:0] select_ln28_fu_1427_p3;
-wire   [31:0] rounded_fu_1435_p2;
+reg   [31:0] ic_fu_214;
+wire   [31:0] ic_2_fu_1255_p2;
+reg   [30:0] itr_3_fu_218;
+wire   [30:0] add_ln219_fu_1112_p2;
+wire   [0:0] icmp_ln222_fu_1124_p2;
+wire   [31:0] add_ln225_fu_1129_p2;
+wire   [31:0] ic_1_fu_1143_p3;
+wire   [5:0] trunc_ln227_fu_1155_p1;
+wire   [16:0] shl_ln6_fu_1159_p3;
+wire   [16:0] trunc_ln219_fu_1151_p1;
+wire   [16:0] add_ln227_fu_1171_p2;
+wire   [10:0] lshr_ln6_fu_1177_p4;
+wire   [31:0] value_fu_1279_p65;
+wire   [31:0] value_fu_1279_p66;
+wire   [31:0] bitcast_ln27_fu_1413_p1;
+wire   [0:0] lsb_fu_1417_p3;
+wire   [31:0] select_ln28_fu_1425_p3;
+wire   [31:0] rounded_fu_1433_p2;
 reg    ap_done_reg;
 wire    ap_continue_int;
 reg    ap_done_int;
@@ -704,7 +704,7 @@ qwen25_attn_bf16_mux_6432_32_1_1 #(
     .din63_WIDTH( 32 ),
     .din64_WIDTH( 32 ),
     .dout_WIDTH( 32 ))
-mux_6432_32_1_1_U1067(
+mux_6432_32_1_1_U1073(
     .din0(w_local_0_q0),
     .din1(w_local_1_q0),
     .din2(w_local_2_q0),
@@ -769,8 +769,8 @@ mux_6432_32_1_1_U1067(
     .din61(w_local_61_q0),
     .din62(w_local_62_q0),
     .din63(w_local_63_q0),
-    .din64(value_fu_1281_p65),
-    .dout(value_fu_1281_p66)
+    .din64(value_fu_1279_p65),
+    .dout(value_fu_1279_p66)
 );
 
 qwen25_attn_bf16_flow_control_loop_pipe_sequential_init flow_control_loop_pipe_sequential_init_U(
@@ -845,9 +845,9 @@ end
 always @ (posedge ap_clk) begin
     if (((1'b0 == ap_block_pp0_stage0_11001) & (1'b1 == ap_CS_fsm_pp0_stage0))) begin
         if ((ap_loop_init == 1'b1)) begin
-            ic_fu_216 <= 32'd0;
-        end else if (((ap_enable_reg_pp0_iter1 == 1'b1) & (icmp_ln165_fu_1109_p2 == 1'd0))) begin
-            ic_fu_216 <= ic_2_fu_1257_p2;
+            ic_fu_214 <= 32'd0;
+        end else if (((ap_enable_reg_pp0_iter1 == 1'b1) & (icmp_ln219_fu_1107_p2 == 1'd0))) begin
+            ic_fu_214 <= ic_2_fu_1255_p2;
         end
     end
 end
@@ -855,9 +855,9 @@ end
 always @ (posedge ap_clk) begin
     if (((1'b0 == ap_block_pp0_stage0_11001) & (1'b1 == ap_CS_fsm_pp0_stage0))) begin
         if ((ap_loop_init == 1'b1)) begin
-            it_fu_212 <= 32'd0;
-        end else if (((ap_enable_reg_pp0_iter1 == 1'b1) & (icmp_ln165_fu_1109_p2 == 1'd0))) begin
-            it_fu_212 <= it_1_fu_1137_p3;
+            it_fu_210 <= 32'd0;
+        end else if (((ap_enable_reg_pp0_iter1 == 1'b1) & (icmp_ln219_fu_1107_p2 == 1'd0))) begin
+            it_fu_210 <= it_1_fu_1135_p3;
         end
     end
 end
@@ -865,9 +865,9 @@ end
 always @ (posedge ap_clk) begin
     if (((1'b0 == ap_block_pp0_stage0_11001) & (1'b1 == ap_CS_fsm_pp0_stage0))) begin
         if ((ap_loop_init == 1'b1)) begin
-            itr_2_fu_220 <= 31'd0;
-        end else if (((ap_enable_reg_pp0_iter1 == 1'b1) & (icmp_ln165_fu_1109_p2 == 1'd0))) begin
-            itr_2_fu_220 <= add_ln165_fu_1114_p2;
+            itr_3_fu_218 <= 31'd0;
+        end else if (((ap_enable_reg_pp0_iter1 == 1'b1) & (icmp_ln219_fu_1107_p2 == 1'd0))) begin
+            itr_3_fu_218 <= add_ln219_fu_1112_p2;
         end
     end
 end
@@ -879,19 +879,19 @@ always @ (posedge ap_clk) begin
 end
 
 always @ (posedge ap_clk) begin
-    if (((1'b0 == ap_block_pp0_stage0_11001) & (1'b1 == ap_CS_fsm_pp0_stage0) & (icmp_ln165_fu_1109_p2 == 1'd0))) begin
-        trunc_ln173_1_reg_1496 <= trunc_ln173_1_fu_1169_p1;
+    if (((1'b0 == ap_block_pp0_stage0_11001) & (1'b1 == ap_CS_fsm_pp0_stage0) & (icmp_ln219_fu_1107_p2 == 1'd0))) begin
+        trunc_ln227_1_reg_1494 <= trunc_ln227_1_fu_1167_p1;
     end
 end
 
 always @ (posedge ap_clk) begin
     if ((1'b0 == ap_block_pp0_stage0_11001)) begin
-        trunc_ln9_reg_1821 <= {{rounded_fu_1435_p2[31:16]}};
+        trunc_ln_reg_1819 <= {{rounded_fu_1433_p2[31:16]}};
     end
 end
 
 always @ (*) begin
-    if (((1'b0 == ap_block_pp0_stage0_subdone) & (ap_enable_reg_pp0_iter1 == 1'b1) & (1'b1 == ap_CS_fsm_pp0_stage0) & (icmp_ln165_fu_1109_p2 == 1'd1))) begin
+    if (((1'b0 == ap_block_pp0_stage0_subdone) & (ap_enable_reg_pp0_iter1 == 1'b1) & (1'b1 == ap_CS_fsm_pp0_stage0) & (icmp_ln219_fu_1107_p2 == 1'd1))) begin
         ap_condition_exit_pp0_iter1_stage0 = 1'b1;
     end else begin
         ap_condition_exit_pp0_iter1_stage0 = 1'b0;
@@ -1469,11 +1469,11 @@ always @ (*) begin
     endcase
 end
 
-assign add_ln165_fu_1114_p2 = (itr_2_fu_220 + 31'd1);
+assign add_ln219_fu_1112_p2 = (itr_3_fu_218 + 31'd1);
 
-assign add_ln171_fu_1131_p2 = (it_fu_212 + 32'd1);
+assign add_ln225_fu_1129_p2 = (it_fu_210 + 32'd1);
 
-assign add_ln173_fu_1173_p2 = (shl_ln4_fu_1161_p3 + trunc_ln165_fu_1153_p1);
+assign add_ln227_fu_1171_p2 = (shl_ln6_fu_1159_p3 + trunc_ln219_fu_1151_p1);
 
 assign ap_CS_fsm_pp0_stage0 = ap_CS_fsm[32'd0];
 
@@ -1503,21 +1503,21 @@ assign ap_enable_reg_pp0_iter0 = ap_start_int;
 
 assign ap_loop_exit_ready = ap_condition_exit_pp0_iter1_stage0;
 
-assign bitcast_ln27_fu_1415_p1 = value_fu_1281_p66;
+assign bitcast_ln27_fu_1413_p1 = value_fu_1279_p66;
 
-assign ic_1_fu_1145_p3 = ((icmp_ln168_fu_1126_p2[0:0] == 1'b1) ? 32'd0 : ic_fu_216);
+assign ic_1_fu_1143_p3 = ((icmp_ln222_fu_1124_p2[0:0] == 1'b1) ? 32'd0 : ic_fu_214);
 
-assign ic_2_fu_1257_p2 = (ic_1_fu_1145_p3 + 32'd1);
+assign ic_2_fu_1255_p2 = (ic_1_fu_1143_p3 + 32'd1);
 
-assign icmp_ln165_fu_1109_p2 = ((itr_2_fu_220 == txcl) ? 1'b1 : 1'b0);
+assign icmp_ln219_fu_1107_p2 = ((itr_3_fu_218 == txcl) ? 1'b1 : 1'b0);
 
-assign icmp_ln168_fu_1126_p2 = ((ic_fu_216 == CL) ? 1'b1 : 1'b0);
+assign icmp_ln222_fu_1124_p2 = ((ic_fu_214 == CL) ? 1'b1 : 1'b0);
 
-assign it_1_fu_1137_p3 = ((icmp_ln168_fu_1126_p2[0:0] == 1'b1) ? add_ln171_fu_1131_p2 : it_fu_212);
+assign it_1_fu_1135_p3 = ((icmp_ln222_fu_1124_p2[0:0] == 1'b1) ? add_ln225_fu_1129_p2 : it_fu_210);
 
-assign lsb_fu_1419_p3 = bitcast_ln27_fu_1415_p1[32'd16];
+assign lsb_fu_1417_p3 = bitcast_ln27_fu_1413_p1[32'd16];
 
-assign lshr_ln4_fu_1179_p4 = {{add_ln173_fu_1173_p2[11:6]}};
+assign lshr_ln6_fu_1177_p4 = {{add_ln227_fu_1171_p2[16:6]}};
 
 assign m_axi_gmem4_ARADDR = 64'd0;
 
@@ -1571,7 +1571,7 @@ assign m_axi_gmem4_BREADY = 1'b0;
 
 assign m_axi_gmem4_RREADY = 1'b0;
 
-assign m_axi_gmem4_WDATA = trunc_ln9_reg_1821;
+assign m_axi_gmem4_WDATA = trunc_ln_reg_1819;
 
 assign m_axi_gmem4_WID = 1'd0;
 
@@ -1581,148 +1581,148 @@ assign m_axi_gmem4_WSTRB = 2'd3;
 
 assign m_axi_gmem4_WUSER = 1'd0;
 
-assign rounded_fu_1435_p2 = (select_ln28_fu_1427_p3 + bitcast_ln27_fu_1415_p1);
+assign rounded_fu_1433_p2 = (select_ln28_fu_1425_p3 + bitcast_ln27_fu_1413_p1);
 
-assign select_ln28_fu_1427_p3 = ((lsb_fu_1419_p3[0:0] == 1'b1) ? 32'd32768 : 32'd32767);
+assign select_ln28_fu_1425_p3 = ((lsb_fu_1417_p3[0:0] == 1'b1) ? 32'd32768 : 32'd32767);
 
-assign shl_ln4_fu_1161_p3 = {{trunc_ln173_fu_1157_p1}, {6'd0}};
+assign shl_ln6_fu_1159_p3 = {{trunc_ln227_fu_1155_p1}, {11'd0}};
 
-assign trunc_ln165_fu_1153_p1 = ic_1_fu_1145_p3[11:0];
+assign trunc_ln219_fu_1151_p1 = ic_1_fu_1143_p3[16:0];
 
-assign trunc_ln173_1_fu_1169_p1 = ic_1_fu_1145_p3[5:0];
+assign trunc_ln227_1_fu_1167_p1 = ic_1_fu_1143_p3[5:0];
 
-assign trunc_ln173_fu_1157_p1 = it_1_fu_1137_p3[5:0];
+assign trunc_ln227_fu_1155_p1 = it_1_fu_1135_p3[5:0];
 
-assign value_fu_1281_p65 = trunc_ln173_1_reg_1496;
+assign value_fu_1279_p65 = trunc_ln227_1_reg_1494;
 
-assign w_local_0_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_0_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_10_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_10_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_11_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_11_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_12_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_12_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_13_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_13_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_14_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_14_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_15_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_15_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_16_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_16_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_17_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_17_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_18_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_18_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_19_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_19_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_1_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_1_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_20_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_20_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_21_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_21_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_22_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_22_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_23_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_23_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_24_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_24_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_25_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_25_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_26_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_26_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_27_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_27_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_28_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_28_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_29_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_29_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_2_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_2_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_30_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_30_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_31_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_31_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_32_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_32_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_33_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_33_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_34_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_34_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_35_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_35_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_36_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_36_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_37_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_37_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_38_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_38_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_39_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_39_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_3_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_3_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_40_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_40_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_41_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_41_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_42_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_42_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_43_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_43_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_44_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_44_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_45_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_45_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_46_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_46_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_47_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_47_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_48_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_48_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_49_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_49_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_4_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_4_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_50_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_50_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_51_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_51_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_52_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_52_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_53_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_53_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_54_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_54_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_55_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_55_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_56_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_56_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_57_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_57_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_58_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_58_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_59_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_59_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_5_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_5_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_60_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_60_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_61_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_61_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_62_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_62_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_63_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_63_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_6_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_6_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_7_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_7_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_8_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_8_address0 = zext_ln227_1_fu_1187_p1;
 
-assign w_local_9_address0 = zext_ln173_1_fu_1189_p1;
+assign w_local_9_address0 = zext_ln227_1_fu_1187_p1;
 
-assign zext_ln173_1_fu_1189_p1 = lshr_ln4_fu_1179_p4;
+assign zext_ln227_1_fu_1187_p1 = lshr_ln6_fu_1177_p4;
 
 endmodule //qwen25_attn_bf16_qwen25_attn_bf16_Pipeline_write_W

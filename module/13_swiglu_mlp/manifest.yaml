@@ -7,12 +7,30 @@ module:
     decode: true
 
 hls:
+  available: true
+  project_name: swiglu_mlp_prj
+  solution_name: solution1
   top_function: swiglu_mlp
   source_files:
     - hls/src/swiglu_mlp.cpp
     - hls/src/swiglu_mlp.h
     - hls/src/silu_lut.h
+  testbench: hls/tb/swiglu_mlp_tb.cpp
   ip_repository: ip_repo/swiglu_mlp/
+  tool_version: Vitis_HLS_2021.1
+  target_part: xczu9eg-ffvb1156-2-i
+  clock_period_ns: 10
+  ip_version: 1.0
+  vlnv: xilinx.com:hls:swiglu_mlp:1.0
+  run_defaults:
+    csim: true
+    csynth: true
+    cosim: false
+    export_ip: false
+  export:
+    format: ip_catalog
+    rtl: verilog
+    output_repository: ip_repo/swiglu_mlp/
 
 interfaces:
   control: s_axi_control

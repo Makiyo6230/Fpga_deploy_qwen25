@@ -1,0 +1,29 @@
+module:
+  name: silu_optional
+  qwen_stage: "13"
+  owner: implementation-team
+  status: placeholder-folded-into-swiglu
+  supports:
+    prefill: false
+    decode: false
+
+hls:
+  available: false
+  reason: "Standalone SiLU HLS is not used; SiLU is implemented inside swiglu_mlp."
+  top_function: null
+  source_files: []
+  testbench: null
+  ip_repository: null
+  tool_version: Vitis_HLS_2021.1
+  target_part: xczu9eg-ffvb1156-2-i
+  run_defaults:
+    csim: false
+    csynth: false
+    cosim: false
+    export_ip: false
+
+implementation:
+  current_board_path: ../13_swiglu_mlp
+
+reports:
+  notes: README.md

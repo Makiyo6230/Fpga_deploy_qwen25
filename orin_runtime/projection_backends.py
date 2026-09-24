@@ -8,6 +8,9 @@ import torch
 try:
     from .fpga_runtime_client import FpgaRuntimeClient
     from .protocol import (
+        FpgaOpcode,
+        FpgaStatus,
+        make_sd_weight_flags,
         pack_add_payload,
         pack_attention_out_proj_payload,
         pack_qkv_projection_payload,
@@ -16,6 +19,9 @@ try:
 except ImportError:
     from fpga_runtime_client import FpgaRuntimeClient
     from protocol import (
+        FpgaOpcode,
+        FpgaStatus,
+        make_sd_weight_flags,
         pack_add_payload,
         pack_attention_out_proj_payload,
         pack_qkv_projection_payload,
@@ -66,6 +72,7 @@ class FpgaQkvProjectionBackend:
         num_kv_heads: int = 2,
         head_dim: int = 64,
         max_rows: int = 36,
+        use_sd_weight: bool = False,
     ) -> None:
         self.client = FpgaRuntimeClient(host, port, timeout)
         self.hidden_size = hidden_size
@@ -73,6 +80,7 @@ class FpgaQkvProjectionBackend:
         self.num_kv_heads = num_kv_heads
         self.head_dim = head_dim
         self.max_rows = max_rows
+        self.use_sd_weight = use_sd_weight
         self.summary = FpgaProjectionSummary()
 
     def __call__(
@@ -85,6 +93,7 @@ class FpgaQkvProjectionBackend:
         k_bias: torch.Tensor | None,
         v_bias: torch.Tensor | None,
         shape: object,
+        layer_index: int | None = None,
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         if hidden_states.ndim != 3 or hidden_states.shape[0] != 1 or hidden_states.shape[-1] != self.hidden_size:
             raise ValueError(f"QKV FPGA path expects [1,T,{self.hidden_size}], got {tuple(hidden_states.shape)}")
@@ -99,12 +108,22 @@ class FpgaQkvProjectionBackend:
         v_bias = zero_kv if v_bias is None else v_bias
 
         x_payload = _tensor_to_bf16_le_bytes(hidden_states)
-        wq_payload = _tensor_to_bf16_le_bytes(q_weight)
-        wk_payload = _tensor_to_bf16_le_bytes(k_weight)
-        wv_payload = _tensor_to_bf16_le_bytes(v_weight)
-        bq_payload = _tensor_to_bf16_le_bytes(q_bias)
-        bk_payload = _tensor_to_bf16_le_bytes(k_bias)
-        bv_payload = _tensor_to_bf16_le_bytes(v_bias)
+        flags = 0
+        if self.use_sd_weight and layer_index is not None:
+            flags = make_sd_weight_flags(layer_index)
+            wq_payload = b""
+            wk_payload = b""
+            wv_payload = b""
+            bq_payload = b""
+            bk_payload = b""
+            bv_payload = b""
+        else:
+            wq_payload = _tensor_to_bf16_le_bytes(q_weight)
+            wk_payload = _tensor_to_bf16_le_bytes(k_weight)
+            wv_payload = _tensor_to_bf16_le_bytes(v_weight)
+            bq_payload = _tensor_to_bf16_le_bytes(q_bias)
+            bk_payload = _tensor_to_bf16_le_bytes(k_bias)
+            bv_payload = _tensor_to_bf16_le_bytes(v_bias)
         payload = pack_qkv_projection_payload(
             row_count,
             self.hidden_size,
@@ -119,7 +138,11 @@ class FpgaQkvProjectionBackend:
             bk_payload,
             bv_payload,
         )
-        response = unpack_qkv_projection_response_payload(self.client.run_qkv_projection_raw(payload))
+        raw_response = self.client.request(FpgaOpcode.RUN_QKV_PROJECTION, payload, flags=flags)
+        if raw_response.status != FpgaStatus.OK:
+            message = raw_response.payload.decode("utf-8", errors="replace") if raw_response.payload else raw_response.status.name
+            raise RuntimeError(f"FPGA QKV projection failed: {message}")
+        response = unpack_qkv_projection_response_payload(raw_response.payload)
         query_2d = _bf16_bytes_to_tensor(response.q_payload, (1, row_count, self.hidden_size), hidden_states.device, hidden_states.dtype)
         key_2d = _bf16_bytes_to_tensor(
             response.k_payload,
@@ -151,19 +174,35 @@ class FpgaQkvProjectionBackend:
             "num_kv_heads": self.num_kv_heads,
             "head_dim": self.head_dim,
             "max_rows": self.max_rows,
+            "use_sd_weight": self.use_sd_weight,
             "wire_dtype": "bf16_le",
             "transport": self.client.summary(),
         }
 
 
 class FpgaAttentionOutProjBackend:
-    def __init__(self, host: str, port: int, timeout: float, hidden_size: int = 896, max_rows: int = 36) -> None:
+    def __init__(
+        self,
+        host: str,
+        port: int,
+        timeout: float,
+        hidden_size: int = 896,
+        max_rows: int = 36,
+        use_sd_weight: bool = False,
+    ) -> None:
         self.client = FpgaRuntimeClient(host, port, timeout)
         self.hidden_size = hidden_size
         self.max_rows = max_rows
+        self.use_sd_weight = use_sd_weight
         self.summary = FpgaProjectionSummary()
 
-    def __call__(self, context: torch.Tensor, weight: torch.Tensor, bias: torch.Tensor | None) -> torch.Tensor:
+    def __call__(
+        self,
+        context: torch.Tensor,
+        weight: torch.Tensor,
+        bias: torch.Tensor | None,
+        layer_index: int | None = None,
+    ) -> torch.Tensor:
         if context.ndim != 4 or context.shape[0] != 1:
             raise ValueError(f"Attention out FPGA path expects [1,H,T,D], got {tuple(context.shape)}")
         batch_size, num_heads, row_count, head_dim = context.shape
@@ -171,9 +210,18 @@ class FpgaAttentionOutProjBackend:
         if x.shape[-1] != self.hidden_size or row_count <= 0 or row_count > self.max_rows:
             raise ValueError(f"Attention out FPGA shape mismatch: {tuple(x.shape)}")
         x_payload = _tensor_to_bf16_le_bytes(x)
-        weight_payload = _tensor_to_bf16_le_bytes(weight)
+        flags = 0
+        if self.use_sd_weight and layer_index is not None:
+            flags = make_sd_weight_flags(layer_index)
+            weight_payload = b""
+        else:
+            weight_payload = _tensor_to_bf16_le_bytes(weight)
         payload = pack_attention_out_proj_payload(row_count, self.hidden_size, x_payload, weight_payload)
-        response = self.client.run_attention_out_proj_raw(payload)
+        raw_response = self.client.request(FpgaOpcode.RUN_ATTENTION_OUT_PROJ, payload, flags=flags)
+        if raw_response.status != FpgaStatus.OK:
+            message = raw_response.payload.decode("utf-8", errors="replace") if raw_response.payload else raw_response.status.name
+            raise RuntimeError(f"FPGA attention output projection failed: {message}")
+        response = raw_response.payload
         output = _bf16_bytes_to_tensor(response, tuple(x.shape), context.device, context.dtype)
         if bias is not None:
             output = output + bias.to(device=output.device, dtype=output.dtype)
@@ -194,6 +242,7 @@ class FpgaAttentionOutProjBackend:
             **self.summary.__dict__,
             "hidden_size": self.hidden_size,
             "max_rows": self.max_rows,
+            "use_sd_weight": self.use_sd_weight,
             "wire_dtype": "bf16_le",
             "transport": self.client.summary(),
         }

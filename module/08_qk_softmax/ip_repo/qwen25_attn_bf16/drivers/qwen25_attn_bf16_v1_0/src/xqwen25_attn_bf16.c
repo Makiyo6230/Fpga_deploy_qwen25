@@ -236,6 +236,95 @@ u32 XQwen25_attn_bf16_Get_causal(XQwen25_attn_bf16 *InstancePtr) {
     return Data;
 }
 
+void XQwen25_attn_bf16_Set_pl_k_cache(XQwen25_attn_bf16 *InstancePtr, u64 Data) {
+    Xil_AssertVoid(InstancePtr != NULL);
+    Xil_AssertVoid(InstancePtr->IsReady == XIL_COMPONENT_IS_READY);
+
+    XQwen25_attn_bf16_WriteReg(InstancePtr->Control_BaseAddress, XQWEN25_ATTN_BF16_CONTROL_ADDR_PL_K_CACHE_DATA, (u32)(Data));
+    XQwen25_attn_bf16_WriteReg(InstancePtr->Control_BaseAddress, XQWEN25_ATTN_BF16_CONTROL_ADDR_PL_K_CACHE_DATA + 4, (u32)(Data >> 32));
+}
+
+u64 XQwen25_attn_bf16_Get_pl_k_cache(XQwen25_attn_bf16 *InstancePtr) {
+    u64 Data;
+
+    Xil_AssertNonvoid(InstancePtr != NULL);
+    Xil_AssertNonvoid(InstancePtr->IsReady == XIL_COMPONENT_IS_READY);
+
+    Data = XQwen25_attn_bf16_ReadReg(InstancePtr->Control_BaseAddress, XQWEN25_ATTN_BF16_CONTROL_ADDR_PL_K_CACHE_DATA);
+    Data += (u64)XQwen25_attn_bf16_ReadReg(InstancePtr->Control_BaseAddress, XQWEN25_ATTN_BF16_CONTROL_ADDR_PL_K_CACHE_DATA + 4) << 32;
+    return Data;
+}
+
+void XQwen25_attn_bf16_Set_pl_v_cache(XQwen25_attn_bf16 *InstancePtr, u64 Data) {
+    Xil_AssertVoid(InstancePtr != NULL);
+    Xil_AssertVoid(InstancePtr->IsReady == XIL_COMPONENT_IS_READY);
+
+    XQwen25_attn_bf16_WriteReg(InstancePtr->Control_BaseAddress, XQWEN25_ATTN_BF16_CONTROL_ADDR_PL_V_CACHE_DATA, (u32)(Data));
+    XQwen25_attn_bf16_WriteReg(InstancePtr->Control_BaseAddress, XQWEN25_ATTN_BF16_CONTROL_ADDR_PL_V_CACHE_DATA + 4, (u32)(Data >> 32));
+}
+
+u64 XQwen25_attn_bf16_Get_pl_v_cache(XQwen25_attn_bf16 *InstancePtr) {
+    u64 Data;
+
+    Xil_AssertNonvoid(InstancePtr != NULL);
+    Xil_AssertNonvoid(InstancePtr->IsReady == XIL_COMPONENT_IS_READY);
+
+    Data = XQwen25_attn_bf16_ReadReg(InstancePtr->Control_BaseAddress, XQWEN25_ATTN_BF16_CONTROL_ADDR_PL_V_CACHE_DATA);
+    Data += (u64)XQwen25_attn_bf16_ReadReg(InstancePtr->Control_BaseAddress, XQWEN25_ATTN_BF16_CONTROL_ADDR_PL_V_CACHE_DATA + 4) << 32;
+    return Data;
+}
+
+void XQwen25_attn_bf16_Set_layer_id(XQwen25_attn_bf16 *InstancePtr, u32 Data) {
+    Xil_AssertVoid(InstancePtr != NULL);
+    Xil_AssertVoid(InstancePtr->IsReady == XIL_COMPONENT_IS_READY);
+
+    XQwen25_attn_bf16_WriteReg(InstancePtr->Control_BaseAddress, XQWEN25_ATTN_BF16_CONTROL_ADDR_LAYER_ID_DATA, Data);
+}
+
+u32 XQwen25_attn_bf16_Get_layer_id(XQwen25_attn_bf16 *InstancePtr) {
+    u32 Data;
+
+    Xil_AssertNonvoid(InstancePtr != NULL);
+    Xil_AssertNonvoid(InstancePtr->IsReady == XIL_COMPONENT_IS_READY);
+
+    Data = XQwen25_attn_bf16_ReadReg(InstancePtr->Control_BaseAddress, XQWEN25_ATTN_BF16_CONTROL_ADDR_LAYER_ID_DATA);
+    return Data;
+}
+
+void XQwen25_attn_bf16_Set_cache_stride(XQwen25_attn_bf16 *InstancePtr, u32 Data) {
+    Xil_AssertVoid(InstancePtr != NULL);
+    Xil_AssertVoid(InstancePtr->IsReady == XIL_COMPONENT_IS_READY);
+
+    XQwen25_attn_bf16_WriteReg(InstancePtr->Control_BaseAddress, XQWEN25_ATTN_BF16_CONTROL_ADDR_CACHE_STRIDE_DATA, Data);
+}
+
+u32 XQwen25_attn_bf16_Get_cache_stride(XQwen25_attn_bf16 *InstancePtr) {
+    u32 Data;
+
+    Xil_AssertNonvoid(InstancePtr != NULL);
+    Xil_AssertNonvoid(InstancePtr->IsReady == XIL_COMPONENT_IS_READY);
+
+    Data = XQwen25_attn_bf16_ReadReg(InstancePtr->Control_BaseAddress, XQWEN25_ATTN_BF16_CONTROL_ADDR_CACHE_STRIDE_DATA);
+    return Data;
+}
+
+void XQwen25_attn_bf16_Set_use_pl_kv(XQwen25_attn_bf16 *InstancePtr, u32 Data) {
+    Xil_AssertVoid(InstancePtr != NULL);
+    Xil_AssertVoid(InstancePtr->IsReady == XIL_COMPONENT_IS_READY);
+
+    XQwen25_attn_bf16_WriteReg(InstancePtr->Control_BaseAddress, XQWEN25_ATTN_BF16_CONTROL_ADDR_USE_PL_KV_DATA, Data);
+}
+
+u32 XQwen25_attn_bf16_Get_use_pl_kv(XQwen25_attn_bf16 *InstancePtr) {
+    u32 Data;
+
+    Xil_AssertNonvoid(InstancePtr != NULL);
+    Xil_AssertNonvoid(InstancePtr->IsReady == XIL_COMPONENT_IS_READY);
+
+    Data = XQwen25_attn_bf16_ReadReg(InstancePtr->Control_BaseAddress, XQWEN25_ATTN_BF16_CONTROL_ADDR_USE_PL_KV_DATA);
+    return Data;
+}
+
 void XQwen25_attn_bf16_InterruptGlobalEnable(XQwen25_attn_bf16 *InstancePtr) {
     Xil_AssertVoid(InstancePtr != NULL);
     Xil_AssertVoid(InstancePtr->IsReady == XIL_COMPONENT_IS_READY);

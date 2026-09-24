@@ -15,6 +15,13 @@
   <xd:arg xd:name="T" xd:originalName="T" xd:direction="in" xd:interfaceRef="s_axi_control" xd:busTypeRef="axilite" xd:offset="0x54" xd:handshakeRef="ap_none" xd:dataWidth="32"/>
   <xd:arg xd:name="CL" xd:originalName="CL" xd:direction="in" xd:interfaceRef="s_axi_control" xd:busTypeRef="axilite" xd:offset="0x5C" xd:handshakeRef="ap_none" xd:dataWidth="32"/>
   <xd:arg xd:name="causal" xd:originalName="causal" xd:direction="in" xd:interfaceRef="s_axi_control" xd:busTypeRef="axilite" xd:offset="0x64" xd:handshakeRef="ap_none" xd:dataWidth="32"/>
-  <xd:latencyEstimates xd:best-case="1085" xd:worst-case="6999177" xd:average-case="1378117"/>
-  <xd:resourceEstimates xd:LUT="48426" xd:FF="48892" xd:BRAM="0" xd:DSP="343"/>
+  <xd:arg xd:name="*(pl_k_cache)" xd:originalName="pl_k_cache" xd:direction="inout" xd:interfaceRef="m_axi_gmem5" xd:busTypeRef="aximm" xd:dataWidth="32" xd:bufferDirection="in"/>
+  <xd:arg xd:name="pl_k_cache" xd:originalName="pl_k_cache" xd:direction="in" xd:interfaceRef="s_axi_control" xd:busTypeRef="axilite" xd:offset="0x6C" xd:dataWidth="32" xd:aximmInterfaceRef="m_axi_gmem5"/>
+  <xd:arg xd:name="*(pl_v_cache)" xd:originalName="pl_v_cache" xd:direction="inout" xd:interfaceRef="m_axi_gmem6" xd:busTypeRef="aximm" xd:dataWidth="32" xd:bufferDirection="in"/>
+  <xd:arg xd:name="pl_v_cache" xd:originalName="pl_v_cache" xd:direction="in" xd:interfaceRef="s_axi_control" xd:busTypeRef="axilite" xd:offset="0x78" xd:dataWidth="32" xd:aximmInterfaceRef="m_axi_gmem6"/>
+  <xd:arg xd:name="layer_id" xd:originalName="layer_id" xd:direction="in" xd:interfaceRef="s_axi_control" xd:busTypeRef="axilite" xd:offset="0x84" xd:handshakeRef="ap_none" xd:dataWidth="32"/>
+  <xd:arg xd:name="cache_stride" xd:originalName="cache_stride" xd:direction="in" xd:interfaceRef="s_axi_control" xd:busTypeRef="axilite" xd:offset="0x8C" xd:handshakeRef="ap_none" xd:dataWidth="32"/>
+  <xd:arg xd:name="use_pl_kv" xd:originalName="use_pl_kv" xd:direction="in" xd:interfaceRef="s_axi_control" xd:busTypeRef="axilite" xd:offset="0x94" xd:handshakeRef="ap_none" xd:dataWidth="32"/>
+  <xd:latencyEstimates xd:best-case="1085" xd:worst-case="205209719" xd:average-case="25584917"/>
+  <xd:resourceEstimates xd:LUT="58651" xd:FF="40960" xd:BRAM="0" xd:DSP="344"/>
 </xd:acceleratorMap>

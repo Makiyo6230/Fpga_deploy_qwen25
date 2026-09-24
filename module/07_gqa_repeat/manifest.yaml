@@ -15,6 +15,21 @@ data_interfaces:
   - future_output: repeated_q_heads_bf16
 dtype: bf16_uint16_le
 
+hls:
+  available: false
+  reason: "GQA repeat is currently implemented inside qwen_kv_gqa_ddr debug-repeat path, not as a standalone HLS IP."
+  top_function: gqa_repeat_standalone_not_integrated
+  source_files: []
+  testbench: null
+  ip_repository: null
+  tool_version: Vitis_HLS_2021.1
+  target_part: xczu9eg-ffvb1156-2-i
+  run_defaults:
+    csim: false
+    csynth: false
+    cosim: false
+    export_ip: false
+
 implementation:
   standalone_ip_available: false
   current_board_path: ../06_kv_cache_update

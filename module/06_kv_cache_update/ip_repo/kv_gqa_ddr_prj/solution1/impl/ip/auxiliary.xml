@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xd:acceleratorMap xmlns:xd="http://www.xilinx.com/xidane" xd:functionName="qwen_kv_gqa_ddr" xd:componentRef="qwen_kv_gqa_ddr" xd:initiationInterval="x" xd:clockPeriod="10" xd:sequential="true" xd:hostMachine="64" xd:reset="control">
+  <xd:controlReg xd:name="control" xd:interfaceRef="s_axi_control" xd:busTypeRef="axilite" xd:type="generic_axi_lite" xd:offset="0x0"/>
+  <xd:arg xd:name="*(k_input)" xd:originalName="k_input" xd:direction="inout" xd:interfaceRef="m_axi_gmem_in" xd:busTypeRef="aximm" xd:dataWidth="32" xd:bufferDirection="in"/>
+  <xd:arg xd:name="k_input" xd:originalName="k_input" xd:direction="in" xd:interfaceRef="s_axi_control_r" xd:busTypeRef="axilite" xd:offset="0x10" xd:dataWidth="32" xd:aximmInterfaceRef="m_axi_gmem_in"/>
+  <xd:arg xd:name="*(v_input)" xd:originalName="v_input" xd:direction="inout" xd:interfaceRef="m_axi_gmem_in" xd:busTypeRef="aximm" xd:dataWidth="32" xd:bufferDirection="in"/>
+  <xd:arg xd:name="v_input" xd:originalName="v_input" xd:direction="in" xd:interfaceRef="s_axi_control_r" xd:busTypeRef="axilite" xd:offset="0x1C" xd:dataWidth="32" xd:aximmInterfaceRef="m_axi_gmem_in"/>
+  <xd:arg xd:name="*(k_cache)" xd:originalName="k_cache" xd:direction="inout" xd:interfaceRef="m_axi_gmem_k_cache" xd:busTypeRef="aximm" xd:dataWidth="32" xd:bufferDirection="inout"/>
+  <xd:arg xd:name="k_cache" xd:originalName="k_cache" xd:direction="in" xd:interfaceRef="s_axi_control_r" xd:busTypeRef="axilite" xd:offset="0x28" xd:dataWidth="32" xd:aximmInterfaceRef="m_axi_gmem_k_cache"/>
+  <xd:arg xd:name="*(v_cache)" xd:originalName="v_cache" xd:direction="inout" xd:interfaceRef="m_axi_gmem_v_cache" xd:busTypeRef="aximm" xd:dataWidth="32" xd:bufferDirection="inout"/>
+  <xd:arg xd:name="v_cache" xd:originalName="v_cache" xd:direction="in" xd:interfaceRef="s_axi_control_r" xd:busTypeRef="axilite" xd:offset="0x34" xd:dataWidth="32" xd:aximmInterfaceRef="m_axi_gmem_v_cache"/>
+  <xd:arg xd:name="*(k_repeated_debug)" xd:originalName="k_repeated_debug" xd:direction="inout" xd:interfaceRef="m_axi_gmem_debug" xd:busTypeRef="aximm" xd:dataWidth="32" xd:bufferDirection="out"/>
+  <xd:arg xd:name="k_repeated_debug" xd:originalName="k_repeated_debug" xd:direction="in" xd:interfaceRef="s_axi_control_r" xd:busTypeRef="axilite" xd:offset="0x40" xd:dataWidth="32" xd:aximmInterfaceRef="m_axi_gmem_debug"/>
+  <xd:arg xd:name="*(v_repeated_debug)" xd:originalName="v_repeated_debug" xd:direction="inout" xd:interfaceRef="m_axi_gmem_debug" xd:busTypeRef="aximm" xd:dataWidth="32" xd:bufferDirection="out"/>
+  <xd:arg xd:name="v_repeated_debug" xd:originalName="v_repeated_debug" xd:direction="in" xd:interfaceRef="s_axi_control_r" xd:busTypeRef="axilite" xd:offset="0x4C" xd:dataWidth="32" xd:aximmInterfaceRef="m_axi_gmem_debug"/>
+  <xd:arg xd:name="layer_id" xd:originalName="layer_id" xd:direction="in" xd:interfaceRef="s_axi_control" xd:busTypeRef="axilite" xd:offset="0x10" xd:handshakeRef="ap_none" xd:dataWidth="32"/>
+  <xd:arg xd:name="start_pos" xd:originalName="start_pos" xd:direction="in" xd:interfaceRef="s_axi_control" xd:busTypeRef="axilite" xd:offset="0x18" xd:handshakeRef="ap_none" xd:dataWidth="32"/>
+  <xd:arg xd:name="token_count" xd:originalName="token_count" xd:direction="in" xd:interfaceRef="s_axi_control" xd:busTypeRef="axilite" xd:offset="0x20" xd:handshakeRef="ap_none" xd:dataWidth="32"/>
+  <xd:arg xd:name="emit_repeated" xd:originalName="emit_repeated" xd:direction="in" xd:interfaceRef="s_axi_control" xd:busTypeRef="axilite" xd:offset="0x28" xd:handshakeRef="ap_none" xd:dataWidth="32"/>
+  <xd:arg xd:name="*(cache_len_after_update)" xd:originalName="cache_len_after_update" xd:direction="inout" xd:interfaceRef="m_axi_gmem_status" xd:busTypeRef="aximm" xd:dataWidth="32" xd:bufferDirection="out"/>
+  <xd:arg xd:name="cache_len_after_update" xd:originalName="cache_len_after_update" xd:direction="in" xd:interfaceRef="s_axi_control_r" xd:busTypeRef="axilite" xd:offset="0x58" xd:dataWidth="32" xd:aximmInterfaceRef="m_axi_gmem_status"/>
+  <xd:arg xd:name="*(status)" xd:originalName="status" xd:direction="inout" xd:interfaceRef="m_axi_gmem_status" xd:busTypeRef="aximm" xd:dataWidth="32" xd:bufferDirection="out"/>
+  <xd:arg xd:name="status" xd:originalName="status" xd:direction="in" xd:interfaceRef="s_axi_control_r" xd:busTypeRef="axilite" xd:offset="0x64" xd:dataWidth="32" xd:aximmInterfaceRef="m_axi_gmem_status"/>
+  <xd:latencyEstimates xd:best-case="undef" xd:worst-case="undef" xd:average-case="undef"/>
+  <xd:resourceEstimates xd:LUT="7462" xd:FF="5444" xd:BRAM="0" xd:DSP="0"/>
+</xd:acceleratorMap>

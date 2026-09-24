@@ -22,13 +22,29 @@ data_interfaces:
 dtype: fp16_le
 
 hls:
+  available: true
+  project_name: token_embedding_export
+  solution_name: solution1
   top_function: token_embedding
   source_files:
     - hls/src/token_embedding_kernel.cpp
     - hls/include/token_embedding_kernel.hpp
   testbench: hls/tb/token_embedding_tb.cpp
   ip_repository: ip_repo/token_embedding/
+  tool_version: Vitis_HLS_2021.1
+  target_part: xczu9eg-ffvb1156-2-i
+  clock_period_ns: 5
+  ip_version: 1.0
   vlnv: xilinx.com:hls:token_embedding:1.0
+  run_defaults:
+    csim: true
+    csynth: true
+    cosim: false
+    export_ip: false
+  export:
+    format: ip_catalog
+    rtl: verilog
+    output_repository: ip_repo/token_embedding/
 
 interfaces:
   control: s_axi_control

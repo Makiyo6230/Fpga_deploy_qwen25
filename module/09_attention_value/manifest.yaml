@@ -1,0 +1,29 @@
+module:
+  name: attention_value
+  qwen_stage: "09"
+  owner: implementation-team
+  status: placeholder-not-integrated
+  supports:
+    prefill: false
+    decode: false
+
+hls:
+  available: false
+  reason: "No standalone HLS source or IP repository is present in this module directory."
+  top_function: null
+  source_files: []
+  testbench: null
+  ip_repository: null
+  tool_version: Vitis_HLS_2021.1
+  target_part: xczu9eg-ffvb1156-2-i
+  run_defaults:
+    csim: false
+    csynth: false
+    cosim: false
+    export_ip: false
+
+implementation:
+  current_board_path: "Attention value computation is handled by qwen25_attn_bf16 in module/08_qk_softmax."
+
+reports:
+  notes: README.md

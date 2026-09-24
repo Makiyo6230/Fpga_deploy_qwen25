@@ -7,6 +7,8 @@ module:
     decode: true
 
 hls:
+  available: false
+  reason: "Example manifest only; current source files are not present in this module directory."
   top_function: qwen25_rmsnorm_bf16
   source_files:
     - hls/qwen25_rmsnorm_bf16.cpp
@@ -66,4 +68,3 @@ tests:
 reports:
   hls_report: reports/hls/
   vivado_report: reports/vivado/
-

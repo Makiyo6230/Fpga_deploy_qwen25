@@ -8,6 +8,9 @@ module:
     decode: true
 
 hls:
+  available: true
+  project_name: m11u
+  solution_name: f
   top_function: attention_residual_add
   source_files:
     - hls/residual_add_kernel.cpp
@@ -16,7 +19,18 @@ hls:
   ip_repository: ip_repo/
   tool_version: Vitis_HLS_2021.1
   target_part: xczu9eg-ffvb1156-2-i
+  clock_period_ns: 10
   ip_version: 3.0
+  vlnv: user.org:llm:attention_residual_add:3.0
+  run_defaults:
+    csim: true
+    csynth: true
+    cosim: false
+    export_ip: false
+  export:
+    format: ip_catalog
+    rtl: verilog
+    output_repository: ip_repo/
 
 interfaces:
   control_interface: s_axi_control

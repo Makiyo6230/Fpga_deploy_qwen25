@@ -10,12 +10,14 @@ import torch
 try:
     from .fpga_runtime_client import FpgaRuntimeClient
     from .protocol import (
+        make_sd_weight_flags,
         pack_swiglu_mlp_payload,
         unpack_swiglu_mlp_response_payload,
     )
 except ImportError:
     from fpga_runtime_client import FpgaRuntimeClient
     from protocol import (
+        make_sd_weight_flags,
         pack_swiglu_mlp_payload,
         unpack_swiglu_mlp_response_payload,
     )
@@ -69,12 +71,14 @@ class FpgaSwiGLUMLPBackend:
         timeout: float = 120.0,
         fpga_layers: str = "0",
         max_rows: int = MAX_ROWS,
+        use_sd_weight: bool = False,
     ) -> None:
         if max_rows < 1 or max_rows > MAX_ROWS:
             raise ValueError(f"SwiGLU MLP max_rows must be in 1..{MAX_ROWS}")
         self.client = FpgaRuntimeClient(host, port, timeout)
         self.fpga_layers = _parse_layer_spec(fpga_layers)
         self.max_rows = max_rows
+        self.use_sd_weight = use_sd_weight
         self.cached_layer: int | None = None
         self.fpga_calls = 0
         self.fallback_calls = 0
@@ -94,6 +98,7 @@ class FpgaSwiGLUMLPBackend:
         gate_payload: bytes,
         up_payload: bytes,
         down_payload: bytes,
+        use_sd_weight: bool = False,
     ) -> np.ndarray:
         payload = pack_swiglu_mlp_payload(
             layer_id=layer_index,
@@ -105,9 +110,23 @@ class FpgaSwiGLUMLPBackend:
             up_weight_payload=up_payload,
             down_weight_payload=down_payload,
         )
-        response_payload = self.client.run_swiglu_mlp_raw(payload)
+        flags = make_sd_weight_flags(layer_index) if use_sd_weight else 0
+        response_payload = self.client.request(
+            self.client.__class__.__module__ and __import__(
+                "orin_runtime.protocol", fromlist=["FpgaOpcode"]
+            ).FpgaOpcode.RUN_SWIGLU_MLP,
+            payload,
+            flags=flags,
+        )
+        if response_payload.status.name != "OK":
+            message = (
+                response_payload.payload.decode("utf-8", errors="replace")
+                if response_payload.payload
+                else response_payload.status.name
+            )
+            raise RuntimeError(f"FPGA SwiGLU MLP failed: {message}")
         response_rows, output_payload = unpack_swiglu_mlp_response_payload(
-            response_payload
+            response_payload.payload
         )
         if response_rows != row_count:
             raise RuntimeError(
@@ -162,7 +181,7 @@ class FpgaSwiGLUMLPBackend:
             .numpy()
             .reshape(token_count, HIDDEN_SIZE)
         )
-        upload_weights = self.cached_layer != layer_index
+        upload_weights = self.cached_layer != layer_index and not self.use_sd_weight
         gate_payload = _tensor_to_fp16_bytes(gate_weight) if upload_weights else b""
         up_payload = _tensor_to_fp16_bytes(up_weight) if upload_weights else b""
         down_payload = _tensor_to_fp16_bytes(down_weight) if upload_weights else b""
@@ -185,6 +204,7 @@ class FpgaSwiGLUMLPBackend:
             tile = np.ascontiguousarray(hidden_fp16[start:stop], dtype="<f2")
             rows = stop - start
             try:
+                use_sd_for_tile = self.use_sd_weight and self.cached_layer != layer_index
                 output = self._exchange(
                     layer_index=layer_index,
                     input_payload=tile.tobytes(),
@@ -192,8 +212,11 @@ class FpgaSwiGLUMLPBackend:
                     gate_payload=gate_payload,
                     up_payload=up_payload,
                     down_payload=down_payload,
+                    use_sd_weight=use_sd_for_tile,
                 )
             except RuntimeError:
+                if self.use_sd_weight:
+                    raise
                 if gate_payload:
                     raise
                 gate_payload = _tensor_to_fp16_bytes(gate_weight)
@@ -206,9 +229,12 @@ class FpgaSwiGLUMLPBackend:
                     gate_payload=gate_payload,
                     up_payload=up_payload,
                     down_payload=down_payload,
+                    use_sd_weight=False,
                 )
 
             output_tiles.append(output)
+            if self.use_sd_weight and self.cached_layer != layer_index:
+                self.cached_layer = layer_index
             if gate_payload:
                 self.cached_layer = layer_index
                 self.weight_uploads += 1
@@ -237,6 +263,7 @@ class FpgaSwiGLUMLPBackend:
             "weight_uploads": self.weight_uploads,
             "cached_layer": self.cached_layer,
             "max_rows": self.max_rows,
+            "use_sd_weight": self.use_sd_weight,
             "wire_input_dtype": "fp16_le",
             "wire_output_dtype": "fp32_le",
             "transport": self.client.summary(),

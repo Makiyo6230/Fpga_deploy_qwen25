@@ -14,7 +14,7 @@ from typing import Callable, Optional, Tuple
 import torch
 import torch.nn.functional as F
 
-RMSNormBackend = Callable[[torch.Tensor, torch.Tensor, float], torch.Tensor]
+RMSNormBackend = Callable[[torch.Tensor, torch.Tensor, float, Optional[int], int], torch.Tensor]
 LMHeadBackend = Callable[[torch.Tensor, torch.Tensor, Optional[torch.Tensor]], torch.Tensor]
 QKVProjectionBackend = Callable[
     [
@@ -26,10 +26,11 @@ QKVProjectionBackend = Callable[
         Optional[torch.Tensor],
         Optional[torch.Tensor],
         object,
+        Optional[int],
     ],
     Tuple[torch.Tensor, torch.Tensor, torch.Tensor],
 ]
-AttentionOutProjBackend = Callable[[torch.Tensor, torch.Tensor, Optional[torch.Tensor]], torch.Tensor]
+AttentionOutProjBackend = Callable[[torch.Tensor, torch.Tensor, Optional[torch.Tensor], Optional[int]], torch.Tensor]
 ResidualAddBackend = Callable[[torch.Tensor, torch.Tensor], torch.Tensor]
 MLPBackend = Callable[
     [torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, Optional[int]],
@@ -85,7 +86,13 @@ def set_mlp_backend(backend: MLPBackend | None) -> None:
     _MLP_BACKEND = backend
 
 
-def rmsnorm(hidden_states: torch.Tensor, weight: torch.Tensor, eps: float) -> torch.Tensor:
+def rmsnorm(
+    hidden_states: torch.Tensor,
+    weight: torch.Tensor,
+    eps: float,
+    layer_index: int | None = None,
+    weight_kind: int = 0,
+) -> torch.Tensor:
     """Qwen2 RMSNorm.
 
     Golden tensors:
@@ -94,7 +101,7 @@ def rmsnorm(hidden_states: torch.Tensor, weight: torch.Tensor, eps: float) -> to
     """
 
     if _RMSNORM_BACKEND is not None:
-        return _RMSNORM_BACKEND(hidden_states, weight, eps)
+        return _RMSNORM_BACKEND(hidden_states, weight, eps, layer_index, weight_kind)
 
     input_dtype = hidden_states.dtype
     hidden_states = hidden_states.to(torch.float32)
@@ -163,11 +170,22 @@ def project_qkv(
     k_bias: torch.Tensor | None,
     v_bias: torch.Tensor | None,
     shape: Qwen2Shape = QWEN25_0P5B_SHAPE,
+    layer_index: int | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """Compute Q/K/V projections and reshape to attention layout."""
 
     if _QKV_PROJECTION_BACKEND is not None:
-        return _QKV_PROJECTION_BACKEND(hidden_states, q_weight, k_weight, v_weight, q_bias, k_bias, v_bias, shape)
+        return _QKV_PROJECTION_BACKEND(
+            hidden_states,
+            q_weight,
+            k_weight,
+            v_weight,
+            q_bias,
+            k_bias,
+            v_bias,
+            shape,
+            layer_index,
+        )
 
     batch_size, seq_len, _ = hidden_states.shape
     query = linear(hidden_states, q_weight, q_bias)
@@ -318,11 +336,12 @@ def attention_output_projection(
     context: torch.Tensor,
     o_weight: torch.Tensor,
     o_bias: torch.Tensor | None,
+    layer_index: int | None = None,
 ) -> torch.Tensor:
     """Merge heads and apply output projection."""
 
     if _ATTENTION_OUT_PROJ_BACKEND is not None:
-        return _ATTENTION_OUT_PROJ_BACKEND(context, o_weight, o_bias)
+        return _ATTENTION_OUT_PROJ_BACKEND(context, o_weight, o_bias, layer_index)
 
     batch_size, num_heads, seq_len, head_dim = context.shape
     context = context.transpose(1, 2).contiguous().reshape(batch_size, seq_len, num_heads * head_dim)

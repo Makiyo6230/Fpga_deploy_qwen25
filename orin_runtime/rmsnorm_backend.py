@@ -5,14 +5,35 @@ import torch
 
 try:
     from .fpga_runtime_client import FpgaRuntimeClient
-    from .protocol import pack_rmsnorm_payload
+    from .protocol import (
+        FPGA_SD_WEIGHT_KIND_RMS_FINAL,
+        FPGA_SD_WEIGHT_KIND_RMS_INPUT,
+        FPGA_SD_WEIGHT_KIND_RMS_POST,
+        FpgaOpcode,
+        FpgaStatus,
+        make_sd_weight_flags,
+        pack_rmsnorm_payload,
+    )
 except ImportError:
     from fpga_runtime_client import FpgaRuntimeClient
-    from protocol import pack_rmsnorm_payload
+    from protocol import (
+        FPGA_SD_WEIGHT_KIND_RMS_FINAL,
+        FPGA_SD_WEIGHT_KIND_RMS_INPUT,
+        FPGA_SD_WEIGHT_KIND_RMS_POST,
+        FpgaOpcode,
+        FpgaStatus,
+        make_sd_weight_flags,
+        pack_rmsnorm_payload,
+    )
 
 DEFAULT_HIDDEN_SIZE = 896
 DEFAULT_MAX_ROWS = 36
 SUPPORTED_PROTOCOLS = {"generic"}
+_RMS_WEIGHT_KIND_NAMES = {
+    FPGA_SD_WEIGHT_KIND_RMS_INPUT: "input",
+    FPGA_SD_WEIGHT_KIND_RMS_POST: "post",
+    FPGA_SD_WEIGHT_KIND_RMS_FINAL: "final",
+}
 
 
 def float32_to_bf16_uint16(array: np.ndarray) -> np.ndarray:
@@ -56,6 +77,7 @@ class GenericRMSNormRuntimeClient:
         eps_bits: int,
         input_payload: bytes,
         weight_payload: bytes,
+        flags: int = 0,
     ) -> bytes:
         payload = pack_rmsnorm_payload(
             row_count=row_count,
@@ -64,7 +86,11 @@ class GenericRMSNormRuntimeClient:
             input_payload=input_payload,
             weight_payload=weight_payload,
         )
-        return self.client.run_rmsnorm_raw(payload)
+        response = self.client.request(FpgaOpcode.RUN_RMSNORM, payload, flags=flags)
+        if response.status != FpgaStatus.OK:
+            message = response.payload.decode("utf-8", errors="replace") if response.payload else response.status.name
+            raise RuntimeError(f"FPGA RMSNorm failed: {message}")
+        return response.payload
 
     def summary(self) -> dict[str, object]:
         return self.client.summary()
@@ -79,6 +105,7 @@ class FpgaRMSNormBackend:
         protocol: str = "generic",
         hidden_size: int = DEFAULT_HIDDEN_SIZE,
         max_rows: int = DEFAULT_MAX_ROWS,
+        use_sd_weight: bool = False,
     ) -> None:
         if protocol not in SUPPORTED_PROTOCOLS:
             supported = ", ".join(sorted(SUPPORTED_PROTOCOLS))
@@ -87,9 +114,18 @@ class FpgaRMSNormBackend:
         self.protocol = protocol
         self.hidden_size = hidden_size
         self.max_rows = max_rows
+        self.use_sd_weight = use_sd_weight
         self.client = GenericRMSNormRuntimeClient(host=host, port=port, timeout=timeout)
+        self.call_count = 0
 
-    def __call__(self, hidden_states: torch.Tensor, weight: torch.Tensor, eps: float) -> torch.Tensor:
+    def __call__(
+        self,
+        hidden_states: torch.Tensor,
+        weight: torch.Tensor,
+        eps: float,
+        layer_index: int | None = None,
+        weight_kind: int = 0,
+    ) -> torch.Tensor:
         hidden_shape = tuple(int(dim) for dim in hidden_states.shape)
         if not hidden_shape:
             raise ValueError("hidden_states must have at least one dimension")
@@ -110,16 +146,45 @@ class FpgaRMSNormBackend:
             raise ValueError(f"row_count {row_count} is outside 1..{self.max_rows}")
 
         hidden_np = hidden_states.detach().to(device="cpu", dtype=torch.float32).contiguous().numpy()
-        weight_np = weight.detach().to(device="cpu", dtype=torch.float32).contiguous().numpy()
         input_words = float32_to_bf16_uint16(hidden_np).reshape(-1)
-        weight_words = float32_to_bf16_uint16(weight_np).reshape(-1)
+        flags = 0
+        if self.use_sd_weight and weight_kind != 0:
+            flags = make_sd_weight_flags(0 if layer_index is None else layer_index, weight_kind)
+            weight_payload = b""
+        else:
+            weight_np = weight.detach().to(device="cpu", dtype=torch.float32).contiguous().numpy()
+            weight_words = float32_to_bf16_uint16(weight_np).reshape(-1)
+            weight_payload = weight_words.astype("<u2", copy=False).tobytes()
 
-        output_payload = self.client.run_rmsnorm(
-            row_count=row_count,
-            hidden_size=hidden_size,
-            eps_bits=float32_to_u32_bits(eps),
-            input_payload=input_words.astype("<u2", copy=False).tobytes(),
-            weight_payload=weight_words.astype("<u2", copy=False).tobytes(),
+        self.call_count += 1
+        input_payload = input_words.astype("<u2", copy=False).tobytes()
+        kind_name = _RMS_WEIGHT_KIND_NAMES.get(int(weight_kind), f"kind{int(weight_kind)}")
+        print(
+            "[RMSNorm FPGA] "
+            f"call={self.call_count} layer={layer_index} kind={kind_name} rows={row_count} "
+            f"input_bytes={len(input_payload)} weight_bytes={len(weight_payload)} flags=0x{flags:08x}",
+            flush=True,
+        )
+        try:
+            output_payload = self.client.run_rmsnorm(
+                row_count=row_count,
+                hidden_size=hidden_size,
+                eps_bits=float32_to_u32_bits(eps),
+                input_payload=input_payload,
+                weight_payload=weight_payload,
+                flags=flags,
+            )
+        except Exception as exc:
+            raise RuntimeError(
+                "[RMSNorm FPGA] failed "
+                f"call={self.call_count} layer={layer_index} kind={kind_name} rows={row_count} "
+                f"input_bytes={len(input_payload)} weight_bytes={len(weight_payload)} flags=0x{flags:08x}: {exc}"
+            ) from exc
+        print(
+            "[RMSNorm FPGA] "
+            f"call={self.call_count} layer={layer_index} kind={kind_name} rows={row_count} "
+            f"total_ms={(self.client.last_total_time_us or 0) / 1000.0:.3f}",
+            flush=True,
         )
         output_words = np.frombuffer(output_payload, dtype="<u2")
         if output_words.size != element_count:
@@ -132,6 +197,7 @@ class FpgaRMSNormBackend:
             "protocol": self.protocol,
             "hidden_size": self.hidden_size,
             "max_rows": self.max_rows,
+            "use_sd_weight": self.use_sd_weight,
             "wire_dtype": "bf16_le",
             "transport": self.client.summary(),
         }

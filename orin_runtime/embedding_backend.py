@@ -63,6 +63,7 @@ class FpgaEmbeddingBackend:
         max_tokens: int = DEFAULT_MAX_TOKENS,
         weight_chunk_bytes: int = DEFAULT_WEIGHT_CHUNK_BYTES,
         force_weight_reload: bool = False,
+        use_sd_weight: bool = False,
     ) -> None:
         if max_tokens <= 0:
             raise ValueError("embedding max_tokens must be positive")
@@ -76,6 +77,7 @@ class FpgaEmbeddingBackend:
         self.max_tokens = max_tokens
         self.weight_chunk_bytes = weight_chunk_bytes
         self.force_weight_reload = force_weight_reload
+        self.use_sd_weight = use_sd_weight
         self._weight_loaded = False
         self._weight_key: tuple[int, int] | None = None
         self._weight_bytes = hidden_size * vocab_size * 2
@@ -103,6 +105,21 @@ class FpgaEmbeddingBackend:
         weight_key = (vocab_size, hidden_size)
         if self._weight_loaded and self._weight_key == weight_key:
             return
+
+        if self.use_sd_weight and not self.force_weight_reload:
+            self.client.sd_weight_load_shared()
+            state_payload = pack_embedding_query_payload(hidden_size=hidden_size, vocab_size=vocab_size)
+            state = unpack_embedding_response_payload(self.client.run_embedding_raw(state_payload))
+            if (
+                state.status == EMBEDDING_STATUS_OK
+                and state.hidden_size == hidden_size
+                and state.vocab_size == vocab_size
+                and state.weight_bytes == self._weight_bytes
+            ):
+                self._weight_loaded = True
+                self._weight_key = weight_key
+                return
+            raise RuntimeError(f"embedding SD shared weight load did not become ready: status={state.status}")
 
         if not self.force_weight_reload:
             state_payload = pack_embedding_query_payload(hidden_size=hidden_size, vocab_size=vocab_size)
@@ -201,6 +218,7 @@ class FpgaEmbeddingBackend:
             "vocab_size": self.vocab_size,
             "max_tokens": self.max_tokens,
             "weight_chunk_bytes": self.weight_chunk_bytes,
+            "use_sd_weight": self.use_sd_weight,
             "weight_loaded": self._weight_loaded,
             "weight_upload_bytes": self._weight_upload_bytes,
             "run_count": self._run_count,

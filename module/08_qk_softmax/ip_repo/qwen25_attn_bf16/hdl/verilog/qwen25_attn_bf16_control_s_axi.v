@@ -5,7 +5,7 @@
 `timescale 1ns/1ps
 module qwen25_attn_bf16_control_s_axi
 #(parameter
-    C_S_AXI_ADDR_WIDTH = 7,
+    C_S_AXI_ADDR_WIDTH = 8,
     C_S_AXI_DATA_WIDTH = 32
 )(
     input  wire                          ACLK,
@@ -38,6 +38,11 @@ module qwen25_attn_bf16_control_s_axi
     output wire [31:0]                   T,
     output wire [31:0]                   CL,
     output wire [31:0]                   causal,
+    output wire [63:0]                   pl_k_cache,
+    output wire [63:0]                   pl_v_cache,
+    output wire [31:0]                   layer_id,
+    output wire [31:0]                   cache_stride,
+    output wire [31:0]                   use_pl_kv,
     output wire                          ap_start,
     input  wire                          ap_done,
     input  wire                          ap_ready,
@@ -99,37 +104,68 @@ module qwen25_attn_bf16_control_s_axi
 // 0x64 : Data signal of causal
 //        bit 31~0 - causal[31:0] (Read/Write)
 // 0x68 : reserved
+// 0x6c : Data signal of pl_k_cache
+//        bit 31~0 - pl_k_cache[31:0] (Read/Write)
+// 0x70 : Data signal of pl_k_cache
+//        bit 31~0 - pl_k_cache[63:32] (Read/Write)
+// 0x74 : reserved
+// 0x78 : Data signal of pl_v_cache
+//        bit 31~0 - pl_v_cache[31:0] (Read/Write)
+// 0x7c : Data signal of pl_v_cache
+//        bit 31~0 - pl_v_cache[63:32] (Read/Write)
+// 0x80 : reserved
+// 0x84 : Data signal of layer_id
+//        bit 31~0 - layer_id[31:0] (Read/Write)
+// 0x88 : reserved
+// 0x8c : Data signal of cache_stride
+//        bit 31~0 - cache_stride[31:0] (Read/Write)
+// 0x90 : reserved
+// 0x94 : Data signal of use_pl_kv
+//        bit 31~0 - use_pl_kv[31:0] (Read/Write)
+// 0x98 : reserved
 // (SC = Self Clear, COR = Clear on Read, TOW = Toggle on Write, COH = Clear on Handshake)
 
 //------------------------Parameter----------------------
 localparam
-    ADDR_AP_CTRL             = 7'h00,
-    ADDR_GIE                 = 7'h04,
-    ADDR_IER                 = 7'h08,
-    ADDR_ISR                 = 7'h0c,
-    ADDR_IN_Q_DATA_0         = 7'h10,
-    ADDR_IN_Q_DATA_1         = 7'h14,
-    ADDR_IN_Q_CTRL           = 7'h18,
-    ADDR_IN_K_DATA_0         = 7'h1c,
-    ADDR_IN_K_DATA_1         = 7'h20,
-    ADDR_IN_K_CTRL           = 7'h24,
-    ADDR_IN_V_DATA_0         = 7'h28,
-    ADDR_IN_V_DATA_1         = 7'h2c,
-    ADDR_IN_V_CTRL           = 7'h30,
-    ADDR_ATTN_OUTPUT_DATA_0  = 7'h34,
-    ADDR_ATTN_OUTPUT_DATA_1  = 7'h38,
-    ADDR_ATTN_OUTPUT_CTRL    = 7'h3c,
-    ADDR_ATTN_WEIGHTS_DATA_0 = 7'h40,
-    ADDR_ATTN_WEIGHTS_DATA_1 = 7'h44,
-    ADDR_ATTN_WEIGHTS_CTRL   = 7'h48,
-    ADDR_B_DATA_0            = 7'h4c,
-    ADDR_B_CTRL              = 7'h50,
-    ADDR_T_DATA_0            = 7'h54,
-    ADDR_T_CTRL              = 7'h58,
-    ADDR_CL_DATA_0           = 7'h5c,
-    ADDR_CL_CTRL             = 7'h60,
-    ADDR_CAUSAL_DATA_0       = 7'h64,
-    ADDR_CAUSAL_CTRL         = 7'h68,
+    ADDR_AP_CTRL             = 8'h00,
+    ADDR_GIE                 = 8'h04,
+    ADDR_IER                 = 8'h08,
+    ADDR_ISR                 = 8'h0c,
+    ADDR_IN_Q_DATA_0         = 8'h10,
+    ADDR_IN_Q_DATA_1         = 8'h14,
+    ADDR_IN_Q_CTRL           = 8'h18,
+    ADDR_IN_K_DATA_0         = 8'h1c,
+    ADDR_IN_K_DATA_1         = 8'h20,
+    ADDR_IN_K_CTRL           = 8'h24,
+    ADDR_IN_V_DATA_0         = 8'h28,
+    ADDR_IN_V_DATA_1         = 8'h2c,
+    ADDR_IN_V_CTRL           = 8'h30,
+    ADDR_ATTN_OUTPUT_DATA_0  = 8'h34,
+    ADDR_ATTN_OUTPUT_DATA_1  = 8'h38,
+    ADDR_ATTN_OUTPUT_CTRL    = 8'h3c,
+    ADDR_ATTN_WEIGHTS_DATA_0 = 8'h40,
+    ADDR_ATTN_WEIGHTS_DATA_1 = 8'h44,
+    ADDR_ATTN_WEIGHTS_CTRL   = 8'h48,
+    ADDR_B_DATA_0            = 8'h4c,
+    ADDR_B_CTRL              = 8'h50,
+    ADDR_T_DATA_0            = 8'h54,
+    ADDR_T_CTRL              = 8'h58,
+    ADDR_CL_DATA_0           = 8'h5c,
+    ADDR_CL_CTRL             = 8'h60,
+    ADDR_CAUSAL_DATA_0       = 8'h64,
+    ADDR_CAUSAL_CTRL         = 8'h68,
+    ADDR_PL_K_CACHE_DATA_0   = 8'h6c,
+    ADDR_PL_K_CACHE_DATA_1   = 8'h70,
+    ADDR_PL_K_CACHE_CTRL     = 8'h74,
+    ADDR_PL_V_CACHE_DATA_0   = 8'h78,
+    ADDR_PL_V_CACHE_DATA_1   = 8'h7c,
+    ADDR_PL_V_CACHE_CTRL     = 8'h80,
+    ADDR_LAYER_ID_DATA_0     = 8'h84,
+    ADDR_LAYER_ID_CTRL       = 8'h88,
+    ADDR_CACHE_STRIDE_DATA_0 = 8'h8c,
+    ADDR_CACHE_STRIDE_CTRL   = 8'h90,
+    ADDR_USE_PL_KV_DATA_0    = 8'h94,
+    ADDR_USE_PL_KV_CTRL      = 8'h98,
     WRIDLE                   = 2'd0,
     WRDATA                   = 2'd1,
     WRRESP                   = 2'd2,
@@ -137,7 +173,7 @@ localparam
     RDIDLE                   = 2'd0,
     RDDATA                   = 2'd1,
     RDRESET                  = 2'd2,
-    ADDR_BITS                = 7;
+    ADDR_BITS                = 8;
 
 //------------------------Local signal-------------------
     reg  [1:0]                    wstate = WRRESET;
@@ -174,6 +210,11 @@ localparam
     reg  [31:0]                   int_T = 'b0;
     reg  [31:0]                   int_CL = 'b0;
     reg  [31:0]                   int_causal = 'b0;
+    reg  [63:0]                   int_pl_k_cache = 'b0;
+    reg  [63:0]                   int_pl_v_cache = 'b0;
+    reg  [31:0]                   int_layer_id = 'b0;
+    reg  [31:0]                   int_cache_stride = 'b0;
+    reg  [31:0]                   int_use_pl_kv = 'b0;
 
 //------------------------Instantiation------------------
 
@@ -324,6 +365,27 @@ always @(posedge ACLK) begin
                 ADDR_CAUSAL_DATA_0: begin
                     rdata <= int_causal[31:0];
                 end
+                ADDR_PL_K_CACHE_DATA_0: begin
+                    rdata <= int_pl_k_cache[31:0];
+                end
+                ADDR_PL_K_CACHE_DATA_1: begin
+                    rdata <= int_pl_k_cache[63:32];
+                end
+                ADDR_PL_V_CACHE_DATA_0: begin
+                    rdata <= int_pl_v_cache[31:0];
+                end
+                ADDR_PL_V_CACHE_DATA_1: begin
+                    rdata <= int_pl_v_cache[63:32];
+                end
+                ADDR_LAYER_ID_DATA_0: begin
+                    rdata <= int_layer_id[31:0];
+                end
+                ADDR_CACHE_STRIDE_DATA_0: begin
+                    rdata <= int_cache_stride[31:0];
+                end
+                ADDR_USE_PL_KV_DATA_0: begin
+                    rdata <= int_use_pl_kv[31:0];
+                end
             endcase
         end
     end
@@ -345,6 +407,11 @@ assign B                 = int_B;
 assign T                 = int_T;
 assign CL                = int_CL;
 assign causal            = int_causal;
+assign pl_k_cache        = int_pl_k_cache;
+assign pl_v_cache        = int_pl_v_cache;
+assign layer_id          = int_layer_id;
+assign cache_stride      = int_cache_stride;
+assign use_pl_kv         = int_use_pl_kv;
 // int_ap_start
 always @(posedge ACLK) begin
     if (ARESET)
@@ -602,6 +669,76 @@ always @(posedge ACLK) begin
     else if (ACLK_EN) begin
         if (w_hs && waddr == ADDR_CAUSAL_DATA_0)
             int_causal[31:0] <= (WDATA[31:0] & wmask) | (int_causal[31:0] & ~wmask);
+    end
+end
+
+// int_pl_k_cache[31:0]
+always @(posedge ACLK) begin
+    if (ARESET)
+        int_pl_k_cache[31:0] <= 0;
+    else if (ACLK_EN) begin
+        if (w_hs && waddr == ADDR_PL_K_CACHE_DATA_0)
+            int_pl_k_cache[31:0] <= (WDATA[31:0] & wmask) | (int_pl_k_cache[31:0] & ~wmask);
+    end
+end
+
+// int_pl_k_cache[63:32]
+always @(posedge ACLK) begin
+    if (ARESET)
+        int_pl_k_cache[63:32] <= 0;
+    else if (ACLK_EN) begin
+        if (w_hs && waddr == ADDR_PL_K_CACHE_DATA_1)
+            int_pl_k_cache[63:32] <= (WDATA[31:0] & wmask) | (int_pl_k_cache[63:32] & ~wmask);
+    end
+end
+
+// int_pl_v_cache[31:0]
+always @(posedge ACLK) begin
+    if (ARESET)
+        int_pl_v_cache[31:0] <= 0;
+    else if (ACLK_EN) begin
+        if (w_hs && waddr == ADDR_PL_V_CACHE_DATA_0)
+            int_pl_v_cache[31:0] <= (WDATA[31:0] & wmask) | (int_pl_v_cache[31:0] & ~wmask);
+    end
+end
+
+// int_pl_v_cache[63:32]
+always @(posedge ACLK) begin
+    if (ARESET)
+        int_pl_v_cache[63:32] <= 0;
+    else if (ACLK_EN) begin
+        if (w_hs && waddr == ADDR_PL_V_CACHE_DATA_1)
+            int_pl_v_cache[63:32] <= (WDATA[31:0] & wmask) | (int_pl_v_cache[63:32] & ~wmask);
+    end
+end
+
+// int_layer_id[31:0]
+always @(posedge ACLK) begin
+    if (ARESET)
+        int_layer_id[31:0] <= 0;
+    else if (ACLK_EN) begin
+        if (w_hs && waddr == ADDR_LAYER_ID_DATA_0)
+            int_layer_id[31:0] <= (WDATA[31:0] & wmask) | (int_layer_id[31:0] & ~wmask);
+    end
+end
+
+// int_cache_stride[31:0]
+always @(posedge ACLK) begin
+    if (ARESET)
+        int_cache_stride[31:0] <= 0;
+    else if (ACLK_EN) begin
+        if (w_hs && waddr == ADDR_CACHE_STRIDE_DATA_0)
+            int_cache_stride[31:0] <= (WDATA[31:0] & wmask) | (int_cache_stride[31:0] & ~wmask);
+    end
+end
+
+// int_use_pl_kv[31:0]
+always @(posedge ACLK) begin
+    if (ARESET)
+        int_use_pl_kv[31:0] <= 0;
+    else if (ACLK_EN) begin
+        if (w_hs && waddr == ADDR_USE_PL_KV_DATA_0)
+            int_use_pl_kv[31:0] <= (WDATA[31:0] & wmask) | (int_use_pl_kv[31:0] & ~wmask);
     end
 end
 

@@ -7,12 +7,30 @@ module:
     decode: true
 
 hls:
+  available: true
+  project_name: qwen25_attn_bf16_prj
+  solution_name: solution1
   top_function: qwen25_attn_bf16
+  source_files:
+    - hls/src/attn.cpp
+    - hls/src/attn.h
+  testbench: hls/tb/attn_test.cpp
   source_origin: D:/master/yan/LLM/qwen25_jxp/qwen25_attn
   ip_repository: ip_repo/qwen25_attn_bf16/
   tool_version: Vitis_HLS_2021.1
   target_part: xczu9eg-ffvb1156-2-i
+  clock_period_ns: 10
   ip_version: 1.0
+  vlnv: xilinx.com:hls:qwen25_attn_bf16:1.0
+  run_defaults:
+    csim: true
+    csynth: true
+    cosim: false
+    export_ip: false
+  export:
+    format: ip_catalog
+    rtl: verilog
+    output_repository: ip_repo/qwen25_attn_bf16/
 
 vivado:
   project: D:/FPGA_PRO/rmsnorm_axu9egkv_gqa_lmhead
@@ -28,11 +46,16 @@ interfaces:
     - {port: m_axi_gmem2, meaning: in_v}
     - {port: m_axi_gmem3, meaning: attn_output}
     - {port: m_axi_gmem4, meaning: attn_weights}
+    - {port: m_axi_gmem5, meaning: pl_k_cache}
+    - {port: m_axi_gmem6, meaning: pl_v_cache}
   axilite_scalars:
     - B
     - T
     - CL
     - causal
+    - layer_id
+    - cache_stride
+    - use_pl_kv
 
 dtype: bf16_le
 tensors:
@@ -40,6 +63,8 @@ tensors:
     - {name: in_q, shape: "[B,14,T,64]", dtype: bf16, layout: qwen_attention}
     - {name: in_k, shape: "[B,2,CL,64]", dtype: bf16, layout: qwen_kv_cache}
     - {name: in_v, shape: "[B,2,CL,64]", dtype: bf16, layout: qwen_kv_cache}
+    - {name: pl_k_cache, shape: "[24,2,2048,64]", dtype: bf16, layout: pl_ddr_kv_cache}
+    - {name: pl_v_cache, shape: "[24,2,2048,64]", dtype: bf16, layout: pl_ddr_kv_cache}
   outputs:
     - {name: attn_weights, shape: "[B,14,T,CL]", dtype: bf16, layout: qwen_attention}
     - {name: attn_output, shape: "[B,T,14,64]", dtype: bf16, layout: hls_output}
@@ -52,11 +77,16 @@ runtime:
   orin_backend: orin_runtime/rope_qk_backends.py
 
 tests:
-  hls_csim: passed
-  hls_csynth: passed_with_timing_risk
-  vivado_bd_validate: passed
-  vitis_make: passed
+  hls_csim: passed_legacy_and_plkv
+  hls_csynth: passed_after_plkv_change_with_timing_risk
+  hls_export: passed_with_core_revision_workaround
+  vivado_bd_validate: passed_after_qk_plkv_reconnect
+  vitis_make: passed_after_plkv_driver_update
 
 known_limits:
-  - Unified HLS csynth reports about -1.08ns slack at 10ns target.
+  - HLS source and exported ip_repo now support CL up to 2048 for direct PL KV reads through gmem5/gmem6.
+  - PL KV csynth estimates Fmax 119.31 MHz at a 10ns target with 2.7ns uncertainty, so timing closure still needs attention in Vivado.
+  - Vivado BD validation emits expected overlapping-address warnings because QK and KV update IPs each have separate PS-DDR and PL-DDR master address spaces that start at offset zero.
+  - PL KV csynth estimates 1038 BRAM_18K, 344 DSP, 41015 FF, and 54409 LUT; BRAM use rises to about 56% on xczu9eg.
+  - Full T=36, CL=2048 worst-case latency is estimated at 205209717 cycles, so the 2048 path is functionally connected but not yet performance-optimized.
   - The Orin backend transposes attn_output from HLS [B,T,A,D] to framework [B,A,T,D].

@@ -6,8 +6,8 @@
 module qwen25_attn_bf16_k_local_0 (address0, ce0, d0, we0, q0,  reset,clk);
 
 parameter DataWidth = 32;
-parameter AddressWidth = 6;
-parameter AddressRange = 64;
+parameter AddressWidth = 11;
+parameter AddressRange = 2048;
 
 input[AddressWidth-1:0] address0;
 input ce0;

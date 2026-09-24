@@ -129,6 +129,7 @@ class FpgaLmHeadBackend:
         vocab_size: int = DEFAULT_VOCAB_SIZE,
         weight_chunk_bytes: int = DEFAULT_WEIGHT_CHUNK_BYTES,
         force_weight_reload: bool = False,
+        use_sd_weight: bool = False,
     ) -> None:
         if protocol not in SUPPORTED_PROTOCOLS:
             supported = ", ".join(sorted(SUPPORTED_PROTOCOLS))
@@ -143,6 +144,7 @@ class FpgaLmHeadBackend:
         self.vocab_size = vocab_size
         self.weight_chunk_bytes = weight_chunk_bytes
         self.force_weight_reload = force_weight_reload
+        self.use_sd_weight = use_sd_weight
         self.client = GenericLmHeadRuntimeClient(host=host, port=port, timeout=timeout)
         self._weight_loaded = False
         self._weight_key: tuple[int, int] | None = None
@@ -170,6 +172,20 @@ class FpgaLmHeadBackend:
         weight_key = (vocab_size, hidden_size)
         if self._weight_loaded and self._weight_key == weight_key:
             return
+
+        if self.use_sd_weight and not self.force_weight_reload:
+            self.client.client.sd_weight_load_shared()
+            state = self.client.query(hidden_size=hidden_size, vocab_size=vocab_size)
+            if (
+                state.status == LM_HEAD_STATUS_OK
+                and state.hidden_size == hidden_size
+                and state.vocab_size == vocab_size
+                and state.weight_bytes == self._weight_bytes
+            ):
+                self._weight_loaded = True
+                self._weight_key = weight_key
+                return
+            raise RuntimeError(f"LM_HEAD SD shared weight load did not become ready: status={state.status}")
 
         if not self.force_weight_reload:
             state = self.client.query(hidden_size=hidden_size, vocab_size=vocab_size)
@@ -268,6 +284,7 @@ class FpgaLmHeadBackend:
             "hidden_size": self.hidden_size,
             "vocab_size": self.vocab_size,
             "weight_chunk_bytes": self.weight_chunk_bytes,
+            "use_sd_weight": self.use_sd_weight,
             "weight_loaded": self._weight_loaded,
             "weight_upload_bytes": self._weight_upload_bytes,
             "run_count": self._run_count,

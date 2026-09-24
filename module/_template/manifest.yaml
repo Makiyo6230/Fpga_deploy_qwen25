@@ -7,6 +7,8 @@ module:
     decode: false
 
 hls:
+  available: false
+  reason: "Template manifest; not a runnable HLS module."
   top_function: TBD
   source_files:
     - hls/TBD.cpp
@@ -54,4 +56,3 @@ tests:
 reports:
   hls_report: reports/
   vivado_report: reports/
-

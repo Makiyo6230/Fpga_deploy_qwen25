@@ -10,8 +10,8 @@ use ieee.std_logic_unsigned.all;
 entity qwen25_attn_bf16_k_local_0 is 
     generic(
             DataWidth     : integer := 32; 
-            AddressWidth     : integer := 6; 
-            AddressRange    : integer := 64
+            AddressWidth     : integer := 11; 
+            AddressRange    : integer := 2048
     ); 
     port (
           address0     : in std_logic_vector(AddressWidth-1 downto 0); 
